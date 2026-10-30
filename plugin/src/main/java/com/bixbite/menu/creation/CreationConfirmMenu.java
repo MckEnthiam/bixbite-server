@@ -65,8 +65,8 @@ public final class CreationConfirmMenu extends Menu {
                                 .append(Component.text(created.displayName(), created.parseColor()))
                                 .append(Component.text(" a été créée avec succès !", NamedTextColor.GREEN)));
 
-                        // Mise à jour de la tablist
-                        BixbitePlugin.getInstance().updatePlayerTabList(player);
+                        // Mise à jour de la tablist et de la sidebar
+                        BixbitePlugin.getInstance().onPlayerFactionChanged(player);
 
                         // Sauvegarde
                         BixbitePlugin.getInstance().getJsonStorage().saveAsynchronously(fm.createSnapshot());

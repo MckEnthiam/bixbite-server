@@ -52,10 +52,14 @@ public final class PlayerConnectionListener implements Listener {
 
         // 3. Mise à jour du nom dans le tab
         plugin.updatePlayerTabList(player);
+
+        // 4. Initialisation de la sidebar
+        plugin.getSidebarManager().initPlayer(player);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        plugin.getSidebarManager().removePlayer(event.getPlayer());
         ChatPrompt.cancel(event.getPlayer().getUniqueId(), false);
     }
 }

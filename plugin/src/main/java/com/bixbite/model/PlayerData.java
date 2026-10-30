@@ -11,17 +11,23 @@ public final class PlayerData {
     private long weeklyPoints;
     private long totalPoints;
     private final long firstJoinedMillis;
+    private boolean sidebarEnabled = true;
 
     public PlayerData(UUID uuid, String lastKnownName, long firstJoinedMillis) {
-        this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis);
+        this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis, true);
     }
 
     public PlayerData(UUID uuid, String lastKnownName, long weeklyPoints, long totalPoints, long firstJoinedMillis) {
+        this(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, true);
+    }
+
+    public PlayerData(UUID uuid, String lastKnownName, long weeklyPoints, long totalPoints, long firstJoinedMillis, boolean sidebarEnabled) {
         this.uuid = Objects.requireNonNull(uuid, "uuid");
         this.lastKnownName = Objects.requireNonNull(lastKnownName, "lastKnownName");
         this.weeklyPoints = weeklyPoints;
         this.totalPoints = totalPoints;
         this.firstJoinedMillis = firstJoinedMillis;
+        this.sidebarEnabled = sidebarEnabled;
     }
 
     public UUID uuid() {
@@ -64,7 +70,15 @@ public final class PlayerData {
         return firstJoinedMillis;
     }
 
+    public boolean isSidebarEnabled() {
+        return sidebarEnabled;
+    }
+
+    public void setSidebarEnabled(boolean sidebarEnabled) {
+        this.sidebarEnabled = sidebarEnabled;
+    }
+
     public PlayerData copy() {
-        return new PlayerData(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis);
+        return new PlayerData(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, sidebarEnabled);
     }
 }

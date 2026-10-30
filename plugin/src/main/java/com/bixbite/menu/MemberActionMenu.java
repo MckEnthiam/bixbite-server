@@ -142,6 +142,11 @@ public final class MemberActionMenu extends Menu {
     }
 
     private void saveAndRefresh() {
+        BixbitePlugin.getInstance().onPlayerFactionChanged(actor);
+        Player onlineTarget = Bukkit.getPlayer(target.playerId());
+        if (onlineTarget != null && onlineTarget.isOnline()) {
+            BixbitePlugin.getInstance().onPlayerFactionChanged(onlineTarget);
+        }
         BixbitePlugin.getInstance().getJsonStorage().saveAsynchronously(
                 BixbitePlugin.getInstance().getFactionManager().createSnapshot()
         );

@@ -1,0 +1,68 @@
+package com.bixbite.sidebar;
+
+import com.bixbite.BixbitePlugin;
+import com.bixbite.manager.FactionManager;
+import com.bixbite.model.Faction;
+import com.bixbite.model.Role;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+
+/** Fournisseur extensible de placeholders pour la sidebar. */
+public final class SidebarPlaceholderContext {
+
+    private final Player player;
+
+    public SidebarPlaceholderContext(Player player) {
+        this.player = Objects.requireNonNull(player, "player");
+    }
+
+    /** Calcule la table des correspondances de placeholders actuels pour le joueur. */
+    public Map<String, String> resolvePlaceholders() {
+        Map<String, String> map = new HashMap<>();
+
+        FactionManager fm = BixbitePlugin.getInstance().getFactionManager();
+        Faction faction = fm.getFactionOf(player.getUniqueId());
+        Role role = fm.getRoleOf(player.getUniqueId());
+
+        // Placeholders de base (Phase 2)
+        map.put("player", player.getName());
+        map.put("faction", faction != null ? faction.displayName() : "Sans faction");
+
+        // Couleur de la faction adaptée à MiniMessage (ex: gold, dark_gray, ou hex)
+        String colorTag = "white";
+        if (faction != null) {
+            String col = faction.color().toLowerCase(Locale.ROOT);
+            if (col.startsWith("#")) {
+                colorTag = col;
+            } else {
+                colorTag = col.replace('-', '_');
+            }
+        }
+        map.put("faction_color", colorTag);
+
+        map.put("role", role != null ? role.title() : "Aucun");
+        map.put("members", faction != null ? String.valueOf(faction.memberCount()) : "0");
+        map.put("points_week", faction != null ? String.valueOf(faction.weeklyPoints()) : "0");
+        map.put("online", String.valueOf(Bukkit.getOnlinePlayers().size()));
+
+        // Phases ultérieures : ajouter ici les nouveaux placeholders (phase 3: points joueur, phase 4: temps semaine & trésor, phase 5: top)
+        return map;
+    }
+
+    /** Applique les placeholders sur un texte modèle. */
+    public String apply(String template, Map<String, String> placeholders) {
+        if (template == null || template.isEmpty()) {
+            return "";
+        }
+        String result = template;
+        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+            result = result.replace("<" + entry.getKey() + ">", entry.getValue());
+        }
+        return result;
+    }
+}

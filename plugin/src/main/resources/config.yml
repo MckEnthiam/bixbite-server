@@ -36,3 +36,29 @@ creation-icons:
   - ANVIL
   - BELL
 
+# ==============================================================================
+# Configuration de la Sidebar (Scoreboard à droite)
+# Format MiniMessage avec placeholders :
+#   <player>, <faction>, <faction_color>, <role>, <members>, <points_week>, <online>
+# ==============================================================================
+sidebar:
+  enabled: true
+  update-interval-ticks: 20
+  title: "<bold><dark_red>BIXBITE</dark_red></bold>"
+  lines:
+    - ""
+    - "<gold><bold>PROFIL</bold></gold>"
+    - "<gray>Pseudo »</gray> <white><player></white>"
+    - "<gray>Faction »</gray> <<faction_color>><faction></<faction_color>>"
+    - "<gray>Rôle »</gray> <white><role></white>"
+    - ""
+    - "<gold><bold>FACTION</bold></gold>"
+    - "<gray>Membres »</gray> <white><members></white>"
+    - "<gray>Points »</gray> <white><points_week></white>"
+    - ""
+    - "<gold><bold>SERVEUR</bold></gold>"
+    - "<gray>Joueurs »</gray> <white><online></white>"
+    - ""
+    - "<dark_gray>bixbite</dark_gray>"
+
+

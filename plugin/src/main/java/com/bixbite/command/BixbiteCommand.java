@@ -54,6 +54,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "save" -> handleSave(sender);
             case "join" -> handleJoin(sender, args);
             case "leave" -> handleLeave(sender, args);
+            case "reload" -> handleReload(sender);
             default -> sendHelp(sender);
         }
         return true;
@@ -65,10 +66,20 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Affiche l'état en mémoire des factions et membres", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite save", NamedTextColor.RED)
                 .append(Component.text(" : Force la sauvegarde immédiate sur disque", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite reload", NamedTextColor.RED)
+                .append(Component.text(" : Recharge la configuration (config.yml) et la sidebar", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite join <joueur> <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Force un joueur à rejoindre une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite leave <joueur>", NamedTextColor.RED)
                 .append(Component.text(" : Force un joueur à quitter sa faction (réaffecté en base)", NamedTextColor.GRAY)));
+    }
+
+    private void handleReload(CommandSender sender) {
+        com.bixbite.BixbitePlugin plugin = com.bixbite.BixbitePlugin.getInstance();
+        plugin.reloadConfig();
+        plugin.getSidebarManager().start();
+        plugin.getSidebarManager().updateAll();
+        sender.sendMessage(Component.text("Configuration et sidebars rechargées avec succès.", NamedTextColor.GREEN));
     }
 
     private void handleDump(CommandSender sender) {
@@ -143,7 +154,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
 
         Player onlineTarget = target.getPlayer();
         if (onlineTarget != null && onlineTarget.isOnline()) {
-            com.bixbite.BixbitePlugin.getInstance().updatePlayerTabList(onlineTarget);
+            com.bixbite.BixbitePlugin.getInstance().onPlayerFactionChanged(onlineTarget);
             onlineTarget.sendMessage(Component.text("Un administrateur vous a fait rejoindre ", NamedTextColor.GREEN)
                     .append(Component.text(targetFaction.displayName(), targetFaction.parseColor())));
         }
@@ -175,7 +186,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
 
         Player onlineTarget = target.getPlayer();
         if (onlineTarget != null && onlineTarget.isOnline()) {
-            com.bixbite.BixbitePlugin.getInstance().updatePlayerTabList(onlineTarget);
+            com.bixbite.BixbitePlugin.getInstance().onPlayerFactionChanged(onlineTarget);
             onlineTarget.sendMessage(Component.text("Vous avez été retiré de votre faction par un administrateur.", NamedTextColor.RED));
         }
 
@@ -197,7 +208,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "join", "leave")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }

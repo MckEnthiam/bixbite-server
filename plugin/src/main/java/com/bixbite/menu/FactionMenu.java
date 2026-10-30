@@ -146,7 +146,7 @@ public final class FactionMenu extends Menu {
                                 }
 
                                 player.sendMessage(Component.text("Vous avez quitté votre faction.", NamedTextColor.RED));
-                                BixbitePlugin.getInstance().updatePlayerTabList(player);
+                                BixbitePlugin.getInstance().onPlayerFactionChanged(player);
                                 BixbitePlugin.getInstance().getJsonStorage().saveAsynchronously(fm.createSnapshot());
                                 open(player);
                             },

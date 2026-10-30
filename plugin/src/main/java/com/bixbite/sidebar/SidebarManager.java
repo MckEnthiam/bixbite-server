@@ -1,0 +1,115 @@
+package com.bixbite.sidebar;
+
+import com.bixbite.BixbitePlugin;
+import com.bixbite.model.PlayerData;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Gestionnaire global des scoreboards et du rafraîchissement périodique de la sidebar. */
+public final class SidebarManager {
+
+    private final BixbitePlugin plugin;
+    private final Map<UUID, PlayerSidebar> sidebars = new ConcurrentHashMap<>();
+    private BukkitTask updateTask;
+
+    public SidebarManager(BixbitePlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    /** Démarre la tâche périodique de mise à jour des sidebars. */
+    public void start() {
+        stop();
+        long intervalTicks = Math.max(1L, plugin.getConfig().getLong("sidebar.update-interval-ticks", 20L));
+        this.updateTask = Bukkit.getScheduler().runTaskTimer(plugin, this::updateAll, intervalTicks, intervalTicks);
+    }
+
+    /** Arrête la tâche périodique. */
+    public void stop() {
+        if (updateTask != null) {
+            updateTask.cancel();
+            updateTask = null;
+        }
+        for (PlayerSidebar sb : sidebars.values()) {
+            sb.destroy();
+        }
+        sidebars.clear();
+    }
+
+    /** Initialise la sidebar d'un joueur à la connexion. */
+    public void initPlayer(Player player) {
+        if (!plugin.getConfig().getBoolean("sidebar.enabled", true)) {
+            return;
+        }
+
+        PlayerSidebar sb = new PlayerSidebar(player);
+        sidebars.put(player.getUniqueId(), sb);
+
+        PlayerData pd = plugin.getFactionManager().getPlayerData(player.getUniqueId());
+        boolean enabled = pd == null || pd.isSidebarEnabled();
+
+        if (enabled) {
+            player.setScoreboard(sb.scoreboard());
+            sb.update();
+        } else {
+            player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
+        }
+    }
+
+    /** Nettoie la sidebar d'un joueur à la déconnexion. */
+    public void removePlayer(Player player) {
+        PlayerSidebar sb = sidebars.remove(player.getUniqueId());
+        if (sb != null) {
+            sb.destroy();
+        }
+    }
+
+    /** Met à jour immédiatement la sidebar d'un joueur (ex: changement de faction ou de rôle). */
+    public void update(Player player) {
+        if (player == null || !player.isOnline()) return;
+
+        PlayerSidebar sb = sidebars.get(player.getUniqueId());
+        PlayerData pd = plugin.getFactionManager().getPlayerData(player.getUniqueId());
+
+        boolean enabled = pd == null || pd.isSidebarEnabled();
+        if (sb != null && enabled) {
+            sb.update();
+        }
+    }
+
+    /** Met à jour les sidebars de tous les joueurs en ligne. */
+    public void updateAll() {
+        if (!plugin.getConfig().getBoolean("sidebar.enabled", true)) {
+            return;
+        }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            update(player);
+        }
+    }
+
+    /** Active ou désactive la sidebar pour un joueur (/sidebar). */
+    public void toggle(Player player) {
+        PlayerData pd = plugin.getFactionManager().getOrCreatePlayerData(player.getUniqueId(), player.getName());
+        boolean newState = !pd.isSidebarEnabled();
+        pd.setSidebarEnabled(newState);
+
+        PlayerSidebar sb = sidebars.computeIfAbsent(player.getUniqueId(), id -> new PlayerSidebar(player));
+
+        if (newState) {
+            player.setScoreboard(sb.scoreboard());
+            sb.update();
+            player.sendMessage(Component.text("Sidebar affichée.", NamedTextColor.GREEN));
+        } else {
+            player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
+            player.sendMessage(Component.text("Sidebar masquée.", NamedTextColor.RED));
+        }
+
+        plugin.getJsonStorage().saveAsynchronously(plugin.getFactionManager().createSnapshot());
+    }
+}

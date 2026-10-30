@@ -15,6 +15,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private JsonStorage jsonStorage;
     private FactionManager factionManager;
     private com.bixbite.manager.InvitationManager invitationManager;
+    private com.bixbite.sidebar.SidebarManager sidebarManager;
     private BukkitTask autosaveTask;
 
     public static BixbitePlugin getInstance() {
@@ -32,6 +33,7 @@ public final class BixbitePlugin extends JavaPlugin {
         this.jsonStorage = new JsonStorage(this);
         this.factionManager = new FactionManager(getLogger());
         this.invitationManager = new com.bixbite.manager.InvitationManager();
+        this.sidebarManager = new com.bixbite.sidebar.SidebarManager(this);
 
         // 3. Chargement des données existantes
         factionManager.loadFromSnapshot(jsonStorage.load());
@@ -50,12 +52,15 @@ public final class BixbitePlugin extends JavaPlugin {
             jsonStorage.saveAsynchronously(factionManager.createSnapshot());
         }, intervalTicks, intervalTicks);
 
-        // 6. Événements et listeners
+        // 6. Démarrage du gestionnaire de sidebar
+        this.sidebarManager.start();
+
+        // 7. Événements et listeners
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         getServer().getPluginManager().registerEvents(new com.bixbite.listener.PlayerConnectionListener(this), this);
         getServer().getPluginManager().registerEvents(new com.bixbite.listener.ChatListener(this), this);
 
-        // 7. Commandes
+        // 8. Commandes
         PluginCommand fCmd = getCommand("f");
         if (fCmd != null) {
             fCmd.setExecutor(new FactionCommand());
@@ -68,6 +73,11 @@ public final class BixbitePlugin extends JavaPlugin {
             bixbiteCmd.setTabCompleter(executor);
         }
 
+        PluginCommand sidebarCmd = getCommand("sidebar");
+        if (sidebarCmd != null) {
+            sidebarCmd.setExecutor(new com.bixbite.command.SidebarCommand());
+        }
+
         getLogger().info("Bixbite est actif.");
     }
 
@@ -76,6 +86,11 @@ public final class BixbitePlugin extends JavaPlugin {
         if (autosaveTask != null) {
             autosaveTask.cancel();
             autosaveTask = null;
+        }
+
+        if (sidebarManager != null) {
+            sidebarManager.stop();
+            sidebarManager = null;
         }
 
         // Sauvegarde finale synchrone obligatoire
@@ -101,6 +116,14 @@ public final class BixbitePlugin extends JavaPlugin {
         }
     }
 
+    /** Met à jour immédiatement le tag Tab et la Sidebar d'un joueur suite à un changement de faction/rôle. */
+    public void onPlayerFactionChanged(org.bukkit.entity.Player player) {
+        updatePlayerTabList(player);
+        if (sidebarManager != null) {
+            sidebarManager.update(player);
+        }
+    }
+
     public JsonStorage getJsonStorage() {
         return jsonStorage;
     }
@@ -111,5 +134,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.manager.InvitationManager getInvitationManager() {
         return invitationManager;
+    }
+
+    public com.bixbite.sidebar.SidebarManager getSidebarManager() {
+        return sidebarManager;
     }
 }

@@ -71,7 +71,7 @@ public final class BaseFactionsMenu extends Menu {
                                     player.sendMessage(Component.text("Vous avez rejoint ", NamedTextColor.GREEN)
                                             .append(Component.text(bf.displayName(), bf.parseColor()))
                                             .append(Component.text(" !", NamedTextColor.GREEN)));
-                                    BixbitePlugin.getInstance().updatePlayerTabList(player);
+                                    BixbitePlugin.getInstance().onPlayerFactionChanged(player);
                                     BixbitePlugin.getInstance().getJsonStorage().saveAsynchronously(fm.createSnapshot());
                                     new FactionMenu(player).open(player);
                                 },

@@ -11,3 +11,7 @@ commands:
     description: Commandes d'administration Bixbite
     permission: bixbite.admin
     permission-message: "<red>Vous n'avez pas la permission d'exécuter cette commande.</red>"
+  sidebar:
+    description: Affiche ou masque la sidebar
+    aliases: [sb]
+

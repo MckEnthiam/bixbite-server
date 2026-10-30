@@ -60,7 +60,7 @@ public final class InvitationsMenu extends PaginatedMenu<Invitation> {
                                 player.sendMessage(Component.text("Vous avez rejoint la faction ", NamedTextColor.GREEN)
                                         .append(Component.text(facName, targetFaction != null ? targetFaction.parseColor() : NamedTextColor.GREEN))
                                         .append(Component.text(" !", NamedTextColor.GREEN)));
-                                BixbitePlugin.getInstance().updatePlayerTabList(player);
+                                BixbitePlugin.getInstance().onPlayerFactionChanged(player);
                                 BixbitePlugin.getInstance().getJsonStorage().saveAsynchronously(fm.createSnapshot());
                             } else {
                                 player.sendMessage(Component.text("Erreur : la faction n'existe plus.", NamedTextColor.RED));

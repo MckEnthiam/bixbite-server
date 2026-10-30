@@ -113,6 +113,39 @@ Ce document consigne les choix de conception, règles de design et formules math
 ### 4.6 Commandes d'Administration pour les Tests
 - `/bixbite join <joueur> <faction>` : force un joueur (en ligne ou hors-ligne) à rejoindre une faction spécifique.
 - `/bixbite leave <joueur>` : force le départ d'un joueur avec réaffectation automatique en faction de base.
-- `/bixbite dump` et `/bixbite save` conservés.
+- `/bixbite dump`, `/bixbite save` et `/bixbite reload` conservés.
+
+---
+
+## 5. Architecture Technique - Sidebar (Scoreboard Individuel)
+
+### 5.1 Référence Visuelle et Design (Style Craftok)
+- **Titre** : `<bold><dark_red>BIXBITE</dark_red></bold>` centré en haut.
+- **Sections épurées** : Intitulés en `<gold><bold>SECTION</bold></gold>`, séparés par des lignes vides (`""`), sans emojis ni fioritures.
+- **Format des lignes** : `<gray>Libellé »</gray> <white>Valeur</white>`, la valeur de la faction adoptant sa couleur respective (`<faction_color>`).
+- **Pied de page** : `<dark_gray>bixbite</dark_gray>` (placeholder d'adresse serveur).
+- **Longueur maîtrisée** : Largeur maximale bornée à ~28 caractères, tronquée avec `"…"` pour garantir une sidebar fine et non envahissante.
+
+### 5.2 Règles Techniques & API Moderne Paper 26.3
+- **Scoreboard individuel** : Créé à la connexion via `Bukkit.getScoreboardManager().getNewScoreboard()` et assigné via `player.setScoreboard(...)`. Détruit proprement à la déconnexion (`PlayerQuitEvent`).
+- **Suppression native des nombres rouges** : Utilisation exclusive de l'API moderne Vanilla 1.20.3+ / Paper : `objective.numberFormat(NumberFormat.blank())` et `score.numberFormat(NumberFormat.blank())`. Zéro utilisation du hack legacy des teams/préfixes invisibles.
+- **Identifiants de lignes uniques** : Clés d'entrées invisibles stables (`"§" + hex + "§r"`) avec texte injecté dynamiquement via `score.customName(Component)` pour éviter toute collision sur les lignes vides.
+- **Rendu anti-scintillement** : La tâche périodique (20 ticks par défaut, configurable) compare l'état rendu précédent et n'envoie de mise à jour au client que pour les lignes dont le contenu a effectivement changé.
+- **Mise à jour immédiate** : Appel systématique de `sidebarManager.update(player)` lors de tout changement d'état (rejoindre, quitter, changer de rôle, création de faction, etc.).
+
+### 5.3 Extensibilité & Règle des Phases Suivantes
+- **Règle absolue** : À chaque phase de développement suivante, enrichir le fournisseur de placeholders (`SidebarPlaceholderContext`) et ajouter les lignes correspondantes dans la sidebar :
+  - **Phase 3 (Points)** : Points personnels de la semaine et cumulés du joueur.
+  - **Phase 4 (Cycle & Bixbite)** : Compte à rebours de la semaine et solde du trésor en Bixbite.
+  - **Phase 5 (Leaderboard)** : Rang / position de la faction et du joueur au classement.
+
+### 5.4 Commande Utilisateur et Persistance
+- **Commande `/sidebar` (alias `/sb`)** : Permet à chaque joueur de masquer ou réafficher sa sidebar.
+- **Persistance** : Champ booléen `sidebarEnabled` (par défaut `true`) dans `PlayerData` sauvegardé en JSON, avec rétrocompatibilité totale assurée pour les profils existants.
+
+### 5.5 Limites Connues de Compatibilité Multi-Versions (ViaVersion)
+- Les fonctionnalités natives `NumberFormat.blank()` et `score.customName(Component)` dépendent du protocole réseau Minecraft 1.20.3+ (protocole $\ge 765$).
+- Pour les clients plus anciens (ex: 1.8 à 1.20.2) se connectant via ViaVersion/ViaRewind : le protocole d'origine ne supportait pas le masquage natif des nombres du scoreboard. Les nombres de scores (valeurs de tri) peuvent donc rester visibles en rouge à droite sur ces vieux clients, tandis que l'affichage est parfait et sans nombres sur les clients modernes (1.20.3+ à 26.x).
+
 
 
