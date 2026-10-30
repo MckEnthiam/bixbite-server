@@ -1,0 +1,9 @@
+name: Bixbite
+version: 0.1.0
+main: com.bixbite.BixbitePlugin
+api-version: '26.3'
+description: Serveur survie faction Bixbite
+commands:
+  f:
+    description: Ouvre le menu des factions
+    aliases: [faction]

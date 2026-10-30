@@ -1,0 +1,22 @@
+# Serveur de test (monde, configs, logs, paper.jar, plugins, etc.)
+server/
+
+# Gradle & Builds
+plugin/.gradle/
+plugin/build/
+.gradle/
+build/
+
+# IDE & Editeurs
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+
+# Logs & Système
+*.log
+.DS_Store
