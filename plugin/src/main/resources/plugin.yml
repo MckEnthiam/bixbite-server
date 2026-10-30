@@ -7,3 +7,7 @@ commands:
   f:
     description: Ouvre le menu des factions
     aliases: [faction]
+  bixbite:
+    description: Commandes d'administration Bixbite
+    permission: bixbite.admin
+    permission-message: "<red>Vous n'avez pas la permission d'exécuter cette commande.</red>"

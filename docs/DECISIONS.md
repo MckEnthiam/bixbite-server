@@ -43,3 +43,35 @@ Ce document consigne les choix de conception, règles de design et formules math
 ### 2.5 Expérience Utilisateur & Menus
 - **Interface coffre** : Tous les menus utilisent des inventaires coffre (`Menu`, `Button`, `MenuListener`) avec annulation systématique des clics/drags.
 - **Thème visuel** : Rouge (`RED`, `DARK_RED`), textes en français avec accents complets, aucun emoji.
+
+---
+
+## 3. Architecture Technique - Phase 1 (Fondations)
+
+### 3.1 Source de Vérité et Appartenance aux Factions
+- **Source unique** : L'appartenance d'un joueur à une faction réside exclusivement dans la `Map<UUID, FactionMember>` de chaque objet `Faction`.
+- **Index inversé en mémoire** : `FactionManager` maintient une `Map<UUID, String> playerFactionIndex` en mémoire, mise à jour automatiquement pour autoriser les résolutions `getFactionOf(UUID)` en $O(1)$.
+- **Point de mutation unique** : Toute modification de membership (rejoindre, quitter, changer de rôle) s'effectue via `FactionManager#setPlayerMembership(UUID, String, Role)`.
+- **Règles métier de départ** :
+  - Quand un joueur quitte sa faction, la faction conserve l'intégralité de ses points (`weeklyPoints` et `totalPoints`) et le joueur conserve ses points personnels.
+  - Si le chef part, le membre le plus ancien (`min joinedAtMillis`) est automatiquement promu `LEADER`.
+  - Si une faction non-base se retrouve à 0 membre, elle est dissoute automatiquement. Les factions de base (`isBaseFaction == true`) ne sont jamais dissoutes.
+
+### 3.2 Modèle de Points et Hall of Fame
+- **Séparation temporelle** : Pour chaque joueur (`PlayerData`) et chaque faction (`Faction`), deux compteurs distincts sont tenus :
+  - `weeklyPoints` : réinitialisé à la fin de chaque semaine lors du calcul des gains.
+  - `totalPoints` : compteur cumulé permanent (historique global).
+- **Hall of Fame** : La structure `WeekRecord` enregistre les podiums des semaines clôturées (classement top factions et top joueurs) sous forme sérialisable dans `history.json`.
+
+### 3.3 Couche de Persistance JSON
+- **Fichiers** : `factions.json`, `players.json`, `history.json` stockés dans le dossier `plugins/Bixbite/`.
+- **Sérialisation primitive** : Dates en millisecondes (`long`), `TextColor` en chaîne de caractères (`"GOLD"`, `"#FFAA00"`), `Material` par son nom d'enum (`"SUNFLOWER"`).
+- **Écriture atomique** : Écriture dans un fichier temporaire (`.tmp`) puis remplacement atomique via `StandardCopyOption.ATOMIC_MOVE` pour prévenir toute corruption en cas d'extinction brutale.
+- **Thread Safety** :
+  - En jeu : Les sauvegardes périodiques génèrent un `StorageSnapshot` immuable sur le thread principal Bukkit (coût $< 1$ ms), puis délèguent la sérialisation et l'écriture disque à une tâche asynchrone Paper.
+  - À l'extinction (`onDisable`) : Sauvegarde synchrone bloquante obligatoire pour garantir la persistance de l'état final.
+
+### 3.4 Outils d'Administration
+- Commande `/bixbite dump` (permission `bixbite.admin`, par défaut pour les ops) permettant d'inspecter en direct l'état en mémoire des factions, des membres et des joueurs.
+- Commande `/bixbite save` pour forcer une écriture disque synchrone immédiate.
+

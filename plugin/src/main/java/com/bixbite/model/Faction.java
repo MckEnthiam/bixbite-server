@@ -1,0 +1,152 @@
+package com.bixbite.model;
+
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Material;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+/** Faction du serveur Bixbite. */
+public final class Faction {
+
+    private final String id;
+    private String displayName;
+    private String color;
+    private String icon;
+    private long bixbiteBalance;
+    private long weeklyPoints;
+    private long totalPoints;
+    private final boolean isBaseFaction;
+    private final Map<UUID, FactionMember> members = new HashMap<>();
+
+    public Faction(String id, String displayName, String color, String icon, boolean isBaseFaction) {
+        this.id = Objects.requireNonNull(id, "id");
+        this.displayName = Objects.requireNonNull(displayName, "displayName");
+        this.color = Objects.requireNonNull(color, "color");
+        this.icon = Objects.requireNonNull(icon, "icon");
+        this.isBaseFaction = isBaseFaction;
+        this.bixbiteBalance = 0L;
+        this.weeklyPoints = 0L;
+        this.totalPoints = 0L;
+    }
+
+    public String id() {
+        return id;
+    }
+
+    public String displayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = Objects.requireNonNull(displayName, "displayName");
+    }
+
+    public String color() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = Objects.requireNonNull(color, "color");
+    }
+
+    public String icon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = Objects.requireNonNull(icon, "icon");
+    }
+
+    public long bixbiteBalance() {
+        return bixbiteBalance;
+    }
+
+    public void setBixbiteBalance(long bixbiteBalance) {
+        this.bixbiteBalance = bixbiteBalance;
+    }
+
+    public void addBixbite(long delta) {
+        this.bixbiteBalance += delta;
+    }
+
+    public long weeklyPoints() {
+        return weeklyPoints;
+    }
+
+    public void setWeeklyPoints(long weeklyPoints) {
+        this.weeklyPoints = weeklyPoints;
+    }
+
+    public void addWeeklyPoints(long delta) {
+        this.weeklyPoints += delta;
+    }
+
+    public long totalPoints() {
+        return totalPoints;
+    }
+
+    public void setTotalPoints(long totalPoints) {
+        this.totalPoints = totalPoints;
+    }
+
+    public void addTotalPoints(long delta) {
+        this.totalPoints += delta;
+    }
+
+    public boolean isBaseFaction() {
+        return isBaseFaction;
+    }
+
+    public Map<UUID, FactionMember> members() {
+        return Collections.unmodifiableMap(members);
+    }
+
+    public FactionMember getMember(UUID playerId) {
+        return members.get(playerId);
+    }
+
+    public void addOrUpdateMember(FactionMember member) {
+        members.put(member.playerId(), member);
+    }
+
+    public FactionMember removeMember(UUID playerId) {
+        return members.remove(playerId);
+    }
+
+    public int memberCount() {
+        return members.size();
+    }
+
+    /** Résout la couleur Adventure (nom prédéfini ou code hexadécimal). */
+    public TextColor parseColor() {
+        NamedTextColor named = NamedTextColor.NAMES.value(color.toLowerCase());
+        if (named != null) {
+            return named;
+        }
+        TextColor hex = TextColor.fromHexString(color);
+        return hex != null ? hex : NamedTextColor.WHITE;
+    }
+
+    /** Résout le Material de l'icône ou fournit une valeur de secours basique. */
+    public Material parseIcon() {
+        Material mat = Material.matchMaterial(icon);
+        return mat != null ? mat : Material.WHITE_BANNER;
+    }
+
+    /** Crée une copie profonde pour les snapshots asynchrones. */
+    public Faction copy() {
+        Faction copy = new Faction(id, displayName, color, icon, isBaseFaction);
+        copy.setBixbiteBalance(bixbiteBalance);
+        copy.setWeeklyPoints(weeklyPoints);
+        copy.setTotalPoints(totalPoints);
+        for (FactionMember member : members.values()) {
+            copy.addOrUpdateMember(member.copy());
+        }
+        return copy;
+    }
+}

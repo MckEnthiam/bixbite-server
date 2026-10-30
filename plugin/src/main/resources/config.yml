@@ -1,0 +1,18 @@
+# ==============================================================================
+# Configuration Bixbite
+# ==============================================================================
+
+# Intervalle de sauvegarde automatique des données (en minutes)
+autosave-interval-minutes: 5
+
+# Factions de base prédéfinies (attribuées automatiquement aux nouveaux joueurs)
+# Note : RED et DARK_RED sont réservés à l'identité Bixbite.
+base-factions:
+  aurore:
+    display-name: "Aurore"
+    color: "GOLD"
+    icon: "SUNFLOWER"
+  noone:
+    display-name: "Noone"
+    color: "DARK_GRAY"
+    icon: "OBSIDIAN"
