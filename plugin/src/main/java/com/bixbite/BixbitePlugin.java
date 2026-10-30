@@ -14,6 +14,7 @@ public final class BixbitePlugin extends JavaPlugin {
 
     private JsonStorage jsonStorage;
     private FactionManager factionManager;
+    private com.bixbite.manager.InvitationManager invitationManager;
     private BukkitTask autosaveTask;
 
     public static BixbitePlugin getInstance() {
@@ -27,9 +28,10 @@ public final class BixbitePlugin extends JavaPlugin {
         // 1. Configuration
         saveDefaultConfig();
 
-        // 2. Initialisation du stockage et du gestionnaire de factions
+        // 2. Initialisation du stockage et des gestionnaires
         this.jsonStorage = new JsonStorage(this);
         this.factionManager = new FactionManager(getLogger());
+        this.invitationManager = new com.bixbite.manager.InvitationManager();
 
         // 3. Chargement des données existantes
         factionManager.loadFromSnapshot(jsonStorage.load());
@@ -48,8 +50,10 @@ public final class BixbitePlugin extends JavaPlugin {
             jsonStorage.saveAsynchronously(factionManager.createSnapshot());
         }, intervalTicks, intervalTicks);
 
-        // 6. Événements et menus
+        // 6. Événements et listeners
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
+        getServer().getPluginManager().registerEvents(new com.bixbite.listener.PlayerConnectionListener(this), this);
+        getServer().getPluginManager().registerEvents(new com.bixbite.listener.ChatListener(this), this);
 
         // 7. Commandes
         PluginCommand fCmd = getCommand("f");
@@ -83,11 +87,29 @@ public final class BixbitePlugin extends JavaPlugin {
         getLogger().info("Bixbite est arrêté.");
     }
 
+    /** Met à jour l'affichage d'un joueur dans la liste (tab). */
+    public void updatePlayerTabList(org.bukkit.entity.Player player) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        com.bixbite.model.Faction f = factionManager.getFactionOf(player.getUniqueId());
+        if (f != null) {
+            player.playerListName(net.kyori.adventure.text.Component.text("[" + f.displayName() + "] ", f.parseColor())
+                    .append(net.kyori.adventure.text.Component.text(player.getName(), net.kyori.adventure.text.format.NamedTextColor.WHITE)));
+        } else {
+            player.playerListName(net.kyori.adventure.text.Component.text(player.getName(), net.kyori.adventure.text.format.NamedTextColor.WHITE));
+        }
+    }
+
     public JsonStorage getJsonStorage() {
         return jsonStorage;
     }
 
     public FactionManager getFactionManager() {
         return factionManager;
+    }
+
+    public com.bixbite.manager.InvitationManager getInvitationManager() {
+        return invitationManager;
     }
 }

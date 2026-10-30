@@ -11,25 +11,26 @@ import org.bukkit.configuration.ConfigurationSection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 /** Gestionnaire en mémoire des factions, joueurs et de l'historique Bixbite. */
 public final class FactionManager {
 
     private final Logger logger;
-    private final Map<String, Faction> factions = new HashMap<>();
-    private final Map<UUID, PlayerData> players = new HashMap<>();
-    private final List<WeekRecord> history = new ArrayList<>();
+    private final Map<String, Faction> factions = new ConcurrentHashMap<>();
+    private final Map<UUID, PlayerData> players = new ConcurrentHashMap<>();
+    private final List<WeekRecord> history = Collections.synchronizedList(new ArrayList<>());
+    private final List<String> baseFactionOrder = Collections.synchronizedList(new ArrayList<>());
 
     // Index inversé dérivé en mémoire : UUID -> factionId
-    private final Map<UUID, String> playerFactionIndex = new HashMap<>();
+    private final Map<UUID, String> playerFactionIndex = new ConcurrentHashMap<>();
 
     public FactionManager(Logger logger) {
         this.logger = logger;
@@ -58,13 +59,16 @@ public final class FactionManager {
     }
 
     /** Initialise les factions de base définies dans la configuration si elles n'existent pas encore. */
-    public void initBaseFactions(ConfigurationSection baseFactionsSection) {
+    public synchronized void initBaseFactions(ConfigurationSection baseFactionsSection) {
         if (baseFactionsSection == null) {
             return;
         }
 
+        baseFactionOrder.clear();
         for (String key : baseFactionsSection.getKeys(false)) {
             String lowerKey = key.toLowerCase(Locale.ROOT);
+            baseFactionOrder.add(lowerKey);
+
             if (factions.containsKey(lowerKey)) {
                 continue; // Déjà présente, pas de duplication
             }
@@ -241,10 +245,11 @@ public final class FactionManager {
         }
     }
 
-    /** Sélectionne la faction de base la moins peuplée pour l'affectation automatique. */
+    /** Sélectionne la faction de base la moins peuplée (égalité : ordre de config.yml). */
     public synchronized Faction getLeastPopulatedBaseFaction() {
-        return factions.values().stream()
-                .filter(Faction::isBaseFaction)
+        return baseFactionOrder.stream()
+                .map(factions::get)
+                .filter(Objects::nonNull)
                 .min(Comparator.comparingInt(Faction::memberCount))
                 .orElse(null);
     }

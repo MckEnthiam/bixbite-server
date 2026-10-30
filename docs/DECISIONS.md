@@ -75,3 +75,44 @@ Ce document consigne les choix de conception, règles de design et formules math
 - Commande `/bixbite dump` (permission `bixbite.admin`, par défaut pour les ops) permettant d'inspecter en direct l'état en mémoire des factions, des membres et des joueurs.
 - Commande `/bixbite save` pour forcer une écriture disque synchrone immédiate.
 
+---
+
+## 4. Architecture Technique - Phase 2 (Factions & Menus Coffre)
+
+### 4.1 Affectation Automatique et Règle d'Appartenance Permanente
+- **Premier Join** : Tout joueur se connectant sans faction est automatiquement affecté à la faction de base la moins peuplée. En cas d'égalité de population, l'ordre défini dans `config.yml` est respecté (ex: Aurore avant Noone).
+- **Règle absolue** : Un joueur a toujours une faction. S'il quitte sa faction personnalisée ou si celle-ci est dissoute, il est immédiatement réaffecté à la faction de base la moins peuplée.
+
+### 4.2 Système d'Interfaces Coffre & Pagination
+- **`PaginatedMenu<T>`** : Composant de menu réutilisable à 6 rangées (45 slots de données + 9 slots de navigation avec flèches précédent/suivant et bouton retour).
+- **`ConfirmMenu`** : Écran générique de confirmation avec laine verte et laine rouge pour sécuriser toutes les actions sensibles (quitter une faction, exclure, céder le lead, dissoudre).
+- **Menu contextuel `/f` (`FactionMenu`)** :
+  - Consultation des informations de sa faction (nom coloré, rôle, solde de trésor, points de la semaine et points totaux).
+  - Gestion des membres avec têtes de joueurs (`MembersMenu`) et actions selon le rang (`MemberActionMenu`).
+  - Envoi d'invitations aux joueurs connectés (`InviteMenu`).
+  - Consultation et acceptation/refus des invitations reçues (`InvitationsMenu`).
+  - Passage libre et sans cooldown vers Aurore ou Noone (`BaseFactionsMenu`).
+  - Processus guidé de création d'une nouvelle faction.
+  - Quitter sa faction (avec confirmation).
+
+### 4.3 Processus de Création de Faction (4 Étapes)
+1. **Nom via ChatPrompt** : Interception du chat sans diffusion publique, délai d'expiration de 60 secondes, possibilité d'annuler en tapant `annuler`. Validation par regex (`^[a-zA-Z0-9 _-]{3,16}$`) et unicité insensible à la casse.
+2. **Couleur via `ColorPickerMenu`** : Sélection parmi les laines colorées, en interdisant formellement `RED` et `DARK_RED` (réservés à l'identité Bixbite) ainsi que les couleurs attribuées aux factions de base (`GOLD` et `DARK_GRAY`).
+3. **Icône via `IconPickerMenu`** : Sélection parmi une liste de matériaux basiques configurables dans `config.yml`.
+4. **Confirmation via `CreationConfirmMenu`** : Récapitulatif avec avertissement que le joueur quitte son ancienne faction pour devenir Chef de la nouvelle.
+
+### 4.4 Système d'Invitations
+- **Durée de vie** : 5 minutes (300 secondes), gérées en mémoire dans `InvitationManager`.
+- **Transmission** : Notification interactive dans le chat du destinataire avec composant cliquable pour ouvrir `/f`.
+- **Validation** : Réservée aux Officiers et au Chef (`Role.isAtLeast(Role.OFFICER)`). Accepter une invitation fait automatiquement quitter l'ancienne faction pour rejoindre la nouvelle avec le rôle de Membre.
+
+### 4.5 Identité Visuelle et Thread Safety
+- **Chat (`AsyncChatEvent`)** : Renderer personnalisé au format `[NomFaction] Pseudo : message`. L'accès aux données des factions utilise des structures thread-safe (`ConcurrentHashMap`) pour garantir zéro blocage et zéro appel Bukkit non-thread-safe hors du thread principal.
+- **Liste des Joueurs (Tablist)** : Mise à jour du `playerListName` en `[NomFaction] Pseudo` avec la couleur de la faction dès le join ou lors de tout changement de faction.
+
+### 4.6 Commandes d'Administration pour les Tests
+- `/bixbite join <joueur> <faction>` : force un joueur (en ligne ou hors-ligne) à rejoindre une faction spécifique.
+- `/bixbite leave <joueur>` : force le départ d'un joueur avec réaffectation automatique en faction de base.
+- `/bixbite dump` et `/bixbite save` conservés.
+
+

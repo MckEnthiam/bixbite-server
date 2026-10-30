@@ -16,3 +16,23 @@ base-factions:
     display-name: "Noone"
     color: "DARK_GRAY"
     icon: "OBSIDIAN"
+
+# Matériaux basiques proposés pour l'icône lors de la création d'une faction
+creation-icons:
+  - IRON_SWORD
+  - SHIELD
+  - BOW
+  - CROSSBOW
+  - IRON_AXE
+  - IRON_PICKAXE
+  - IRON_HELMET
+  - IRON_CHESTPLATE
+  - COMPASS
+  - CLOCK
+  - BOOK
+  - TORCH
+  - LANTERN
+  - CAMPFIRE
+  - ANVIL
+  - BELL
+

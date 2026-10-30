@@ -1,0 +1,191 @@
+package com.bixbite.menu;
+
+import com.bixbite.BixbitePlugin;
+import com.bixbite.manager.FactionManager;
+import com.bixbite.manager.InvitationManager;
+import com.bixbite.menu.creation.ColorPickerMenu;
+import com.bixbite.menu.creation.FactionCreationContext;
+import com.bixbite.model.Faction;
+import com.bixbite.model.Role;
+import com.bixbite.util.ChatPrompt;
+import com.bixbite.util.Items;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/** Menu contextuel principal /f. */
+public final class FactionMenu extends Menu {
+
+    private static final Pattern NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9 _-]{3,16}$");
+
+    private final Player player;
+
+    public FactionMenu(Player player) {
+        super(Component.text("Bixbite - Factions", NamedTextColor.DARK_RED), 4);
+        this.player = player;
+    }
+
+    @Override
+    protected void build() {
+        for (int i = 0; i < size(); i++) {
+            set(i, Button.decoration(Items.filler()));
+        }
+
+        FactionManager fm = BixbitePlugin.getInstance().getFactionManager();
+        InvitationManager im = BixbitePlugin.getInstance().getInvitationManager();
+
+        Faction faction = fm.getFactionOf(player.getUniqueId());
+        Role role = fm.getRoleOf(player.getUniqueId());
+
+        // 1. Slot 11 : Infos de la faction
+        if (faction != null) {
+            List<Component> infoLore = new ArrayList<>();
+            infoLore.add(Component.text("Statut : " + (faction.isBaseFaction() ? "Faction de base" : "Faction personnalisée"), NamedTextColor.DARK_AQUA));
+            infoLore.add(Component.text("Votre rôle : " + (role != null ? role.title() : "Inconnu"), NamedTextColor.GOLD));
+            infoLore.add(Component.text("Membres : " + faction.memberCount(), NamedTextColor.GRAY));
+            infoLore.add(Component.text("Trésor Bixbite : " + faction.bixbiteBalance() + " ⛃", NamedTextColor.RED));
+            infoLore.add(Component.empty());
+            infoLore.add(Component.text("Points cette semaine : " + faction.weeklyPoints(), NamedTextColor.YELLOW));
+            infoLore.add(Component.text("Points cumulés : " + faction.totalPoints(), NamedTextColor.GRAY));
+
+            set(11, Button.decoration(
+                    Items.named(faction.parseIcon(), Component.text(faction.displayName(), faction.parseColor()), infoLore)
+            ));
+        }
+
+        // 2. Slot 13 : Membres
+        set(13, new Button(
+                Items.named(Material.PLAYER_HEAD,
+                        Component.text("Membres de la faction", NamedTextColor.GOLD),
+                        Component.text("Consulter et gérer les membres", NamedTextColor.GRAY),
+                        Component.empty(),
+                        Component.text("▶ Cliquez pour ouvrir", NamedTextColor.YELLOW)),
+                event -> {
+                    if (faction != null) {
+                        new MembersMenu(player, faction, () -> open(player)).open(player);
+                    }
+                }
+        ));
+
+        // 3. Slot 15 : Inviter
+        boolean canInvite = role != null && role.isAtLeast(Role.OFFICER);
+        List<Component> inviteLore = new ArrayList<>();
+        inviteLore.add(Component.text("Inviter un joueur en ligne", NamedTextColor.GRAY));
+        inviteLore.add(Component.empty());
+        if (canInvite) {
+            inviteLore.add(Component.text("▶ Cliquez pour inviter", NamedTextColor.YELLOW));
+            set(15, new Button(
+                    Items.named(Material.WRITABLE_BOOK, Component.text("Inviter un joueur", NamedTextColor.GREEN), inviteLore),
+                    event -> {
+                        if (faction != null) {
+                            new InviteMenu(player, faction, () -> open(player)).open(player);
+                        }
+                    }
+            ));
+        } else {
+            inviteLore.add(Component.text("Réservé aux Officiers et au Chef", NamedTextColor.RED));
+            set(15, Button.decoration(
+                    Items.named(Material.BOOK, Component.text("Inviter un joueur", NamedTextColor.DARK_GRAY), inviteLore)
+            ));
+        }
+
+        // 4. Slot 20 : Invitations reçues
+        int inviteCount = im.getValidInvitationsFor(player.getUniqueId()).size();
+        set(20, new Button(
+                Items.named(Material.PAPER,
+                        Component.text("Invitations reçues (" + inviteCount + ")", NamedTextColor.AQUA),
+                        Component.text("Gérer les propositions d'adhésion reçues", NamedTextColor.GRAY),
+                        Component.empty(),
+                        Component.text("▶ Cliquez pour voir les invitations", NamedTextColor.YELLOW)),
+                event -> new InvitationsMenu(player, () -> open(player)).open(player)
+        ));
+
+        // 5. Slot 22 : Factions de base (Aurore / Noone)
+        set(22, new Button(
+                Items.named(Material.BEACON,
+                        Component.text("Factions de base", NamedTextColor.GOLD),
+                        Component.text("Changer librement vers Aurore ou Noone", NamedTextColor.GRAY),
+                        Component.empty(),
+                        Component.text("▶ Cliquez pour afficher", NamedTextColor.YELLOW)),
+                event -> new BaseFactionsMenu(player, () -> open(player)).open(player)
+        ));
+
+        // 6. Slot 24 : Créer une faction
+        set(24, new Button(
+                Items.named(Material.EMERALD,
+                        Component.text("Créer une faction", NamedTextColor.GREEN),
+                        Component.text("Fonder votre propre faction en 4 étapes", NamedTextColor.GRAY),
+                        Component.empty(),
+                        Component.text("▶ Cliquez pour commencer", NamedTextColor.YELLOW)),
+                event -> startFactionCreation()
+        ));
+
+        // 7. Slot 31 : Quitter la faction
+        if (faction != null && !faction.isBaseFaction()) {
+            set(31, new Button(
+                    Items.named(Material.IRON_DOOR,
+                            Component.text("Quitter la faction", NamedTextColor.RED),
+                            Component.text("Attention : vous rejoindrez une faction de base.", NamedTextColor.GRAY),
+                            Component.empty(),
+                            Component.text("▶ Cliquez pour confirmer", NamedTextColor.YELLOW)),
+                    event -> new ConfirmMenu(
+                            Component.text("Quitter " + faction.displayName(), NamedTextColor.DARK_RED),
+                            Component.text("Êtes-vous sûr de vouloir quitter cette faction ?"),
+                            () -> {
+                                fm.setPlayerMembership(player.getUniqueId(), null, null);
+
+                                // Réaffectation à une faction de base
+                                Faction base = fm.getLeastPopulatedBaseFaction();
+                                if (base != null) {
+                                    fm.setPlayerMembership(player.getUniqueId(), base.id(), Role.MEMBER);
+                                }
+
+                                player.sendMessage(Component.text("Vous avez quitté votre faction.", NamedTextColor.RED));
+                                BixbitePlugin.getInstance().updatePlayerTabList(player);
+                                BixbitePlugin.getInstance().getJsonStorage().saveAsynchronously(fm.createSnapshot());
+                                open(player);
+                            },
+                            () -> open(player)
+                    ).open(player)
+            ));
+        }
+    }
+
+    private void startFactionCreation() {
+        FactionCreationContext context = new FactionCreationContext();
+
+        ChatPrompt.start(
+                BixbitePlugin.getInstance(),
+                player,
+                Component.text("Étape 1 : Entrez le nom de votre nouvelle faction :", NamedTextColor.GOLD),
+                input -> {
+                    // Validation du nom
+                    if (!NAME_PATTERN.matcher(input).matches()) {
+                        player.sendMessage(Component.text("Nom invalide : 3 à 16 caractères (lettres, chiffres, espaces, tirets).", NamedTextColor.RED));
+                        startFactionCreation();
+                        return;
+                    }
+
+                    FactionManager fm = BixbitePlugin.getInstance().getFactionManager();
+                    if (fm.getFactionByName(input).isPresent() || fm.getFaction(input) != null) {
+                        player.sendMessage(Component.text("Ce nom de faction est déjà utilisé par une autre faction.", NamedTextColor.RED));
+                        startFactionCreation();
+                        return;
+                    }
+
+                    context.setName(input);
+                    player.sendMessage(Component.text("Nom retenu : ", NamedTextColor.GREEN)
+                            .append(Component.text(input, NamedTextColor.WHITE)));
+
+                    // Étape 2 : Choix de la couleur
+                    new ColorPickerMenu(player, context, () -> open(player)).open(player);
+                },
+                () -> open(player)
+        );
+    }
+}

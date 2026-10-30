@@ -1,6 +1,6 @@
 package com.bixbite;
 
-import com.bixbite.menu.MainMenu;
+import com.bixbite.menu.FactionMenu;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -16,7 +16,7 @@ public final class FactionCommand implements CommandExecutor {
             sender.sendMessage("Cette commande est réservée aux joueurs.");
             return true;
         }
-        new MainMenu().open(player);
+        new FactionMenu(player).open(player);
         return true;
     }
 }

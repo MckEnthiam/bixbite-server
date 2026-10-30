@@ -13,6 +13,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,6 +52,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         switch (sub) {
             case "dump" -> handleDump(sender);
             case "save" -> handleSave(sender);
+            case "join" -> handleJoin(sender, args);
+            case "leave" -> handleLeave(sender, args);
             default -> sendHelp(sender);
         }
         return true;
@@ -62,6 +65,10 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Affiche l'état en mémoire des factions et membres", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite save", NamedTextColor.RED)
                 .append(Component.text(" : Force la sauvegarde immédiate sur disque", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite join <joueur> <faction>", NamedTextColor.RED)
+                .append(Component.text(" : Force un joueur à rejoindre une faction", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite leave <joueur>", NamedTextColor.RED)
+                .append(Component.text(" : Force un joueur à quitter sa faction (réaffecté en base)", NamedTextColor.GRAY)));
     }
 
     private void handleDump(CommandSender sender) {
@@ -106,6 +113,76 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void handleJoin(CommandSender sender, String[] args) {
+        if (args.length < 3) {
+            sender.sendMessage(Component.text("Usage : /bixbite join <joueur> <faction>", NamedTextColor.RED));
+            return;
+        }
+
+        String playerName = args[1];
+        String factionId = args[2].toLowerCase(Locale.ROOT);
+
+        Faction targetFaction = factionManager.getFaction(factionId);
+        if (targetFaction == null) {
+            targetFaction = factionManager.getFactionByName(args[2]).orElse(null);
+        }
+
+        if (targetFaction == null) {
+            sender.sendMessage(Component.text("Faction introuvable : " + args[2], NamedTextColor.RED));
+            return;
+        }
+
+        OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
+        if (target.getName() == null && !target.hasPlayedBefore() && !target.isOnline()) {
+            sender.sendMessage(Component.text("Joueur introuvable : " + playerName, NamedTextColor.RED));
+            return;
+        }
+
+        factionManager.getOrCreatePlayerData(target.getUniqueId(), playerName);
+        factionManager.setPlayerMembership(target.getUniqueId(), targetFaction.id(), com.bixbite.model.Role.MEMBER);
+
+        Player onlineTarget = target.getPlayer();
+        if (onlineTarget != null && onlineTarget.isOnline()) {
+            com.bixbite.BixbitePlugin.getInstance().updatePlayerTabList(onlineTarget);
+            onlineTarget.sendMessage(Component.text("Un administrateur vous a fait rejoindre ", NamedTextColor.GREEN)
+                    .append(Component.text(targetFaction.displayName(), targetFaction.parseColor())));
+        }
+
+        jsonStorage.saveAsynchronously(factionManager.createSnapshot());
+        sender.sendMessage(Component.text("Le joueur " + playerName + " a été placé dans la faction " + targetFaction.displayName(), NamedTextColor.GREEN));
+    }
+
+    private void handleLeave(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            sender.sendMessage(Component.text("Usage : /bixbite leave <joueur>", NamedTextColor.RED));
+            return;
+        }
+
+        String playerName = args[1];
+        OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
+        if (target.getName() == null && !target.hasPlayedBefore() && !target.isOnline()) {
+            sender.sendMessage(Component.text("Joueur introuvable : " + playerName, NamedTextColor.RED));
+            return;
+        }
+
+        factionManager.setPlayerMembership(target.getUniqueId(), null, null);
+
+        // Réaffectation automatique à la base la moins peuplée
+        Faction base = factionManager.getLeastPopulatedBaseFaction();
+        if (base != null) {
+            factionManager.setPlayerMembership(target.getUniqueId(), base.id(), com.bixbite.model.Role.MEMBER);
+        }
+
+        Player onlineTarget = target.getPlayer();
+        if (onlineTarget != null && onlineTarget.isOnline()) {
+            com.bixbite.BixbitePlugin.getInstance().updatePlayerTabList(onlineTarget);
+            onlineTarget.sendMessage(Component.text("Vous avez été retiré de votre faction par un administrateur.", NamedTextColor.RED));
+        }
+
+        jsonStorage.saveAsynchronously(factionManager.createSnapshot());
+        sender.sendMessage(Component.text("Le joueur " + playerName + " a quitté sa faction (réaffecté en base).", NamedTextColor.GREEN));
+    }
+
     private void handleSave(CommandSender sender) {
         sender.sendMessage(Component.text("Sauvegarde des données en cours...", NamedTextColor.GRAY));
         jsonStorage.saveSynchronously(factionManager.createSnapshot());
@@ -120,12 +197,30 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save")) {
+            for (String sub : List.of("dump", "save", "join", "leave")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }
             }
             return completions;
+        }
+        if (args.length == 2 && (args[0].equalsIgnoreCase("join") || args[0].equalsIgnoreCase("leave"))) {
+            List<String> players = new ArrayList<>();
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                if (p.getName().toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))) {
+                    players.add(p.getName());
+                }
+            }
+            return players;
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("join")) {
+            List<String> factions = new ArrayList<>();
+            for (String fid : factionManager.allFactions().keySet()) {
+                if (fid.startsWith(args[2].toLowerCase(Locale.ROOT))) {
+                    factions.add(fid);
+                }
+            }
+            return factions;
         }
         return List.of();
     }
