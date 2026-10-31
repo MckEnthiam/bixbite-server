@@ -16,6 +16,8 @@ public final class BixbitePlugin extends JavaPlugin {
     private FactionManager factionManager;
     private com.bixbite.manager.InvitationManager invitationManager;
     private com.bixbite.sidebar.SidebarManager sidebarManager;
+    private com.bixbite.points.PointsManager pointsManager;
+    private com.bixbite.listener.PointsListener pointsListener;
     private BukkitTask autosaveTask;
 
     public static BixbitePlugin getInstance() {
@@ -52,13 +54,17 @@ public final class BixbitePlugin extends JavaPlugin {
             jsonStorage.saveAsynchronously(factionManager.createSnapshot());
         }, intervalTicks, intervalTicks);
 
-        // 6. Démarrage du gestionnaire de sidebar
+        // 6. Démarrage des gestionnaires (sidebar, points)
         this.sidebarManager.start();
+        this.pointsManager = new com.bixbite.points.PointsManager(this);
+        this.pointsManager.start();
 
         // 7. Événements et listeners
+        this.pointsListener = new com.bixbite.listener.PointsListener(this);
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         getServer().getPluginManager().registerEvents(new com.bixbite.listener.PlayerConnectionListener(this), this);
         getServer().getPluginManager().registerEvents(new com.bixbite.listener.ChatListener(this), this);
+        getServer().getPluginManager().registerEvents(this.pointsListener, this);
 
         // 8. Commandes
         PluginCommand fCmd = getCommand("f");
@@ -91,6 +97,11 @@ public final class BixbitePlugin extends JavaPlugin {
         if (sidebarManager != null) {
             sidebarManager.stop();
             sidebarManager = null;
+        }
+
+        if (pointsManager != null) {
+            pointsManager.stop();
+            pointsManager = null;
         }
 
         // Sauvegarde finale synchrone obligatoire
@@ -138,5 +149,13 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.sidebar.SidebarManager getSidebarManager() {
         return sidebarManager;
+    }
+
+    public com.bixbite.points.PointsManager getPointsManager() {
+        return pointsManager;
+    }
+
+    public com.bixbite.listener.PointsListener getPointsListener() {
+        return pointsListener;
     }
 }

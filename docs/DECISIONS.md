@@ -154,6 +154,44 @@ Ce document consigne les choix de conception, règles de design et formules math
 - Les fonctionnalités natives `NumberFormat.blank()` et `score.customName(Component)` dépendent du protocole réseau Minecraft 1.20.3+ (protocole $\ge 765$).
 - Pour les clients plus anciens (ex: 1.8 à 1.20.2) se connectant via ViaVersion/ViaRewind : le protocole d'origine ne supportait pas le masquage natif des nombres du scoreboard. Les nombres de scores (valeurs de tri) peuvent donc rester visibles en rouge à droite sur ces vieux clients, tandis que l'affichage est parfait et sans nombres sur les clients modernes (1.20.3+ à 26.x).
 
+---
+
+## 6. Architecture Technique - Phase 3 (Système de Points)
+
+### 6.1 Porte d'Entrée Unique (`PointsManager.award`)
+- Toute modification de points (gains ou pertes) transite impérativement par une unique méthode :
+  `award(UUID playerId, int amount, PointsReason reason)`.
+- Elle effectue les opérations suivantes de manière atomique :
+  1. Application du multiplicateur global (`globalMultiplier`, par défaut `1.0`, point d'extension pour les 10 dernières minutes de la Phase 7).
+  2. Mise à jour synchrone du joueur (`PlayerData`) et de sa faction d'appartenance (`Faction`).
+  3. Mise en mémoire tampon pour regroupement d'affichage ActionBar (fenêtre de 1 seconde / 20 ticks).
+  4. Rafraîchissement immédiat de la sidebar du joueur s'il est en ligne (`SidebarManager.update`).
+  5. Sauvegarde asynchrone non-bloquante du snapshot JSON (`JsonStorage.saveAsynchronously`).
+
+### 6.2 Règles de Calcul et Mathématiques
+1. **Points de la semaine (`weeklyPoints`)** :
+   - Total **net** (gains + pertes).
+   - Plancher strict à **0** pour le joueur comme pour sa faction : `weeklyPoints = Math.max(0L, weeklyPoints + delta)`.
+2. **Points cumulés (`totalPoints`)** :
+   - Somme exclusive des **gains positifs** stricts.
+   - **Ne diminuent jamais** : les pénalités de mort et les retraits n'affectent que `weeklyPoints`.
+3. **Pénalité de mort (`DEATH`)** :
+   - Par défaut `-5` points (configurable dans `config.yml`).
+   - Retiré à la fois des points hebdomadaires du joueur et de ceux de sa faction, tous deux bornés à 0.
+4. **Départ / Changement de Faction** :
+   - Un joueur qui quitte sa faction conserve l'intégralité de ses points personnels (`weeklyPoints` et `totalPoints`).
+   - La faction conserve l'ensemble des points accumulés en son sein. Cela prévient tout griefing de fin de semaine par désertion de membres.
+
+### 6.3 Détection et Analyse d'Impacts Potentiels
+- **Absence d'anti-farm / cooldown (voulu)** :
+  - La conception autorise expressément l'absence de cooldown ou d'anti-farm. Le minage intensif peut générer des dizaines d'événements par seconde.
+  - *Atténuation réseau* : L'ActionBar est regroupée via un tampon `ConcurrentHashMap<UUID, Integer>` vidé chaque seconde (20 ticks), affichant un seul paquet "+N points" (vert) ou "-N points" (rouge), évitant tout flood de paquets réseau tout en conservant un calcul comptable immédiat et exact.
+- **Blocs ignorés et surcharges** :
+  - `BlockBreakEvent` et décès surveillés avec `ignoreCancelled = true` en mode `GameMode.SURVIVAL` direct uniquement.
+  - La liste `ignored-blocks` élimine les gains sur l'herbe, feuillage, fleurs, neige.
+  - L'anti-teamkill empêche tout abus entre membres de la même faction.
+
+
 
 
 

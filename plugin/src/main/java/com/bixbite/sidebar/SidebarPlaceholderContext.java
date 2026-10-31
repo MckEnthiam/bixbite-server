@@ -50,7 +50,12 @@ public final class SidebarPlaceholderContext {
         map.put("points_week", faction != null ? String.valueOf(faction.weeklyPoints()) : "0");
         map.put("online", String.valueOf(Bukkit.getOnlinePlayers().size()));
 
-        // Phases ultérieures : ajouter ici les nouveaux placeholders (phase 3: points joueur, phase 4: temps semaine & trésor, phase 5: top)
+        // Points du joueur (Phase 3)
+        com.bixbite.model.PlayerData pd = fm.getPlayerData(player.getUniqueId());
+        map.put("player_points_week", String.valueOf(pd != null ? pd.weeklyPoints() : 0));
+        map.put("player_points_total", String.valueOf(pd != null ? pd.totalPoints() : 0));
+
+        // Phases ultérieures : ajouter ici les nouveaux placeholders (phase 4: temps semaine & trésor, phase 5: top)
         return map;
     }
 

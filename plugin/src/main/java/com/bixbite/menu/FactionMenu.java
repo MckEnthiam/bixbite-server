@@ -6,6 +6,7 @@ import com.bixbite.manager.InvitationManager;
 import com.bixbite.menu.creation.ColorPickerMenu;
 import com.bixbite.menu.creation.FactionCreationContext;
 import com.bixbite.model.Faction;
+import com.bixbite.model.PlayerData;
 import com.bixbite.model.Role;
 import com.bixbite.util.ChatPrompt;
 import com.bixbite.util.Items;
@@ -49,8 +50,11 @@ public final class FactionMenu extends Menu {
             infoLore.add(Component.text("Votre rôle : " + (role != null ? role.title() : "Inconnu"), NamedTextColor.GOLD));
             infoLore.add(Component.text("Membres : " + faction.memberCount(), NamedTextColor.GRAY));
             infoLore.add(Component.text("Trésor Bixbite : " + faction.bixbiteBalance() + " ⛃", NamedTextColor.RED));
-            infoLore.add(Component.empty());
-            infoLore.add(Component.text("Points cette semaine : " + faction.weeklyPoints(), NamedTextColor.YELLOW));
+            PlayerData pd = fm.getPlayerData(player.getUniqueId());
+            if (pd != null) {
+                infoLore.add(Component.text("Mes points (semaine) : " + pd.weeklyPoints(), NamedTextColor.AQUA));
+            }
+            infoLore.add(Component.text("Points de la faction : " + faction.weeklyPoints(), NamedTextColor.YELLOW));
             infoLore.add(Component.text("Points cumulés : " + faction.totalPoints(), NamedTextColor.GRAY));
 
             set(11, Button.decoration(

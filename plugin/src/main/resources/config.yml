@@ -37,9 +37,85 @@ creation-icons:
   - BELL
 
 # ==============================================================================
+# Configuration des Points (Attribution et barèmes)
+# ==============================================================================
+points:
+  player-kill: 10
+  hostile-mob-kill: 1
+  death: -5
+
+  block-break:
+    default-value: 1
+    overrides:
+      COAL_ORE: 2
+      DEEPSLATE_COAL_ORE: 2
+      COPPER_ORE: 2
+      DEEPSLATE_COPPER_ORE: 2
+      IRON_ORE: 3
+      DEEPSLATE_IRON_ORE: 3
+      LAPIS_ORE: 3
+      DEEPSLATE_LAPIS_ORE: 3
+      REDSTONE_ORE: 3
+      DEEPSLATE_REDSTONE_ORE: 3
+      GOLD_ORE: 4
+      DEEPSLATE_GOLD_ORE: 4
+      NETHER_GOLD_ORE: 3
+      NETHER_QUARTZ_ORE: 2
+      DIAMOND_ORE: 10
+      DEEPSLATE_DIAMOND_ORE: 10
+      EMERALD_ORE: 12
+      DEEPSLATE_EMERALD_ORE: 12
+      ANCIENT_DEBRIS: 25
+      OAK_LOG: 2
+      SPRUCE_LOG: 2
+      BIRCH_LOG: 2
+      JUNGLE_LOG: 2
+      ACACIA_LOG: 2
+      DARK_OAK_LOG: 2
+      MANGROVE_LOG: 2
+      CHERRY_LOG: 2
+
+    ignored-blocks:
+      - SHORT_GRASS
+      - TALL_GRASS
+      - FERN
+      - LARGE_FERN
+      - DANDELION
+      - POPPY
+      - BLUE_ORCHID
+      - ALLIUM
+      - AZURE_BLUET
+      - RED_TULIP
+      - ORANGE_TULIP
+      - WHITE_TULIP
+      - PINK_TULIP
+      - OXEYE_DAISY
+      - CORNFLOWER
+      - LILY_OF_THE_VALLEY
+      - TORCHFLOWER
+      - WITHER_ROSE
+      - SUNFLOWER
+      - LILAC
+      - ROSE_BUSH
+      - PEONY
+      - OAK_LEAVES
+      - SPRUCE_LEAVES
+      - BIRCH_LEAVES
+      - JUNGLE_LEAVES
+      - ACACIA_LEAVES
+      - DARK_OAK_LEAVES
+      - MANGROVE_LEAVES
+      - CHERRY_LEAVES
+      - AZALEA_LEAVES
+      - FLOWERING_AZALEA_LEAVES
+      - SNOW
+      - POWDER_SNOW
+
+# ==============================================================================
 # Configuration de la Sidebar (Scoreboard à droite)
 # Format MiniMessage avec placeholders :
-#   <player>, <faction>, <faction_color>, <role>, <members>, <points_week>, <online>
+#   <player>, <faction>, <faction_color>, <role>, <members>, <points_week>,
+#   <player_points_week>, <player_points_total>, <online>
 # ==============================================================================
 sidebar:
   enabled: true
@@ -51,6 +127,7 @@ sidebar:
     - "<gray>Pseudo »</gray> <white><player></white>"
     - "<gray>Faction »</gray> <<faction_color>><faction></<faction_color>>"
     - "<gray>Rôle »</gray> <white><role></white>"
+    - "<gray>Mes points »</gray> <white><player_points_week></white>"
     - ""
     - "<gold><bold>FACTION</bold></gold>"
     - "<gray>Membres »</gray> <white><members></white>"

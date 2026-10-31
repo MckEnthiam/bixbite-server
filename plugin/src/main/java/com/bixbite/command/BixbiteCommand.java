@@ -55,6 +55,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "join" -> handleJoin(sender, args);
             case "leave" -> handleLeave(sender, args);
             case "reload" -> handleReload(sender);
+            case "points" -> handlePoints(sender, args);
             default -> sendHelp(sender);
         }
         return true;
@@ -68,6 +69,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Force la sauvegarde immédiate sur disque", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite reload", NamedTextColor.RED)
                 .append(Component.text(" : Recharge la configuration (config.yml) et la sidebar", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite points add|remove|set|get ...", NamedTextColor.RED)
+                .append(Component.text(" : Gestion des points de joueur", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite join <joueur> <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Force un joueur à rejoindre une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite leave <joueur>", NamedTextColor.RED)
@@ -77,9 +80,12 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
     private void handleReload(CommandSender sender) {
         com.bixbite.BixbitePlugin plugin = com.bixbite.BixbitePlugin.getInstance();
         plugin.reloadConfig();
+        if (plugin.getPointsListener() != null) {
+            plugin.getPointsListener().loadIgnoredBlocks();
+        }
         plugin.getSidebarManager().start();
         plugin.getSidebarManager().updateAll();
-        sender.sendMessage(Component.text("Configuration et sidebars rechargées avec succès.", NamedTextColor.GREEN));
+        sender.sendMessage(Component.text("Configuration, barèmes de points et sidebars rechargés avec succès.", NamedTextColor.GREEN));
     }
 
     private void handleDump(CommandSender sender) {
@@ -194,6 +200,69 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("Le joueur " + playerName + " a quitté sa faction (réaffecté en base).", NamedTextColor.GREEN));
     }
 
+    private void handlePoints(CommandSender sender, String[] args) {
+        if (args.length < 3) {
+            sender.sendMessage(Component.text("Usage : /bixbite points <add|remove|set|get> <joueur> [montant]", NamedTextColor.RED));
+            return;
+        }
+
+        String action = args[1].toLowerCase(Locale.ROOT);
+        String playerName = args[2];
+
+        OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
+        if (target.getName() == null && !target.hasPlayedBefore() && !target.isOnline()) {
+            sender.sendMessage(Component.text("Joueur introuvable : " + playerName, NamedTextColor.RED));
+            return;
+        }
+
+        PlayerData pd = factionManager.getOrCreatePlayerData(target.getUniqueId(), playerName);
+        com.bixbite.points.PointsManager pm = com.bixbite.BixbitePlugin.getInstance().getPointsManager();
+
+        if (action.equalsIgnoreCase("get")) {
+            Faction f = factionManager.getFactionOf(target.getUniqueId());
+            String fName = f != null ? f.displayName() : "Sans faction";
+            long fWeekly = f != null ? f.weeklyPoints() : 0L;
+
+            sender.sendMessage(Component.text("=== Points de " + playerName + " ===", NamedTextColor.DARK_RED));
+            sender.sendMessage(Component.text("• Semaine : ", NamedTextColor.GRAY)
+                    .append(Component.text(pd.weeklyPoints() + " pts", NamedTextColor.YELLOW)));
+            sender.sendMessage(Component.text("• Cumulé : ", NamedTextColor.GRAY)
+                    .append(Component.text(pd.totalPoints() + " pts", NamedTextColor.YELLOW)));
+            sender.sendMessage(Component.text("• Faction (" + fName + ") Semaine : ", NamedTextColor.GRAY)
+                    .append(Component.text(fWeekly + " pts", NamedTextColor.YELLOW)));
+            return;
+        }
+
+        if (args.length < 4) {
+            sender.sendMessage(Component.text("Usage : /bixbite points " + action + " <joueur> <montant>", NamedTextColor.RED));
+            return;
+        }
+
+        int amount;
+        try {
+            amount = Integer.parseInt(args[3]);
+        } catch (NumberFormatException e) {
+            sender.sendMessage(Component.text("Montant invalide : " + args[3], NamedTextColor.RED));
+            return;
+        }
+
+        switch (action) {
+            case "add" -> {
+                pm.award(target.getUniqueId(), Math.abs(amount), com.bixbite.points.PointsReason.COMMAND);
+                sender.sendMessage(Component.text("Ajouté " + Math.abs(amount) + " points à " + playerName, NamedTextColor.GREEN));
+            }
+            case "remove" -> {
+                pm.award(target.getUniqueId(), -Math.abs(amount), com.bixbite.points.PointsReason.COMMAND);
+                sender.sendMessage(Component.text("Retiré " + Math.abs(amount) + " points à " + playerName, NamedTextColor.GREEN));
+            }
+            case "set" -> {
+                pm.setWeeklyPoints(target.getUniqueId(), Math.max(0, amount));
+                sender.sendMessage(Component.text("Points de la semaine de " + playerName + " définis à " + Math.max(0, amount), NamedTextColor.GREEN));
+            }
+            default -> sender.sendMessage(Component.text("Action inconnue. Utilisez add, remove, set ou get.", NamedTextColor.RED));
+        }
+    }
+
     private void handleSave(CommandSender sender) {
         sender.sendMessage(Component.text("Sauvegarde des données en cours...", NamedTextColor.GRAY));
         jsonStorage.saveSynchronously(factionManager.createSnapshot());
@@ -208,17 +277,28 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }
             }
             return completions;
         }
-        if (args.length == 2 && (args[0].equalsIgnoreCase("join") || args[0].equalsIgnoreCase("leave"))) {
+        if (args.length == 2 && args[0].equalsIgnoreCase("points")) {
+            List<String> actions = new ArrayList<>();
+            for (String act : List.of("add", "remove", "set", "get")) {
+                if (act.startsWith(args[1].toLowerCase(Locale.ROOT))) {
+                    actions.add(act);
+                }
+            }
+            return actions;
+        }
+        if ((args.length == 2 && (args[0].equalsIgnoreCase("join") || args[0].equalsIgnoreCase("leave")))
+                || (args.length == 3 && args[0].equalsIgnoreCase("points"))) {
+            String prefix = (args.length == 2 ? args[1] : args[2]).toLowerCase(Locale.ROOT);
             List<String> players = new ArrayList<>();
             for (Player p : Bukkit.getOnlinePlayers()) {
-                if (p.getName().toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))) {
+                if (p.getName().toLowerCase(Locale.ROOT).startsWith(prefix)) {
                     players.add(p.getName());
                 }
             }
