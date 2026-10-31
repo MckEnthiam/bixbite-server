@@ -100,7 +100,11 @@ public final class JsonStorage {
             if (map != null) {
                 for (Map.Entry<String, PlayerData> entry : map.entrySet()) {
                     try {
-                        result.put(UUID.fromString(entry.getKey()), entry.getValue());
+                        PlayerData data = entry.getValue();
+                        if (data != null) {
+                            data.migrateLegacyFields();
+                            result.put(UUID.fromString(entry.getKey()), data);
+                        }
                     } catch (IllegalArgumentException ignored) {
                     }
                 }

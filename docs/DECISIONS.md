@@ -139,13 +139,21 @@ Ce document consigne les choix de conception, règles de design et formules math
   - **Phase 4 (Cycle & Bixbite)** : Compte à rebours de la semaine et solde du trésor en Bixbite.
   - **Phase 5 (Leaderboard)** : Rang / position de la faction et du joueur au classement.
 
-### 5.4 Commande Utilisateur et Persistance
+### 5.4 Commande Utilisateur et Règle d'Or de Persistance des Modèles
 - **Commande `/sidebar` (alias `/sb`)** : Permet à chaque joueur de masquer ou réafficher sa sidebar.
-- **Persistance** : Champ booléen `sidebarEnabled` (par défaut `true`) dans `PlayerData` sauvegardé en JSON, avec rétrocompatibilité totale assurée pour les profils existants.
+- **Règle absolue de modélisation persistée** :
+  > [!IMPORTANT]
+  > Lors de la désérialisation JSON via Gson, l'absence d'un champ primitif dans le fichier attribue toujours la valeur par défaut JVM (`false` pour un boolean, `0` pour un nombre, `null` pour un objet), contournant les initialiseurs de champs Java.
+  > Par conséquent : **tout nouveau champ dans un modèle persisté doit avoir une valeur correcte quand il est absent du JSON** :
+  > 1. Utiliser une sémantique inversée où la valeur par défaut JVM `false` représente le comportement par défaut souhaité (ex: `sidebarHidden = false` plutôt que `sidebarEnabled = true`).
+  > 2. Ou utiliser un type enveloppe nullable (`Boolean`, `Long`) avec migration explicite lors du chargement.
+  > 3. Rétrocompatibilité : l'ancien champ `sidebarEnabled` est automatiquement migré vers `sidebarHidden` s'il est détecté dans les fichiers JSON existants.
+- **Vérification globale des modèles** : Vérifié qu'aucun autre champ existant (`Faction`, `FactionMember`, `PlayerData`, `WeekRecord`) n'utilise de booléen primitif dont la valeur par défaut devrait être `true`. Tous les compteurs sont des scalaires initialisés à `0L` et les collections sont sécurisées.
 
 ### 5.5 Limites Connues de Compatibilité Multi-Versions (ViaVersion)
 - Les fonctionnalités natives `NumberFormat.blank()` et `score.customName(Component)` dépendent du protocole réseau Minecraft 1.20.3+ (protocole $\ge 765$).
 - Pour les clients plus anciens (ex: 1.8 à 1.20.2) se connectant via ViaVersion/ViaRewind : le protocole d'origine ne supportait pas le masquage natif des nombres du scoreboard. Les nombres de scores (valeurs de tri) peuvent donc rester visibles en rouge à droite sur ces vieux clients, tandis que l'affichage est parfait et sans nombres sur les clients modernes (1.20.3+ à 26.x).
+
 
 
 

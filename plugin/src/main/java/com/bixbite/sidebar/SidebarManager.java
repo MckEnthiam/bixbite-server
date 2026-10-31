@@ -52,9 +52,9 @@ public final class SidebarManager {
         sidebars.put(player.getUniqueId(), sb);
 
         PlayerData pd = plugin.getFactionManager().getPlayerData(player.getUniqueId());
-        boolean enabled = pd == null || pd.isSidebarEnabled();
+        boolean visible = pd == null || pd.isSidebarVisible();
 
-        if (enabled) {
+        if (visible) {
             player.setScoreboard(sb.scoreboard());
             sb.update();
         } else {
@@ -77,8 +77,8 @@ public final class SidebarManager {
         PlayerSidebar sb = sidebars.get(player.getUniqueId());
         PlayerData pd = plugin.getFactionManager().getPlayerData(player.getUniqueId());
 
-        boolean enabled = pd == null || pd.isSidebarEnabled();
-        if (sb != null && enabled) {
+        boolean visible = pd == null || pd.isSidebarVisible();
+        if (sb != null && visible) {
             sb.update();
         }
     }
@@ -96,12 +96,12 @@ public final class SidebarManager {
     /** Active ou désactive la sidebar pour un joueur (/sidebar). */
     public void toggle(Player player) {
         PlayerData pd = plugin.getFactionManager().getOrCreatePlayerData(player.getUniqueId(), player.getName());
-        boolean newState = !pd.isSidebarEnabled();
-        pd.setSidebarEnabled(newState);
+        boolean newHiddenState = !pd.isSidebarHidden(); // inverse l'état
+        pd.setSidebarHidden(newHiddenState);
 
         PlayerSidebar sb = sidebars.computeIfAbsent(player.getUniqueId(), id -> new PlayerSidebar(player));
 
-        if (newState) {
+        if (!newHiddenState) {
             player.setScoreboard(sb.scoreboard());
             sb.update();
             player.sendMessage(Component.text("Sidebar affichée.", NamedTextColor.GREEN));

@@ -11,23 +11,32 @@ public final class PlayerData {
     private long weeklyPoints;
     private long totalPoints;
     private final long firstJoinedMillis;
-    private boolean sidebarEnabled = true;
+    private boolean sidebarHidden = false;
+    private Boolean sidebarEnabled; // Permet à Gson de lire l'ancien nom de champ si présent
 
     public PlayerData(UUID uuid, String lastKnownName, long firstJoinedMillis) {
-        this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis, true);
+        this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis, false);
     }
 
     public PlayerData(UUID uuid, String lastKnownName, long weeklyPoints, long totalPoints, long firstJoinedMillis) {
-        this(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, true);
+        this(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, false);
     }
 
-    public PlayerData(UUID uuid, String lastKnownName, long weeklyPoints, long totalPoints, long firstJoinedMillis, boolean sidebarEnabled) {
+    public PlayerData(UUID uuid, String lastKnownName, long weeklyPoints, long totalPoints, long firstJoinedMillis, boolean sidebarHidden) {
         this.uuid = Objects.requireNonNull(uuid, "uuid");
         this.lastKnownName = Objects.requireNonNull(lastKnownName, "lastKnownName");
         this.weeklyPoints = weeklyPoints;
         this.totalPoints = totalPoints;
         this.firstJoinedMillis = firstJoinedMillis;
-        this.sidebarEnabled = sidebarEnabled;
+        this.sidebarHidden = sidebarHidden;
+    }
+
+    /** Migre l'ancien champ sidebarEnabled vers sidebarHidden si présent dans le JSON. */
+    public void migrateLegacyFields() {
+        if (sidebarEnabled != null) {
+            this.sidebarHidden = !sidebarEnabled;
+            this.sidebarEnabled = null;
+        }
     }
 
     public UUID uuid() {
@@ -70,15 +79,19 @@ public final class PlayerData {
         return firstJoinedMillis;
     }
 
-    public boolean isSidebarEnabled() {
-        return sidebarEnabled;
+    public boolean isSidebarHidden() {
+        return sidebarHidden;
     }
 
-    public void setSidebarEnabled(boolean sidebarEnabled) {
-        this.sidebarEnabled = sidebarEnabled;
+    public void setSidebarHidden(boolean sidebarHidden) {
+        this.sidebarHidden = sidebarHidden;
+    }
+
+    public boolean isSidebarVisible() {
+        return !sidebarHidden;
     }
 
     public PlayerData copy() {
-        return new PlayerData(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, sidebarEnabled);
+        return new PlayerData(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, sidebarHidden);
     }
 }
