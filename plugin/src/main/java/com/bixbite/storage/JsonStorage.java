@@ -36,6 +36,7 @@ public final class JsonStorage {
     private final Path factionsFile;
     private final Path playersFile;
     private final Path historyFile;
+    private final Path weekFile;
 
     public JsonStorage(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -43,6 +44,7 @@ public final class JsonStorage {
         this.factionsFile = dataFolder.resolve("factions.json");
         this.playersFile = dataFolder.resolve("players.json");
         this.historyFile = dataFolder.resolve("history.json");
+        this.weekFile = dataFolder.resolve("week.json");
     }
 
     /** Charge toutes les données depuis le disque. */
@@ -50,7 +52,8 @@ public final class JsonStorage {
         Map<String, Faction> factions = loadFactions();
         Map<UUID, PlayerData> players = loadPlayers();
         List<WeekRecord> history = loadHistory();
-        return new StorageSnapshot(factions, players, history);
+        com.bixbite.model.WeekState weekState = loadWeekState();
+        return new StorageSnapshot(factions, players, history, weekState);
     }
 
     /** Sauvegarde synchrone (bloquante), utilisée notamment lors du onDisable(). */
@@ -65,6 +68,7 @@ public final class JsonStorage {
             writeAtomic(playersFile, GSON.toJson(stringKeyPlayers, PLAYERS_TYPE));
 
             writeAtomic(historyFile, GSON.toJson(snapshot.history(), HISTORY_TYPE));
+            writeAtomic(weekFile, GSON.toJson(snapshot.weekState()));
         } catch (IOException e) {
             plugin.getLogger().log(Level.SEVERE, "Erreur lors de la sauvegarde synchrone des données Bixbite", e);
         }
@@ -127,6 +131,20 @@ public final class JsonStorage {
         } catch (Exception e) {
             plugin.getLogger().log(Level.SEVERE, "Erreur lors de la lecture de history.json", e);
             return new ArrayList<>();
+        }
+    }
+
+    private com.bixbite.model.WeekState loadWeekState() {
+        if (!Files.exists(weekFile)) {
+            return new com.bixbite.model.WeekState();
+        }
+        try {
+            String content = Files.readString(weekFile, StandardCharsets.UTF_8);
+            com.bixbite.model.WeekState state = GSON.fromJson(content, com.bixbite.model.WeekState.class);
+            return state != null ? state : new com.bixbite.model.WeekState();
+        } catch (Exception e) {
+            plugin.getLogger().log(Level.SEVERE, "Erreur lors de la lecture de week.json", e);
+            return new com.bixbite.model.WeekState();
         }
     }
 

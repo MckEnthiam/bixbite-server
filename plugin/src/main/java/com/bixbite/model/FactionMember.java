@@ -9,11 +9,17 @@ public final class FactionMember {
     private final UUID playerId;
     private Role role;
     private final long joinedAtMillis;
+    private long weeklyContribution = 0L;
 
     public FactionMember(UUID playerId, Role role, long joinedAtMillis) {
+        this(playerId, role, joinedAtMillis, 0L);
+    }
+
+    public FactionMember(UUID playerId, Role role, long joinedAtMillis, long weeklyContribution) {
         this.playerId = Objects.requireNonNull(playerId, "playerId");
         this.role = Objects.requireNonNull(role, "role");
         this.joinedAtMillis = joinedAtMillis;
+        this.weeklyContribution = Math.max(0L, weeklyContribution);
     }
 
     public UUID playerId() {
@@ -32,7 +38,21 @@ public final class FactionMember {
         return joinedAtMillis;
     }
 
+    public long weeklyContribution() {
+        return weeklyContribution;
+    }
+
+    public void addWeeklyContribution(long delta) {
+        if (delta > 0) {
+            this.weeklyContribution += delta;
+        }
+    }
+
+    public void resetWeeklyContribution() {
+        this.weeklyContribution = 0L;
+    }
+
     public FactionMember copy() {
-        return new FactionMember(playerId, role, joinedAtMillis);
+        return new FactionMember(playerId, role, joinedAtMillis, weeklyContribution);
     }
 }

@@ -14,4 +14,7 @@ commands:
   sidebar:
     description: Affiche ou masque la sidebar
     aliases: [sb]
+  bossbar:
+    description: Affiche ou masque la barre de temps de la semaine
+    aliases: [bb]
 

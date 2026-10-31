@@ -12,23 +12,29 @@ public final class PlayerData {
     private long totalPoints;
     private final long firstJoinedMillis;
     private boolean sidebarHidden = false;
+    private boolean bossbarHidden = false;
     private Boolean sidebarEnabled; // Permet à Gson de lire l'ancien nom de champ si présent
 
     public PlayerData(UUID uuid, String lastKnownName, long firstJoinedMillis) {
-        this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis, false);
+        this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis, false, false);
     }
 
     public PlayerData(UUID uuid, String lastKnownName, long weeklyPoints, long totalPoints, long firstJoinedMillis) {
-        this(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, false);
+        this(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, false, false);
     }
 
     public PlayerData(UUID uuid, String lastKnownName, long weeklyPoints, long totalPoints, long firstJoinedMillis, boolean sidebarHidden) {
+        this(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, sidebarHidden, false);
+    }
+
+    public PlayerData(UUID uuid, String lastKnownName, long weeklyPoints, long totalPoints, long firstJoinedMillis, boolean sidebarHidden, boolean bossbarHidden) {
         this.uuid = Objects.requireNonNull(uuid, "uuid");
         this.lastKnownName = Objects.requireNonNull(lastKnownName, "lastKnownName");
         this.weeklyPoints = weeklyPoints;
         this.totalPoints = totalPoints;
         this.firstJoinedMillis = firstJoinedMillis;
         this.sidebarHidden = sidebarHidden;
+        this.bossbarHidden = bossbarHidden;
     }
 
     /** Migre l'ancien champ sidebarEnabled vers sidebarHidden si présent dans le JSON. */
@@ -91,7 +97,19 @@ public final class PlayerData {
         return !sidebarHidden;
     }
 
+    public boolean isBossbarHidden() {
+        return bossbarHidden;
+    }
+
+    public void setBossbarHidden(boolean bossbarHidden) {
+        this.bossbarHidden = bossbarHidden;
+    }
+
+    public boolean isBossbarVisible() {
+        return !bossbarHidden;
+    }
+
     public PlayerData copy() {
-        return new PlayerData(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, sidebarHidden);
+        return new PlayerData(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, sidebarHidden, bossbarHidden);
     }
 }

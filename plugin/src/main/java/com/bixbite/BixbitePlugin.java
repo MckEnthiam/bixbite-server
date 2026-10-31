@@ -18,6 +18,8 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.sidebar.SidebarManager sidebarManager;
     private com.bixbite.points.PointsManager pointsManager;
     private com.bixbite.listener.PointsListener pointsListener;
+    private com.bixbite.economy.Currency currency;
+    private com.bixbite.week.WeekManager weekManager;
     private BukkitTask autosaveTask;
 
     public static BixbitePlugin getInstance() {
@@ -38,28 +40,33 @@ public final class BixbitePlugin extends JavaPlugin {
         this.factionManager = new FactionManager(getLogger());
         this.invitationManager = new com.bixbite.manager.InvitationManager();
         this.sidebarManager = new com.bixbite.sidebar.SidebarManager(this);
+        this.currency = new com.bixbite.economy.Currency(this);
+        this.weekManager = new com.bixbite.week.WeekManager(this);
 
         // 3. Chargement des données existantes
-        factionManager.loadFromSnapshot(jsonStorage.load());
+        com.bixbite.storage.StorageSnapshot loadedSnapshot = jsonStorage.load();
+        factionManager.loadFromSnapshot(loadedSnapshot);
+        weekManager.loadState(loadedSnapshot.weekState());
 
         // 4. Initialisation des factions de base (Aurore, Noone) si absentes
         factionManager.initBaseFactions(getConfig().getConfigurationSection("base-factions"));
 
         // Sauvegarde initiale synchrone pour garantir la création des fichiers JSON dès le premier run
-        jsonStorage.saveSynchronously(factionManager.createSnapshot());
+        jsonStorage.saveSynchronously(factionManager.createSnapshot(weekManager.getState()));
 
         // 5. Tâche périodique de sauvegarde automatique
         long intervalMinutes = Math.max(1, getConfig().getLong("autosave-interval-minutes", 5));
         long intervalTicks = intervalMinutes * 60L * 20L;
         this.autosaveTask = getServer().getScheduler().runTaskTimer(this, () -> {
             getLogger().info("Sauvegarde automatique périodique des données Bixbite...");
-            jsonStorage.saveAsynchronously(factionManager.createSnapshot());
+            jsonStorage.saveAsynchronously(factionManager.createSnapshot(weekManager.getState()));
         }, intervalTicks, intervalTicks);
 
-        // 6. Démarrage des gestionnaires (sidebar, points)
+        // 6. Démarrage des gestionnaires (sidebar, points, semaine)
         this.sidebarManager.start();
         this.pointsManager = new com.bixbite.points.PointsManager(this);
         this.pointsManager.start();
+        this.weekManager.start();
 
         // 7. Événements et listeners
         this.pointsListener = new com.bixbite.listener.PointsListener(this);
@@ -67,6 +74,7 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new com.bixbite.listener.PlayerConnectionListener(this), this);
         getServer().getPluginManager().registerEvents(new com.bixbite.listener.ChatListener(this), this);
         getServer().getPluginManager().registerEvents(this.pointsListener, this);
+        getServer().getPluginManager().registerEvents(new com.bixbite.listener.CurrencyListener(this), this);
 
         // 8. Commandes
         PluginCommand fCmd = getCommand("f");
@@ -84,6 +92,11 @@ public final class BixbitePlugin extends JavaPlugin {
         PluginCommand sidebarCmd = getCommand("sidebar");
         if (sidebarCmd != null) {
             sidebarCmd.setExecutor(new com.bixbite.command.SidebarCommand());
+        }
+
+        PluginCommand bossbarCmd = getCommand("bossbar");
+        if (bossbarCmd != null) {
+            bossbarCmd.setExecutor(new com.bixbite.command.BossbarCommand());
         }
 
         getLogger().info("Bixbite est actif.");
@@ -104,6 +117,11 @@ public final class BixbitePlugin extends JavaPlugin {
         if (pointsManager != null) {
             pointsManager.stop();
             pointsManager = null;
+        }
+
+        if (weekManager != null) {
+            weekManager.stop();
+            weekManager = null;
         }
 
         // Sauvegarde finale synchrone obligatoire
@@ -159,5 +177,13 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.listener.PointsListener getPointsListener() {
         return pointsListener;
+    }
+
+    public com.bixbite.economy.Currency getCurrency() {
+        return currency;
+    }
+
+    public com.bixbite.week.WeekManager getWeekManager() {
+        return weekManager;
     }
 }

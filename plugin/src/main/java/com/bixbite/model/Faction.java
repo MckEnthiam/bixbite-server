@@ -21,14 +21,20 @@ public final class Faction {
     private long weeklyPoints;
     private long totalPoints;
     private final boolean isBaseFaction;
+    private long createdAtMillis = System.currentTimeMillis();
     private final Map<UUID, FactionMember> members = new HashMap<>();
 
     public Faction(String id, String displayName, String color, String icon, boolean isBaseFaction) {
+        this(id, displayName, color, icon, isBaseFaction, System.currentTimeMillis());
+    }
+
+    public Faction(String id, String displayName, String color, String icon, boolean isBaseFaction, long createdAtMillis) {
         this.id = Objects.requireNonNull(id, "id");
         this.displayName = Objects.requireNonNull(displayName, "displayName");
         this.color = Objects.requireNonNull(color, "color");
         this.icon = Objects.requireNonNull(icon, "icon");
         this.isBaseFaction = isBaseFaction;
+        this.createdAtMillis = createdAtMillis > 0 ? createdAtMillis : System.currentTimeMillis();
         this.bixbiteBalance = 0L;
         this.weeklyPoints = 0L;
         this.totalPoints = 0L;
@@ -122,6 +128,28 @@ public final class Faction {
         return members.size();
     }
 
+    /** Calcule le nombre de membres actifs ayant atteint le minimum de points requis cette semaine. */
+    public int activeMemberCount(long minPoints) {
+        if (members.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (FactionMember m : members.values()) {
+            if (m.weeklyContribution() >= minPoints) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public long createdAtMillis() {
+        return createdAtMillis;
+    }
+
+    public void setCreatedAtMillis(long createdAtMillis) {
+        this.createdAtMillis = createdAtMillis;
+    }
+
     /** Résout la couleur Adventure (nom prédéfini ou code hexadécimal). */
     public TextColor parseColor() {
         NamedTextColor named = NamedTextColor.NAMES.value(color.toLowerCase());
@@ -140,7 +168,7 @@ public final class Faction {
 
     /** Crée une copie profonde pour les snapshots asynchrones. */
     public Faction copy() {
-        Faction copy = new Faction(id, displayName, color, icon, isBaseFaction);
+        Faction copy = new Faction(id, displayName, color, icon, isBaseFaction, createdAtMillis);
         copy.setBixbiteBalance(bixbiteBalance);
         copy.setWeeklyPoints(weeklyPoints);
         copy.setTotalPoints(totalPoints);

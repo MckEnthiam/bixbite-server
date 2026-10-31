@@ -263,12 +263,26 @@ public final class FactionManager {
     }
 
     public List<WeekRecord> history() {
-        return Collections.unmodifiableList(history);
+        return history;
+    }
+
+    public synchronized void addWeekRecord(WeekRecord record) {
+        if (record != null) {
+            history.add(record);
+        }
     }
 
     /** Crée un snapshot complet immuable prêt pour l'écriture disque. */
     public synchronized StorageSnapshot createSnapshot() {
-        return new StorageSnapshot(factions, players, history);
+        com.bixbite.model.WeekState ws = null;
+        if (com.bixbite.BixbitePlugin.getInstance() != null && com.bixbite.BixbitePlugin.getInstance().getWeekManager() != null) {
+            ws = com.bixbite.BixbitePlugin.getInstance().getWeekManager().getState();
+        }
+        return new StorageSnapshot(factions, players, history, ws);
+    }
+
+    public synchronized StorageSnapshot createSnapshot(com.bixbite.model.WeekState weekState) {
+        return new StorageSnapshot(factions, players, history, weekState);
     }
 
     private void promoteOldestMemberToLeader(Faction faction) {

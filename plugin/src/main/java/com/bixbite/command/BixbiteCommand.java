@@ -57,6 +57,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "leave" -> handleLeave(sender, args);
             case "reload" -> handleReload(sender);
             case "points" -> handlePoints(sender, args);
+            case "week" -> handleWeek(sender, args);
+            case "treasury" -> handleTreasury(sender, args);
             default -> sendHelp(sender);
         }
         return true;
@@ -69,11 +71,15 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("/bixbite save", NamedTextColor.RED)
                 .append(Component.text(" : Force la sauvegarde immédiate sur disque", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite reload", NamedTextColor.RED)
-                .append(Component.text(" : Recharge la configuration (config.yml) et la sidebar", NamedTextColor.GRAY)));
+                .append(Component.text(" : Recharge la configuration, les barèmes et la semaine", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite points add|remove|set|get ...", NamedTextColor.RED)
                 .append(Component.text(" : Gestion des points de joueur", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite points value <MATERIAL>", NamedTextColor.RED)
                 .append(Component.text(" : Affiche la valeur et l'origine d'un bloc", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite week info|end|set <secondes>", NamedTextColor.RED)
+                .append(Component.text(" : Gestion du cycle hebdomadaire", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite treasury add|remove|set <faction> <montant>", NamedTextColor.RED)
+                .append(Component.text(" : Gestion du trésor d'une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite join <joueur> <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Force un joueur à rejoindre une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite leave <joueur>", NamedTextColor.RED)
@@ -86,13 +92,30 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         if (plugin.getPointsManager() != null && plugin.getPointsManager().getBlockPointsConfig() != null) {
             plugin.getPointsManager().getBlockPointsConfig().reload();
         }
+        if (plugin.getWeekManager() != null) {
+            plugin.getWeekManager().start();
+        }
         plugin.getSidebarManager().start();
         plugin.getSidebarManager().updateAll();
-        sender.sendMessage(Component.text("Configuration, barèmes de points et sidebars rechargés avec succès.", NamedTextColor.GREEN));
+        sender.sendMessage(Component.text("Configuration, cycle hebdomadaire, barèmes et sidebars rechargés avec succès.", NamedTextColor.GREEN));
     }
 
     private void handleDump(CommandSender sender) {
+        com.bixbite.BixbitePlugin plugin = com.bixbite.BixbitePlugin.getInstance();
         sender.sendMessage(Component.text("=== Bixbite Dump ===", NamedTextColor.DARK_RED));
+
+        if (plugin.getWeekManager() != null) {
+            com.bixbite.week.WeekManager wm = plugin.getWeekManager();
+            long remaining = wm.getRemainingMillis();
+            long elapsed = wm.getState().elapsedMillis();
+            long duration = wm.getDurationMillis();
+            sender.sendMessage(Component.text("Semaine en cours : ", NamedTextColor.GOLD)
+                    .append(Component.text("Semaine " + wm.getState().weekNumber(), NamedTextColor.YELLOW))
+                    .append(Component.text(" | Écoulé: " + com.bixbite.week.WeekBossBar.formatRemainingTime(elapsed), NamedTextColor.GRAY))
+                    .append(Component.text(" | Restant: " + com.bixbite.week.WeekBossBar.formatRemainingTime(remaining), NamedTextColor.GREEN))
+                    .append(Component.text(" | Durée: " + wm.getDurationMinutes() + " min", NamedTextColor.GRAY)));
+        }
+
         sender.sendMessage(Component.text("Factions (" + factionManager.allFactions().size() + ") :", NamedTextColor.GOLD));
 
         if (factionManager.allFactions().isEmpty()) {
@@ -104,7 +127,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                     .append(Component.text(faction.displayName(), faction.parseColor()))
                     .append(Component.text(" [" + faction.id() + "] ", NamedTextColor.GRAY))
                     .append(Component.text(faction.isBaseFaction() ? "(Base) " : "(Custom) ", NamedTextColor.DARK_AQUA))
-                    .append(Component.text("Points hebdo: " + faction.weeklyPoints() + " | Total: " + faction.totalPoints(), NamedTextColor.YELLOW));
+                    .append(Component.text("Points hebdo: " + faction.weeklyPoints() + " | Trésor: " + faction.bixbiteBalance() + " ⛃", NamedTextColor.YELLOW));
             sender.sendMessage(fHeader);
 
             if (faction.members().isEmpty()) {
@@ -292,6 +315,106 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void handleWeek(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            sender.sendMessage(Component.text("Usage : /bixbite week <info|end|set [secondes]>", NamedTextColor.RED));
+            return;
+        }
+
+        com.bixbite.BixbitePlugin plugin = com.bixbite.BixbitePlugin.getInstance();
+        com.bixbite.week.WeekManager wm = plugin.getWeekManager();
+        if (wm == null) {
+            sender.sendMessage(Component.text("Le gestionnaire de semaine n'est pas actif.", NamedTextColor.RED));
+            return;
+        }
+
+        String action = args[1].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "info" -> {
+                long remaining = wm.getRemainingMillis();
+                long elapsed = wm.getState().elapsedMillis();
+                sender.sendMessage(Component.text("=== Cycle Hebdomadaire Bixbite ===", NamedTextColor.DARK_RED));
+                sender.sendMessage(Component.text("• Numéro de semaine : ", NamedTextColor.GRAY)
+                        .append(Component.text(wm.getState().weekNumber(), NamedTextColor.YELLOW)));
+                sender.sendMessage(Component.text("• Durée totale configurée : ", NamedTextColor.GRAY)
+                        .append(Component.text(wm.getDurationMinutes() + " minutes", NamedTextColor.WHITE)));
+                sender.sendMessage(Component.text("• Temps écoulé : ", NamedTextColor.GRAY)
+                        .append(Component.text(com.bixbite.week.WeekBossBar.formatRemainingTime(elapsed), NamedTextColor.AQUA)));
+                sender.sendMessage(Component.text("• Temps restant : ", NamedTextColor.GRAY)
+                        .append(Component.text(com.bixbite.week.WeekBossBar.formatRemainingTime(remaining), NamedTextColor.GREEN)));
+            }
+            case "end" -> {
+                sender.sendMessage(Component.text("Déclenchement forcé de la séquence de fin de semaine...", NamedTextColor.GOLD));
+                wm.triggerWeekEnd();
+                sender.sendMessage(Component.text("Fin de semaine exécutée avec succès.", NamedTextColor.GREEN));
+            }
+            case "set" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(Component.text("Usage : /bixbite week set <secondes>", NamedTextColor.RED));
+                    return;
+                }
+                long seconds;
+                try {
+                    seconds = Long.parseLong(args[2]);
+                } catch (NumberFormatException e) {
+                    sender.sendMessage(Component.text("Nombre de secondes invalide : " + args[2], NamedTextColor.RED));
+                    return;
+                }
+                wm.setRemainingSeconds(seconds);
+                sender.sendMessage(Component.text("Temps restant de la semaine " + wm.getState().weekNumber() + " défini à " + seconds + " secondes.", NamedTextColor.GREEN));
+            }
+            default -> sender.sendMessage(Component.text("Action inconnue. Utilisez info, end ou set.", NamedTextColor.RED));
+        }
+    }
+
+    private void handleTreasury(CommandSender sender, String[] args) {
+        if (args.length < 4) {
+            sender.sendMessage(Component.text("Usage : /bixbite treasury <add|remove|set> <idFaction> <montant>", NamedTextColor.RED));
+            return;
+        }
+
+        String action = args[1].toLowerCase(Locale.ROOT);
+        String factionId = args[2].toLowerCase(Locale.ROOT);
+        Faction faction = factionManager.getFaction(factionId);
+        if (faction == null) {
+            sender.sendMessage(Component.text("Faction introuvable : " + args[2], NamedTextColor.RED));
+            return;
+        }
+
+        long amount;
+        try {
+            amount = Long.parseLong(args[3]);
+        } catch (NumberFormatException e) {
+            sender.sendMessage(Component.text("Montant invalide : " + args[3], NamedTextColor.RED));
+            return;
+        }
+
+        switch (action) {
+            case "add" -> {
+                faction.addBixbite(Math.abs(amount));
+                sender.sendMessage(Component.text("Ajouté " + Math.abs(amount) + " ⛃ au trésor de " + faction.displayName(), NamedTextColor.GREEN));
+            }
+            case "remove" -> {
+                long current = faction.bixbiteBalance();
+                long newBalance = Math.max(0L, current - Math.abs(amount));
+                faction.setBixbiteBalance(newBalance);
+                sender.sendMessage(Component.text("Retiré " + Math.abs(amount) + " ⛃ du trésor de " + faction.displayName() + " (Nouveau solde : " + newBalance + " ⛃)", NamedTextColor.GREEN));
+            }
+            case "set" -> {
+                long clean = Math.max(0L, amount);
+                faction.setBixbiteBalance(clean);
+                sender.sendMessage(Component.text("Trésor de " + faction.displayName() + " défini à " + clean + " ⛃", NamedTextColor.GREEN));
+            }
+            default -> {
+                sender.sendMessage(Component.text("Action inconnue. Utilisez add, remove ou set.", NamedTextColor.RED));
+                return;
+            }
+        }
+
+        com.bixbite.BixbitePlugin.getInstance().getJsonStorage().saveAsynchronously(factionManager.createSnapshot());
+        com.bixbite.BixbitePlugin.getInstance().getSidebarManager().updateAll();
+    }
+
     private void handleSave(CommandSender sender) {
         sender.sendMessage(Component.text("Sauvegarde des données en cours...", NamedTextColor.GRAY));
         jsonStorage.saveSynchronously(factionManager.createSnapshot());
@@ -306,12 +429,39 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }
             }
             return completions;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("week")) {
+            List<String> actions = new ArrayList<>();
+            for (String act : List.of("info", "end", "set")) {
+                if (act.startsWith(args[1].toLowerCase(Locale.ROOT))) {
+                    actions.add(act);
+                }
+            }
+            return actions;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("treasury")) {
+            List<String> actions = new ArrayList<>();
+            for (String act : List.of("add", "remove", "set")) {
+                if (act.startsWith(args[1].toLowerCase(Locale.ROOT))) {
+                    actions.add(act);
+                }
+            }
+            return actions;
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("treasury")) {
+            List<String> factions = new ArrayList<>();
+            for (String fid : factionManager.allFactions().keySet()) {
+                if (fid.startsWith(args[2].toLowerCase(Locale.ROOT))) {
+                    factions.add(fid);
+                }
+            }
+            return factions;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("points")) {
             List<String> actions = new ArrayList<>();

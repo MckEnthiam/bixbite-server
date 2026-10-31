@@ -60,6 +60,17 @@ public final class FactionMenu extends Menu {
             set(11, Button.decoration(
                     Items.named(faction.parseIcon(), Component.text(faction.displayName(), faction.parseColor()), infoLore)
             ));
+
+            // Slot 12 : Trésor de la faction
+            set(12, new Button(
+                    Items.named(Material.CHEST,
+                            Component.text("Trésor de la faction", NamedTextColor.RED),
+                            Component.text("Solde : " + faction.bixbiteBalance() + " ⛃", NamedTextColor.GOLD),
+                            Component.text("Gérer les dépôts et retraits de Bixbite", NamedTextColor.GRAY),
+                            Component.empty(),
+                            Component.text("▶ Cliquez pour ouvrir", NamedTextColor.YELLOW)),
+                    event -> new TreasuryMenu(player, faction, () -> open(player)).open(player)
+            ));
         }
 
         // 2. Slot 13 : Membres
@@ -131,6 +142,17 @@ public final class FactionMenu extends Menu {
 
         // 7. Slot 31 : Quitter la faction
         if (faction != null && !faction.isBaseFaction()) {
+            boolean isLastMember = faction.memberCount() <= 1;
+            boolean hasTreasury = faction.bixbiteBalance() > 0;
+            Component confirmWarning;
+            if (isLastMember && hasTreasury) {
+                confirmWarning = Component.text("Attention : en tant que dernier membre, la faction sera dissoute et son trésor de " + faction.bixbiteBalance() + " ⛃ sera définitivement perdu !", NamedTextColor.RED);
+            } else if (isLastMember) {
+                confirmWarning = Component.text("Attention : en tant que dernier membre, la faction sera dissoute.", NamedTextColor.RED);
+            } else {
+                confirmWarning = Component.text("Êtes-vous sûr de vouloir quitter cette faction ?");
+            }
+
             set(31, new Button(
                     Items.named(Material.IRON_DOOR,
                             Component.text("Quitter la faction", NamedTextColor.RED),
@@ -139,7 +161,7 @@ public final class FactionMenu extends Menu {
                             Component.text("▶ Cliquez pour confirmer", NamedTextColor.YELLOW)),
                     event -> new ConfirmMenu(
                             Component.text("Quitter " + faction.displayName(), NamedTextColor.DARK_RED),
-                            Component.text("Êtes-vous sûr de vouloir quitter cette faction ?"),
+                            confirmWarning,
                             () -> {
                                 fm.setPlayerMembership(player.getUniqueId(), null, null);
 

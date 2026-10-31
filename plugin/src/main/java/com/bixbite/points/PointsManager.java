@@ -3,6 +3,7 @@ package com.bixbite.points;
 import com.bixbite.BixbitePlugin;
 import com.bixbite.manager.FactionManager;
 import com.bixbite.model.Faction;
+import com.bixbite.model.FactionMember;
 import com.bixbite.model.PlayerData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -89,6 +90,10 @@ public final class PointsManager {
             if (faction != null) {
                 faction.addWeeklyPoints(actualGain);
                 faction.addTotalPoints(actualGain);
+                FactionMember member = faction.getMember(playerId);
+                if (member != null) {
+                    member.addWeeklyContribution(actualGain);
+                }
             }
 
             bufferActionbar(playerId, actualGain);

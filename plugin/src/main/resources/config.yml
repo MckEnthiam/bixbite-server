@@ -162,10 +162,43 @@ points:
       - TWISTING_VINES
 
 # ==============================================================================
+# Configuration du Cycle Hebdomadaire (Week)
+# ==============================================================================
+week:
+  # Durée totale de la semaine en minutes (140 par défaut)
+  duration-minutes: 140
+  # Seuil d'alerte pour passer la bossbar en jaune (10 min par défaut)
+  warning-minutes: 10
+  # Minimum de points pour qu'un membre soit considéré actif cette semaine
+  active-min-points: 1
+  # Seuils en minutes pour les annonces sobres dans le chat
+  announce-minutes:
+    - 60
+    - 30
+    - 10
+    - 5
+    - 1
+
+# ==============================================================================
+# Configuration de l'Économie & Gains de Fin de Semaine
+# Formule : arrondi(points_semaine_faction * coeff * membres_actifs ^ exposant)
+# ==============================================================================
+economy:
+  gain-coefficient: 0.1
+  size-exponent: 0.5
+
+# ==============================================================================
+# Configuration de la Monnaie Physique Bixbite
+# ==============================================================================
+currency:
+  item-model: ""
+
+# ==============================================================================
 # Configuration de la Sidebar (Scoreboard à droite)
 # Format MiniMessage avec placeholders :
 #   <player>, <faction>, <faction_color>, <role>, <members>, <points_week>,
-#   <player_points_week>, <player_points_total>, <online>
+#   <player_points_week>, <player_points_total>, <treasury>, <week_number>,
+#   <week_time_left>, <online>
 # ==============================================================================
 sidebar:
   enabled: true
@@ -182,6 +215,11 @@ sidebar:
     - "<gold><bold>FACTION</bold></gold>"
     - "<gray>Membres »</gray> <white><members></white>"
     - "<gray>Points »</gray> <white><points_week></white>"
+    - "<gray>Trésor »</gray> <red><treasury> ⛃</red>"
+    - ""
+    - "<gold><bold>SEMAINE</bold></gold>"
+    - "<gray>Semaine »</gray> <white><week_number></white>"
+    - "<gray>Temps »</gray> <white><week_time_left></white>"
     - ""
     - "<gold><bold>SERVEUR</bold></gold>"
     - "<gray>Joueurs »</gray> <white><online></white>"

@@ -8,7 +8,11 @@ import java.util.UUID;
 /** Enregistrement d'une semaine passée pour le Hall of Fame. */
 public final class WeekRecord {
 
-    public record FactionPodiumEntry(String factionId, String displayName, String color, long points, long rewardBixbite) {}
+    public record FactionPodiumEntry(int rank, String factionId, String displayName, String color, long points, int activeMembers, long rewardBixbite) {
+        public FactionPodiumEntry(String factionId, String displayName, String color, long points, long rewardBixbite) {
+            this(1, factionId, displayName, color, points, 0, rewardBixbite);
+        }
+    }
     public record PlayerPodiumEntry(UUID playerId, String playerName, long points) {}
 
     private final int weekNumber;

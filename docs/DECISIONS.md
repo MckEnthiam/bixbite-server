@@ -209,6 +209,61 @@ Ce document consigne les choix de conception, règles de design et formules math
   - **25 pts** : Débris antiques (`ANCIENT_DEBRIS`)
 - **Inspection en jeu** : Commande `/bixbite points value <MATERIAL>` accessible avec `bixbite.admin` pour auditer instantanément la valeur et l'origine de calcul de n'importe quel bloc.
 
+---
+
+## 7. Architecture Technique - Phase 4 (Cycle Hebdomadaire & Bixbite)
+
+### 7.1 Horloge Monotone et Persistance d'État (`WeekManager` & `week.json`)
+- **Mesure monotone du temps** :
+  - Utilise `System.nanoTime()` entre deux passages de la boucle (20 ticks / 1s) :
+    `long deltaMillis = (System.nanoTime() - lastNanoTime) / 1_000_000L`.
+  - Les deltas négatifs (`delta <= 0`) sont ignorés.
+  - Le temps d'arrêt du serveur n'est jamais comptabilisé dans le temps écoulé (`elapsedMillis`).
+- **Source unique de vérité** :
+  - `week.json` ne persiste strictement que `weekNumber` et `elapsedMillis`.
+  - La durée totale de la semaine est issue exclusivement de `config.yml` (`week.duration-minutes`).
+  - `/bixbite reload` applique à chaud une nouvelle durée sans altérer le temps déjà écoulé.
+
+### 7.2 Membres Actifs & Modèle de Données
+- **Compteur de contribution** :
+  - Champ `weeklyContribution` dans `FactionMember` initialisé à `0L` (règle Gson de modélisation : absence du champ dans les anciens fichiers = valeur par défaut correcte).
+  - Incrémenté exclusivement lors des gains positifs réels (`actualGain > 0`).
+  - Remis à zéro lors du changement de faction et à chaque fin de semaine.
+- **Seuil d'activité** :
+  - Un membre est actif si `weeklyContribution >= active-min-points` (par défaut 1).
+  - Une faction sans membre actif ou avec 0 point ne reçoit aucun gain de fin de semaine.
+
+### 7.3 Économie & Gains de Fin de Semaine
+- **Formule mathématique** :
+  $$\text{Gain} = \text{arrondi}\left(\text{points\_semaine} \times \text{gain-coefficient} \times \text{membres\_actifs}^{\text{size-exponent}}\right)$$
+  - Paramètres par défaut : $\text{gain-coefficient} = 0.1$, $\text{size-exponent} = 0.5$ (racine carrée).
+  - Utilisation du type primitif `long` pour tous les soldes afin de prévenir tout dépassement de capacité.
+- **Verrouillage contre double déclenchement** :
+  - `AtomicBoolean isEnding` garantit qu'une fin de semaine naturelle (timer à 0) et une commande administrative (`/bixbite week end`) ne peuvent s'exécuter simultanément.
+
+### 7.4 Monnaie Physique Bixbite (`Currency`) & Anti-Détournement
+- **Identification** :
+  - Item : Émeraude avec enchantement glow (`UNBREAKING 1` masqué) et nom rouge `Bixbite`.
+  - Tag persistant : `PersistentDataContainer` clé `bixbite:currency` de type `STRING` valeur `"bixbite"`.
+  - Aucun identifiant unique n'est stocké afin de garantir un empilement parfait jusqu'à 64 items.
+  - Réservation de `currency.item-model` pour un futur resource pack.
+- **Protections anti-craft et anti-trade** :
+  - `PrepareItemCraftEvent` : Annule immédiatement tout craft contenant un Bixbite (empêche la conversion en bloc d'émeraude).
+  - `InventoryClickEvent` et `InventoryDragEvent` : Bloque tout placement ou clic de Bixbite dans l'interface de négociation des villageois (`InventoryType.MERCHANT`).
+
+### 7.5 Barre de Boss & Limites Multi-Versions (ViaVersion)
+- **BossBar Adventure partagée** :
+  - Titre dynamique : `Semaine N » <format>` mis à jour chaque seconde (le titre n'est réémis que si le texte change).
+  - Progression fluide : $\text{temps\_restant} / \text{durée}$.
+  - Couleur : `RED`, bascule en `YELLOW` sous le seuil d'alerte `week.warning-minutes` (10 min).
+  - Masquage joueur : commande `/bossbar` (champ `bossbarHidden = false` par défaut).
+- **Limites de rendu sur anciens clients (ViaVersion / 1.8)** :
+  1. *BossBar en 1.8* : Le protocole Minecraft 1.8 ne possédait pas de paquet BossBar natif. ViaVersion émule la barre en créant une fausse entité Wither ou EnderDragon. Par conséquent :
+     - Les couleurs personnalisées (`RED`, `YELLOW`) ne s'affichent pas sur 1.8 (barre mauve/grise standard).
+     - Le titre de la barre peut avoir une légère latence de positionnement lors des mouvements rapides de la tête du joueur.
+  2. *Titles en 1.8* : Les paquets Title existent depuis la 1.8, mais le protocole 1.8 ne prend en charge que les 16 couleurs de base Minecraft (les couleurs RGB hexadécimales sont converties vers la couleur la plus proche).
+
+
 
 
 

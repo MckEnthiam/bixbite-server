@@ -55,7 +55,17 @@ public final class SidebarPlaceholderContext {
         map.put("player_points_week", String.valueOf(pd != null ? pd.weeklyPoints() : 0));
         map.put("player_points_total", String.valueOf(pd != null ? pd.totalPoints() : 0));
 
-        // Phases ultérieures : ajouter ici les nouveaux placeholders (phase 4: temps semaine & trésor, phase 5: top)
+        // Trésor et Semaine (Phase 4)
+        map.put("treasury", faction != null ? String.valueOf(faction.bixbiteBalance()) : "0");
+        com.bixbite.week.WeekManager wm = BixbitePlugin.getInstance().getWeekManager();
+        if (wm != null) {
+            map.put("week_number", String.valueOf(wm.getState().weekNumber()));
+            map.put("week_time_left", com.bixbite.week.WeekBossBar.formatRemainingTime(wm.getRemainingMillis()));
+        } else {
+            map.put("week_number", "1");
+            map.put("week_time_left", "0s");
+        }
+
         return map;
     }
 

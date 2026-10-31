@@ -16,8 +16,13 @@ public final class StorageSnapshot {
     private final Map<String, Faction> factions;
     private final Map<UUID, PlayerData> players;
     private final List<WeekRecord> history;
+    private final com.bixbite.model.WeekState weekState;
 
     public StorageSnapshot(Map<String, Faction> factions, Map<UUID, PlayerData> players, List<WeekRecord> history) {
+        this(factions, players, history, new com.bixbite.model.WeekState());
+    }
+
+    public StorageSnapshot(Map<String, Faction> factions, Map<UUID, PlayerData> players, List<WeekRecord> history, com.bixbite.model.WeekState weekState) {
         this.factions = new HashMap<>();
         for (Map.Entry<String, Faction> entry : factions.entrySet()) {
             this.factions.put(entry.getKey(), entry.getValue().copy());
@@ -29,6 +34,7 @@ public final class StorageSnapshot {
         }
 
         this.history = history != null ? new ArrayList<>(history) : new ArrayList<>();
+        this.weekState = weekState != null ? weekState.copy() : new com.bixbite.model.WeekState();
     }
 
     public Map<String, Faction> factions() {
@@ -41,5 +47,9 @@ public final class StorageSnapshot {
 
     public List<WeekRecord> history() {
         return history;
+    }
+
+    public com.bixbite.model.WeekState weekState() {
+        return weekState;
     }
 }
