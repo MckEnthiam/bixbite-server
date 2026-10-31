@@ -30,6 +30,8 @@ public final class BixbitePlugin extends JavaPlugin {
 
         // 1. Configuration
         saveDefaultConfig();
+        getConfig().options().copyDefaults(true);
+        saveConfig();
 
         // 2. Initialisation du stockage et des gestionnaires
         this.jsonStorage = new JsonStorage(this);

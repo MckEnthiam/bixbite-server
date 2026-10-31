@@ -8,6 +8,7 @@ import com.bixbite.storage.JsonStorage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -71,6 +72,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Recharge la configuration (config.yml) et la sidebar", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite points add|remove|set|get ...", NamedTextColor.RED)
                 .append(Component.text(" : Gestion des points de joueur", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite points value <MATERIAL>", NamedTextColor.RED)
+                .append(Component.text(" : Affiche la valeur et l'origine d'un bloc", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite join <joueur> <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Force un joueur à rejoindre une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite leave <joueur>", NamedTextColor.RED)
@@ -80,8 +83,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
     private void handleReload(CommandSender sender) {
         com.bixbite.BixbitePlugin plugin = com.bixbite.BixbitePlugin.getInstance();
         plugin.reloadConfig();
-        if (plugin.getPointsListener() != null) {
-            plugin.getPointsListener().loadIgnoredBlocks();
+        if (plugin.getPointsManager() != null && plugin.getPointsManager().getBlockPointsConfig() != null) {
+            plugin.getPointsManager().getBlockPointsConfig().reload();
         }
         plugin.getSidebarManager().start();
         plugin.getSidebarManager().updateAll();
@@ -201,14 +204,40 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handlePoints(CommandSender sender, String[] args) {
-        if (args.length < 3) {
-            sender.sendMessage(Component.text("Usage : /bixbite points <add|remove|set|get> <joueur> [montant]", NamedTextColor.RED));
+        if (args.length < 2) {
+            sender.sendMessage(Component.text("Usage : /bixbite points <add|remove|set|get|value> ...", NamedTextColor.RED));
             return;
         }
 
         String action = args[1].toLowerCase(Locale.ROOT);
-        String playerName = args[2];
 
+        if (action.equalsIgnoreCase("value")) {
+            if (args.length < 3) {
+                sender.sendMessage(Component.text("Usage : /bixbite points value <MATERIAL>", NamedTextColor.RED));
+                return;
+            }
+            String matName = args[2].toUpperCase(Locale.ROOT);
+            Material mat = Material.matchMaterial(matName);
+            if (mat == null) {
+                sender.sendMessage(Component.text("Matériau inconnu : " + args[2] + ". Exemple : /bixbite points value DIAMOND_ORE", NamedTextColor.RED));
+                return;
+            }
+            com.bixbite.points.PointsManager pm = com.bixbite.BixbitePlugin.getInstance().getPointsManager();
+            com.bixbite.points.BlockPointsConfig.BlockValueInfo info = pm.getBlockPointsConfig().evaluate(mat);
+            sender.sendMessage(Component.text("Valeur pour ", NamedTextColor.GOLD)
+                    .append(Component.text(mat.name(), NamedTextColor.YELLOW))
+                    .append(Component.text(" : ", NamedTextColor.GRAY))
+                    .append(Component.text(info.points() + " points", info.points() > 0 ? NamedTextColor.GREEN : NamedTextColor.RED))
+                    .append(Component.text(" (origine : " + info.origin() + ")", NamedTextColor.DARK_GRAY)));
+            return;
+        }
+
+        if (args.length < 3) {
+            sender.sendMessage(Component.text("Usage : /bixbite points " + action + " <joueur> [montant]", NamedTextColor.RED));
+            return;
+        }
+
+        String playerName = args[2];
         OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
         if (target.getName() == null && !target.hasPlayedBefore() && !target.isOnline()) {
             sender.sendMessage(Component.text("Joueur introuvable : " + playerName, NamedTextColor.RED));
@@ -259,7 +288,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 pm.setWeeklyPoints(target.getUniqueId(), Math.max(0, amount));
                 sender.sendMessage(Component.text("Points de la semaine de " + playerName + " définis à " + Math.max(0, amount), NamedTextColor.GREEN));
             }
-            default -> sender.sendMessage(Component.text("Action inconnue. Utilisez add, remove, set ou get.", NamedTextColor.RED));
+            default -> sender.sendMessage(Component.text("Action inconnue. Utilisez add, remove, set, get ou value.", NamedTextColor.RED));
         }
     }
 
@@ -286,12 +315,22 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("points")) {
             List<String> actions = new ArrayList<>();
-            for (String act : List.of("add", "remove", "set", "get")) {
+            for (String act : List.of("add", "remove", "set", "get", "value")) {
                 if (act.startsWith(args[1].toLowerCase(Locale.ROOT))) {
                     actions.add(act);
                 }
             }
             return actions;
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("points") && args[1].equalsIgnoreCase("value")) {
+            String prefix = args[2].toUpperCase(Locale.ROOT);
+            List<String> materials = new ArrayList<>();
+            for (Material mat : Material.values()) {
+                if (mat.isBlock() && mat.name().startsWith(prefix)) {
+                    materials.add(mat.name());
+                }
+            }
+            return materials;
         }
         if ((args.length == 2 && (args[0].equalsIgnoreCase("join") || args[0].equalsIgnoreCase("leave")))
                 || (args.length == 3 && args[0].equalsIgnoreCase("points"))) {

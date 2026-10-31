@@ -186,10 +186,29 @@ Ce document consigne les choix de conception, règles de design et formules math
 - **Absence d'anti-farm / cooldown (voulu)** :
   - La conception autorise expressément l'absence de cooldown ou d'anti-farm. Le minage intensif peut générer des dizaines d'événements par seconde.
   - *Atténuation réseau* : L'ActionBar est regroupée via un tampon `ConcurrentHashMap<UUID, Integer>` vidé chaque seconde (20 ticks), affichant un seul paquet "+N points" (vert) ou "-N points" (rouge), évitant tout flood de paquets réseau tout en conservant un calcul comptable immédiat et exact.
-- **Blocs ignorés et surcharges** :
-  - `BlockBreakEvent` et décès surveillés avec `ignoreCancelled = true` en mode `GameMode.SURVIVAL` direct uniquement.
-  - La liste `ignored-blocks` élimine les gains sur l'herbe, feuillage, fleurs, neige.
-  - L'anti-teamkill empêche tout abus entre membres de la même faction.
+### 6.4 Barème Précis des Blocs et Résolution Hiérarchique
+- **Ordre de résolution** (`BlockPointsConfig.evaluate(Material)`) :
+  1. Si le matériau n'est pas un bloc (`!material.isBlock()`) : 0 pt (`non-bloc`).
+  2. Si le bloc est dans `ignored-blocks` : 0 pt (`ignoré`).
+  3. Si le matériau a une surcharge directe dans `overrides` : valeur de la surcharge (`surcharge (<MAT>)`).
+  4. Si le bloc correspond à un tag dans `tag-overrides` : valeur du tag (`tag (#<TAG>)`).
+  5. Sinon : valeur par défaut `default-value` (strictement **0 pt**).
+- **Barème standard par défaut** :
+  - **0 pt** :
+    - Terre et dérivés (`DIRT`, `GRASS_BLOCK`, `COARSE_DIRT`, `PODZOL`, `MYCELIUM`, `FARMLAND`, `MUD`, etc.)
+    - Sable et gravier (`SAND`, `RED_SAND`, `GRAVEL`, versions suspectes)
+    - Argile (`CLAY`) et Nether trivial (`NETHERRACK`, `SOUL_SAND`, `SOUL_SOIL`)
+    - Neige et glace (`SNOW`, `POWDER_SNOW`, `ICE`, `PACKED_ICE`, `BLUE_ICE`)
+    - Végétaux, feuilles, fleurs, cultures (`#LEAVES`, `#FLOWERS`, `#CROPS`, herbes, lianes, champignons, canne à sucre, bambou)
+  - **1 pt** : Pierres et roches (`STONE`, `COBBLESTONE`, `DEEPSLATE`, `COBBLED_DEEPSLATE`, `ANDESITE`, `DIORITE`, `GRANITE`, `SANDSTONE`, `RED_SANDSTONE`, `BASALT`, `BLACKSTONE`, `END_STONE`, `TUFF`)
+  - **2 pts** : Bûches et bois (`#LOGS`), minerai de charbon (`COAL_ORE`, `DEEPSLATE_COAL_ORE`)
+  - **3 pts** : Minerai de cuivre (`COPPER_ORE`, `DEEPSLATE_COPPER_ORE`), minerai de quartz (`NETHER_QUARTZ_ORE`), minerai d'or du Nether (`NETHER_GOLD_ORE`)
+  - **4 pts** : Minerai de fer (`IRON_ORE`, `DEEPSLATE_IRON_ORE`), minerai de lapis-lazuli (`LAPIS_ORE`, `DEEPSLATE_LAPIS_ORE`), minerai de redstone (`REDSTONE_ORE`, `DEEPSLATE_REDSTONE_ORE`)
+  - **6 pts** : Minerai d'or (`GOLD_ORE`, `DEEPSLATE_GOLD_ORE`)
+  - **10 pts** : Minerai de diamant (`DIAMOND_ORE`, `DEEPSLATE_DIAMOND_ORE`), minerai d'émeraude (`EMERALD_ORE`, `DEEPSLATE_EMERALD_ORE`)
+  - **25 pts** : Débris antiques (`ANCIENT_DEBRIS`)
+- **Inspection en jeu** : Commande `/bixbite points value <MATERIAL>` accessible avec `bixbite.admin` pour auditer instantanément la valeur et l'origine de calcul de n'importe quel bloc.
+
 
 
 

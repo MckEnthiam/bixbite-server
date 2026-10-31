@@ -19,12 +19,18 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PointsManager {
 
     private final BixbitePlugin plugin;
+    private final BlockPointsConfig blockPointsConfig;
     private final Map<UUID, Integer> actionbarBuffer = new ConcurrentHashMap<>();
     private BukkitTask actionbarTask;
     private double globalMultiplier = 1.0; // Point d'extension pour la Phase 7
 
     public PointsManager(BixbitePlugin plugin) {
         this.plugin = plugin;
+        this.blockPointsConfig = new BlockPointsConfig(plugin);
+    }
+
+    public BlockPointsConfig getBlockPointsConfig() {
+        return blockPointsConfig;
     }
 
     /** Démarre la tâche de regroupement de l'actionbar (environ 1 seconde). */

@@ -28,21 +28,14 @@ import java.util.Set;
 public final class PointsListener implements Listener {
 
     private final BixbitePlugin plugin;
-    private final Set<Material> ignoredBlocks = new HashSet<>();
 
     public PointsListener(BixbitePlugin plugin) {
         this.plugin = plugin;
-        loadIgnoredBlocks();
     }
 
-    public void loadIgnoredBlocks() {
-        ignoredBlocks.clear();
-        List<String> list = plugin.getConfig().getStringList("points.block-break.ignored-blocks");
-        for (String name : list) {
-            Material mat = Material.matchMaterial(name);
-            if (mat != null) {
-                ignoredBlocks.add(mat);
-            }
+    public void reload() {
+        if (plugin.getPointsManager() != null && plugin.getPointsManager().getBlockPointsConfig() != null) {
+            plugin.getPointsManager().getBlockPointsConfig().reload();
         }
     }
 
@@ -54,13 +47,9 @@ public final class PointsListener implements Listener {
         }
 
         Material mat = event.getBlock().getType();
-        if (ignoredBlocks.contains(mat)) {
-            return;
-        }
-
-        int points = getBlockPoints(mat);
-        if (points > 0) {
-            plugin.getPointsManager().award(player, points, PointsReason.BLOCK_BREAK);
+        com.bixbite.points.BlockPointsConfig.BlockValueInfo info = plugin.getPointsManager().getBlockPointsConfig().evaluate(mat);
+        if (info.points() > 0) {
+            plugin.getPointsManager().award(player, info.points(), PointsReason.BLOCK_BREAK);
         }
     }
 
@@ -118,14 +107,4 @@ public final class PointsListener implements Listener {
         }
     }
 
-    private int getBlockPoints(Material mat) {
-        ConfigurationSection overrides = plugin.getConfig().getConfigurationSection("points.block-break.overrides");
-        if (overrides != null) {
-            String name = mat.name().toUpperCase(Locale.ROOT);
-            if (overrides.contains(name)) {
-                return overrides.getInt(name, 1);
-            }
-        }
-        return plugin.getConfig().getInt("points.block-break.default-value", 1);
-    }
 }

@@ -45,71 +45,121 @@ points:
   death: -5
 
   block-break:
-    default-value: 1
+    default-value: 0
+
+    # Surcharges par Tags Bukkit (#TAG)
+    tag-overrides:
+      LOGS: 2
+      LEAVES: 0
+      CROPS: 0
+      FLOWERS: 0
+      SAND: 0
+      ICE: 0
+
+    # Surcharges directes par nom de Material
     overrides:
+      # 1 pt : Pierres et roches
+      STONE: 1
+      COBBLESTONE: 1
+      MOSSY_COBBLESTONE: 1
+      DEEPSLATE: 1
+      COBBLED_DEEPSLATE: 1
+      ANDESITE: 1
+      DIORITE: 1
+      GRANITE: 1
+      SANDSTONE: 1
+      RED_SANDSTONE: 1
+      BASALT: 1
+      SMOOTH_BASALT: 1
+      BLACKSTONE: 1
+      END_STONE: 1
+      TUFF: 1
+
+      # 2 pts : Charbon
       COAL_ORE: 2
       DEEPSLATE_COAL_ORE: 2
-      COPPER_ORE: 2
-      DEEPSLATE_COPPER_ORE: 2
-      IRON_ORE: 3
-      DEEPSLATE_IRON_ORE: 3
-      LAPIS_ORE: 3
-      DEEPSLATE_LAPIS_ORE: 3
-      REDSTONE_ORE: 3
-      DEEPSLATE_REDSTONE_ORE: 3
-      GOLD_ORE: 4
-      DEEPSLATE_GOLD_ORE: 4
+
+      # 3 pts : Cuivre, Quartz du Nether, Or du Nether
+      COPPER_ORE: 3
+      DEEPSLATE_COPPER_ORE: 3
+      NETHER_QUARTZ_ORE: 3
       NETHER_GOLD_ORE: 3
-      NETHER_QUARTZ_ORE: 2
+
+      # 4 pts : Fer, Lapis-lazuli, Redstone
+      IRON_ORE: 4
+      DEEPSLATE_IRON_ORE: 4
+      LAPIS_ORE: 4
+      DEEPSLATE_LAPIS_ORE: 4
+      REDSTONE_ORE: 4
+      DEEPSLATE_REDSTONE_ORE: 4
+
+      # 6 pts : Or
+      GOLD_ORE: 6
+      DEEPSLATE_GOLD_ORE: 6
+
+      # 10 pts : Diamant, Émeraude
       DIAMOND_ORE: 10
       DEEPSLATE_DIAMOND_ORE: 10
-      EMERALD_ORE: 12
-      DEEPSLATE_EMERALD_ORE: 12
-      ANCIENT_DEBRIS: 25
-      OAK_LOG: 2
-      SPRUCE_LOG: 2
-      BIRCH_LOG: 2
-      JUNGLE_LOG: 2
-      ACACIA_LOG: 2
-      DARK_OAK_LOG: 2
-      MANGROVE_LOG: 2
-      CHERRY_LOG: 2
+      EMERALD_ORE: 10
+      DEEPSLATE_EMERALD_ORE: 10
 
+      # 25 pts : Débris antiques
+      ANCIENT_DEBRIS: 25
+
+    # Blocs explicitement ignorés (donnent 0 pt)
     ignored-blocks:
+      # Terre et dérivés
+      - DIRT
+      - GRASS_BLOCK
+      - COARSE_DIRT
+      - PODZOL
+      - MYCELIUM
+      - FARMLAND
+      - ROOTED_DIRT
+      - MUD
+      - MUDDY_MANGROVE_ROOTS
+      # Sable et gravier
+      - SAND
+      - RED_SAND
+      - GRAVEL
+      - SUSPICIOUS_SAND
+      - SUSPICIOUS_GRAVEL
+      # Argile et Nether
+      - CLAY
+      - NETHERRACK
+      - SOUL_SAND
+      - SOUL_SOIL
+      # Neige et Glace
+      - SNOW
+      - SNOW_BLOCK
+      - POWDER_SNOW
+      - ICE
+      - PACKED_ICE
+      - BLUE_ICE
+      # Herbes, pousses et végétaux triviaux
       - SHORT_GRASS
       - TALL_GRASS
       - FERN
       - LARGE_FERN
-      - DANDELION
-      - POPPY
-      - BLUE_ORCHID
-      - ALLIUM
-      - AZURE_BLUET
-      - RED_TULIP
-      - ORANGE_TULIP
-      - WHITE_TULIP
-      - PINK_TULIP
-      - OXEYE_DAISY
-      - CORNFLOWER
-      - LILY_OF_THE_VALLEY
-      - TORCHFLOWER
-      - WITHER_ROSE
-      - SUNFLOWER
-      - LILAC
-      - ROSE_BUSH
-      - PEONY
-      - OAK_LEAVES
-      - SPRUCE_LEAVES
-      - BIRCH_LEAVES
-      - JUNGLE_LEAVES
-      - ACACIA_LEAVES
-      - DARK_OAK_LEAVES
-      - MANGROVE_LEAVES
-      - CHERRY_LEAVES
-      - AZALEA_LEAVES
-      - FLOWERING_AZALEA_LEAVES
-      - SNOW
-      - POWDER_SNOW
+      - DEAD_BUSH
+      - VINE
+      - GLOW_LICHEN
+      - SEAGRASS
+      - TALL_SEAGRASS
+      - KELP
+      - KELP_PLANT
+      - SUGAR_CANE
+      - BAMBOO
+      - CACTUS
+      - BROWN_MUSHROOM
+      - RED_MUSHROOM
+      - CRIMSON_FUNGUS
+      - WARPED_FUNGUS
+      - CRIMSON_ROOTS
+      - WARPED_ROOTS
+      - NETHER_SPROUTS
+      - WEEPING_VINES
+      - TWISTING_VINES
 
 # ==============================================================================
 # Configuration de la Sidebar (Scoreboard à droite)
