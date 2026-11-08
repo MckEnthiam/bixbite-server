@@ -224,22 +224,21 @@ Ce document consigne les choix de conception, règles de design et formules math
   - La durée totale de la semaine est issue exclusivement de `config.yml` (`week.duration-minutes`).
   - `/bixbite reload` applique à chaud une nouvelle durée sans altérer le temps déjà écoulé.
 
-### 7.2 Membres Actifs & Modèle de Données
+### 7.2 Contribution Hebdomadaire des Membres
 - **Compteur de contribution** :
   - Champ `weeklyContribution` dans `FactionMember` initialisé à `0L` (règle Gson de modélisation : absence du champ dans les anciens fichiers = valeur par défaut correcte).
-  - Incrémenté exclusivement lors des gains positifs réels (`actualGain > 0`).
-  - Remis à zéro lors du changement de faction et à chaque fin de semaine.
-- **Seuil d'activité** :
-  - Un membre est actif si `weeklyContribution >= active-min-points` (par défaut 1).
-  - Une faction sans membre actif ou avec 0 point ne reçoit aucun gain de fin de semaine.
+  - Incrémenté lors des gains positifs réels (`actualGain > 0`) et remis à zéro à chaque changement de faction ou fin de semaine.
+  - Il sert au tri des membres dans « Ma faction » et peut alimenter le classement d’activité; il n’intervient plus dans le calcul des gains de fin de semaine.
 
 ### 7.3 Économie & Gains de Fin de Semaine
-- **Formule mathématique** :
-  $$\text{Gain} = \text{arrondi}\left(\text{points\_semaine} \times \text{gain-coefficient} \times \text{membres\_actifs}^{\text{size-exponent}}\right)$$
-  - Paramètres par défaut : $\text{gain-coefficient} = 0.1$, $\text{size-exponent} = 0.5$ (racine carrée).
-  - Utilisation du type primitif `long` pour tous les soldes afin de prévenir tout dépassement de capacité.
-- **Verrouillage contre double déclenchement** :
-  - `AtomicBoolean isEnding` garantit qu'une fin de semaine naturelle (timer à 0) et une commande administrative (`/bixbite week end`) ne peuvent s'exécuter simultanément.
+- Le gain ne dépend plus du nombre de membres actifs ni d’une formule de taille.
+- **Calcul** : `gain = points_semaine_faction × multiplicateur_du_rang`.
+- Multiplicateurs par défaut : rang 1 ×10, rang 2 ×5, rang 3 ×2, rangs suivants ×1 (`economy.rank-multipliers: [10, 5, 2]`, `economy.default-multiplier: 1`).
+- Une faction à 0 point gagne 0, même si elle possède un rang élevé.
+- Les rangs proviennent exclusivement de `RankingService`, avec les mêmes départages que `/top` et le podium. Les égalités sont départagées de manière déterministe.
+- Cette règle crée un effet boule de neige volontaire: le premier reçoit davantage de Bixbite et peut creuser l’écart économique, au prix d’une pression accrue sur sa position.
+- Le solde du trésor est crédité dans la séquence de fin de semaine, sauvegardé de manière synchrone, puis affiché depuis ce même état dans le podium, le menu Trésor et la sidebar.
+- Utilisation du type primitif `long` pour tous les soldes afin de prévenir tout dépassement de capacité.
 
 ### 7.4 Monnaie Physique Bixbite (`Currency`) & Anti-Détournement
 - **Identification** :

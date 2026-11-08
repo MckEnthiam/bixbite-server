@@ -119,6 +119,7 @@ public final class PointsManager {
 
         // Sauvegarde asynchrone
         plugin.getJsonStorage().saveAsynchronously(fm.createSnapshot());
+        plugin.getRankingService().invalidate();
     }
 
     /** Définit directement les points de la semaine d'un joueur (ex: commande admin). */
@@ -151,6 +152,7 @@ public final class PointsManager {
             plugin.getSidebarManager().update(online);
         }
         plugin.getJsonStorage().saveAsynchronously(fm.createSnapshot());
+        plugin.getRankingService().invalidate();
     }
 
     private void bufferActionbar(UUID playerId, int delta) {

@@ -2,6 +2,9 @@
 # Configuration Bixbite
 # ==============================================================================
 
+# Version de la configuration (incrémenter pour forcer la régénération des fichiers)
+config-version: 2
+
 # Intervalle de sauvegarde automatique des données (en minutes)
 autosave-interval-minutes: 5
 
@@ -179,11 +182,11 @@ week:
 
 # ==============================================================================
 # Configuration de l'Économie & Gains de Fin de Semaine
-# Formule : arrondi(points_semaine_faction * coeff * membres_actifs ^ exposant)
+# Gain = points de la semaine x multiplicateur du rang
 # ==============================================================================
 economy:
-  gain-coefficient: 0.1
-  size-exponent: 0.5
+  rank-multipliers: [10, 5, 2]
+  default-multiplier: 1
 
 # ==============================================================================
 # Configuration de la Monnaie Physique Bixbite
@@ -208,6 +211,8 @@ sidebar:
     - "<gray>Pseudo »</gray> <white><player></white>"
     - "<gray>Faction »</gray> <<faction_color>><faction></<faction_color>>"
     - "<gray>Rôle »</gray> <white><role></white>"
+    - "<gray>Mon rang »</gray> <white>#<player_rank></white>"
+    - "<gray>Rang »</gray> <white>#<faction_rank></white>"
     - "<gray>Mes points »</gray> <white><player_points_week></white>"
     - ""
     - "<gold><bold>FACTION</bold></gold>"
@@ -230,5 +235,9 @@ sidebar:
 events:
   # Fenêtre de fin de semaine à points doublés (limitée automatiquement à la moitié de la semaine)
   double-points-minutes: 5
+
+top:
+  entries-per-page: 45
+  players-limit: 100
 
 

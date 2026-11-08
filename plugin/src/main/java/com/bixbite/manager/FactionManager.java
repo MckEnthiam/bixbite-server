@@ -149,6 +149,7 @@ public final class FactionManager {
 
         // Si la cible est null, il s'agissait simplement de quitter
         if (targetFactionId == null) {
+            invalidateRanking();
             return true;
         }
 
@@ -162,6 +163,7 @@ public final class FactionManager {
         FactionMember newMember = new FactionMember(playerId, actualRole, System.currentTimeMillis());
         target.addOrUpdateMember(newMember);
         playerFactionIndex.put(playerId, target.id());
+        invalidateRanking();
         return true;
     }
 
@@ -293,5 +295,12 @@ public final class FactionManager {
                     logger.info("Succession dans " + faction.displayName() + " : "
                             + oldest.playerId() + " est promu Chef.");
                 });
+    }
+
+    private void invalidateRanking() {
+        com.bixbite.BixbitePlugin plugin = com.bixbite.BixbitePlugin.getInstance();
+        if (plugin != null && plugin.getRankingService() != null) {
+            plugin.getRankingService().invalidate();
+        }
     }
 }

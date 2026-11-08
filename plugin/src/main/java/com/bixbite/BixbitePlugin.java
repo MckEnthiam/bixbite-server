@@ -21,6 +21,8 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.economy.Currency currency;
     private com.bixbite.week.WeekManager weekManager;
     private BukkitTask autosaveTask;
+    private com.bixbite.ranking.RankingService rankingService;
+    private static final int CONFIG_VERSION = 2;
 
     public static BixbitePlugin getInstance() {
         return instance;
@@ -32,8 +34,12 @@ public final class BixbitePlugin extends JavaPlugin {
 
         // 1. Configuration
         saveDefaultConfig();
-        getConfig().options().copyDefaults(true);
-        saveConfig();
+        int serverConfigVersion = getConfig().getInt("config-version", 0);
+        if (serverConfigVersion < CONFIG_VERSION) {
+            getLogger().warning("La configuration Bixbite est ancienne (version " + serverConfigVersion
+                    + ", attendue " + CONFIG_VERSION + "). Certaines nouvelles clés peuvent manquer."
+                    + " Sauvegardez une copie puis régénérez plugins/Bixbite/config.yml si nécessaire.");
+        }
 
         // 2. Initialisation du stockage et des gestionnaires
         this.jsonStorage = new JsonStorage(this);
@@ -42,6 +48,7 @@ public final class BixbitePlugin extends JavaPlugin {
         this.sidebarManager = new com.bixbite.sidebar.SidebarManager(this);
         this.currency = new com.bixbite.economy.Currency(this);
         this.weekManager = new com.bixbite.week.WeekManager(this);
+        this.rankingService = new com.bixbite.ranking.RankingService(this);
 
         // 3. Chargement des données existantes
         com.bixbite.storage.StorageSnapshot loadedSnapshot = jsonStorage.load();
@@ -97,6 +104,13 @@ public final class BixbitePlugin extends JavaPlugin {
         PluginCommand bossbarCmd = getCommand("bossbar");
         if (bossbarCmd != null) {
             bossbarCmd.setExecutor(new com.bixbite.command.BossbarCommand());
+        }
+
+        PluginCommand topCmd = getCommand("top");
+        if (topCmd != null) {
+            com.bixbite.command.TopCommand executor = new com.bixbite.command.TopCommand();
+            topCmd.setExecutor(executor);
+            topCmd.setTabCompleter(executor);
         }
 
         getLogger().info("Bixbite est actif.");
@@ -185,5 +199,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.week.WeekManager getWeekManager() {
         return weekManager;
+    }
+
+    public com.bixbite.ranking.RankingService getRankingService() {
+        return rankingService;
     }
 }

@@ -43,11 +43,10 @@ public final class TreasuryMenu extends Menu {
         long minPoints = plugin.getWeekManager() != null ? plugin.getWeekManager().getActiveMinPoints() : 1L;
         int activeCount = faction.activeMemberCount(minPoints);
 
-        double coeff = plugin.getConfig().getDouble("economy.gain-coefficient", 0.1);
-        double exponent = plugin.getConfig().getDouble("economy.size-exponent", 0.5);
         long estimatedGain = 0L;
-        if (faction.weeklyPoints() > 0 && activeCount > 0) {
-            estimatedGain = Math.max(0L, Math.round(faction.weeklyPoints() * coeff * Math.pow(activeCount, exponent)));
+        int rank = plugin.getRankingService().factionRank(faction.id(), com.bixbite.ranking.RankingService.Mode.WEEKLY);
+        if (rank > 0) {
+            estimatedGain = com.bixbite.economy.RewardCalculator.reward(plugin, rank, faction.weeklyPoints());
         }
 
         // Slot 13 : Récapitulatif du Trésor
@@ -56,10 +55,11 @@ public final class TreasuryMenu extends Menu {
                 .append(Component.text(balance + " ⛃", NamedTextColor.RED)));
         summaryLore.add(Component.text("Membres actifs : ", NamedTextColor.GRAY)
                 .append(Component.text(activeCount + " / " + faction.memberCount(), NamedTextColor.AQUA)));
-        summaryLore.add(Component.text("Gain estimé cette semaine : ", NamedTextColor.GRAY)
-                .append(Component.text(estimatedGain + " ⛃", NamedTextColor.YELLOW)));
         summaryLore.add(Component.empty());
         summaryLore.add(Component.text("Dans votre inventaire : " + currency.count(player) + " ⛃", NamedTextColor.GOLD));
+        summaryLore.add(Component.empty());
+        summaryLore.add(Component.text("Gain estimé cette semaine : ", NamedTextColor.GRAY)
+                .append(Component.text(estimatedGain + " ⛃", NamedTextColor.YELLOW)));
 
         set(13, Button.decoration(
                 Items.named(Material.CHEST, Component.text("État du Trésor", NamedTextColor.GOLD), summaryLore)

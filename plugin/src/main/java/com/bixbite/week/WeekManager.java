@@ -188,49 +188,32 @@ public final class WeekManager {
         int currentWeek = state.weekNumber();
         long now = System.currentTimeMillis();
 
-        // 1. Classement des factions :
-        // - Points semaine décroissants
-        // - Membres actifs décroissants
-        // - Date de création croissante
-        long minPoints = getActiveMinPoints();
-        List<Faction> sortedFactions = new ArrayList<>(fm.allFactions().values());
-        sortedFactions.sort((f1, f2) -> {
-            int cmpPoints = Long.compare(f2.weeklyPoints(), f1.weeklyPoints());
-            if (cmpPoints != 0) return cmpPoints;
-            int cmpActive = Integer.compare(f2.activeMemberCount(minPoints), f1.activeMemberCount(minPoints));
-            if (cmpActive != 0) return cmpActive;
-            return Long.compare(f1.createdAtMillis(), f2.createdAtMillis());
-        });
+        // 1. Classement unique partagé avec /top et la sidebar
+        List<Faction> sortedFactions = new ArrayList<>(plugin.getRankingService().factionRanking(com.bixbite.ranking.RankingService.Mode.WEEKLY));
 
-        // 2. Calcul et versement des gains
-        double coeff = plugin.getConfig().getDouble("economy.gain-coefficient", 0.1);
-        double exponent = plugin.getConfig().getDouble("economy.size-exponent", 0.5);
-
+        // 2. Calcul et versement des gains selon le rang
         List<WeekRecord.FactionPodiumEntry> factionPodium = new ArrayList<>();
         int rank = 1;
         for (Faction faction : sortedFactions) {
-            int activeCount = faction.activeMemberCount(minPoints);
             long points = faction.weeklyPoints();
-            long gain = 0L;
+            long multiplier = com.bixbite.economy.RewardCalculator.multiplier(plugin, rank);
+            long gain = com.bixbite.economy.RewardCalculator.reward(plugin, rank, points);
 
-            if (points > 0 && activeCount > 0) {
-                double rawGain = points * coeff * Math.pow(activeCount, exponent);
-                gain = Math.max(0L, Math.round(rawGain));
+            if (gain > 0L) {
                 faction.addBixbite(gain);
             }
-
             plugin.getLogger().info("[Bixbite] Fin de semaine " + currentWeek + " - faction=" + faction.displayName()
-                    + " points=" + points + " membresActifs=" + activeCount + " gain=" + gain);
+                    + " rang=" + rank + " points=" + points + " multiplicateur=" + multiplier
+                    + " gain=" + gain + " nouveauSolde=" + faction.bixbiteBalance());
 
             factionPodium.add(new WeekRecord.FactionPodiumEntry(
-                    rank, faction.id(), faction.displayName(), faction.color(), points, activeCount, gain
+                    rank, faction.id(), faction.displayName(), faction.color(), points, faction.activeMemberCount(plugin.getConfig().getLong("week.active-min-points", 1L)), gain
             ));
             rank++;
         }
 
         // Top 10 des joueurs de la semaine
-        List<PlayerData> sortedPlayers = new ArrayList<>(fm.allPlayers().values());
-        sortedPlayers.sort(Comparator.comparingLong(PlayerData::weeklyPoints).reversed());
+        List<PlayerData> sortedPlayers = new ArrayList<>(plugin.getRankingService().playerRanking(com.bixbite.ranking.RankingService.Mode.WEEKLY));
         List<WeekRecord.PlayerPodiumEntry> topPlayers = new ArrayList<>();
         for (int i = 0; i < Math.min(10, sortedPlayers.size()); i++) {
             PlayerData pd = sortedPlayers.get(i);
@@ -256,6 +239,7 @@ public final class WeekManager {
                 m.resetWeeklyContribution();
             }
         }
+        plugin.getRankingService().invalidate();
 
         // Incrémentation de la semaine et réinitialisation du chrono
         state.setWeekNumber(currentWeek + 1);
