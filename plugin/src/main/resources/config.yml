@@ -206,12 +206,9 @@ sidebar:
   update-interval-ticks: 20
   title: "<bold><dark_red>BIXBITE</dark_red></bold>"
   lines:
-    - ""
     - "<gold><bold>PROFIL</bold></gold>"
-    - "<gray>Pseudo »</gray> <white><player></white>"
     - "<gray>Faction »</gray> <<faction_color>><faction></<faction_color>>"
     - "<gray>Rôle »</gray> <white><role></white>"
-    - "<gray>Mon rang »</gray> <white>#<player_rank></white>"
     - "<gray>Mes points »</gray> <white><player_points_week></white>"
     - ""
     - "<gold><bold>FACTION</bold></gold>"
@@ -220,13 +217,9 @@ sidebar:
     - "<gray>Rang »</gray> <white>#<faction_rank></white>"
     - "<gray>Trésor »</gray> <red><treasury> ⛃</red>"
     - ""
-    - "<gold><bold>SEMAINE</bold></gold>"
-    - "<gray>Semaine »</gray> <white><week_number></white>"
-    - "<gray>Temps »</gray> <white><week_time_left></white>"
-    - ""
     - "<gold><bold>SERVEUR</bold></gold>"
+    - "<gray>Temps »</gray> <white><week_time_left></white>"
     - "<gray>Joueurs »</gray> <white><online></white>"
-    - ""
     - "<dark_gray>bixbite</dark_gray>"
 
 # ==============================================================================

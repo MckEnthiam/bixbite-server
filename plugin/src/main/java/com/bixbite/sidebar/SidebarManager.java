@@ -15,6 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Gestionnaire global des scoreboards et du rafraîchissement périodique de la sidebar. */
 public final class SidebarManager {
 
+    public static final int MAX_SIDEBAR_LINES = 15;
+
     private final BixbitePlugin plugin;
     private final Map<UUID, PlayerSidebar> sidebars = new ConcurrentHashMap<>();
     private BukkitTask updateTask;
@@ -28,6 +30,7 @@ public final class SidebarManager {
         stop();
         long intervalTicks = Math.max(1L, plugin.getConfig().getLong("sidebar.update-interval-ticks", 20L));
         this.updateTask = Bukkit.getScheduler().runTaskTimer(plugin, this::updateAll, intervalTicks, intervalTicks);
+        validateSidebarLines();
     }
 
     /** Arrête la tâche périodique. */
@@ -111,5 +114,16 @@ public final class SidebarManager {
         }
 
         plugin.getJsonStorage().saveAsynchronously(plugin.getFactionManager().createSnapshot());
+    }
+
+    /** Valide et ajuste le nombre de lignes des sidebars au démarrage. */
+    public void validateSidebarLines() {
+        int configured = plugin.getConfig().getStringList("sidebar.lines").size();
+        if (configured > SidebarManager.MAX_SIDEBAR_LINES) {
+            plugin.getLogger().warning("[Bixbite] sidebar.lines contient " + configured
+                    + " lignes; Minecraft limite l'affichage à " + SidebarManager.MAX_SIDEBAR_LINES
+                    + ". Les lignes supplémentaires seront tronquées.");
+        }
+        int maxLines = plugin.getConfig().getInt("sidebar.max-lines", SidebarManager.MAX_SIDEBAR_LINES);
     }
 }

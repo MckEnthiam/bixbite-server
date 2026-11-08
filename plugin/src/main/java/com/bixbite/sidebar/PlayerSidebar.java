@@ -12,6 +12,7 @@ import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,6 +32,7 @@ public final class PlayerSidebar {
 
     private String lastTitle = "";
     private final Map<Integer, String> lastRenderedLines = new HashMap<>();
+    private final Map<Integer, Team> lineTeams = new HashMap<>();
 
     public PlayerSidebar(Player player) {
         this.player = Objects.requireNonNull(player, "player");
@@ -75,7 +77,7 @@ public final class PlayerSidebar {
         }
 
         // 2. Mise à jour des lignes
-        int totalLines = lineTemplates.size();
+        int totalLines = Math.min(lineTemplates.size(), SidebarManager.MAX_SIDEBAR_LINES);
         for (int i = 0; i < totalLines; i++) {
             String template = lineTemplates.get(i);
             String renderedLine = placeholderContext.apply(template, placeholders);
@@ -89,9 +91,18 @@ public final class PlayerSidebar {
                 Score score = objective.getScore(entryKey);
                 score.setScore(scoreValue);
 
+                // Gestion des équipes pour les clients legacy
+                Team team = lineTeams.get(i);
+                if (team == null) {
+                    team = scoreboard.registerNewTeam("bb_" + i);
+                    lineTeams.put(i, team);
+                }
+                team.addEntry(entryKey);
+
                 Component lineComponent = parseAndTruncate(renderedLine);
                 score.customName(lineComponent);
                 score.numberFormat(NumberFormat.blank());
+                setLegacyTeamText(team, lineComponent);
 
                 lastRenderedLines.put(i, renderedLine);
             }
@@ -102,6 +113,10 @@ public final class PlayerSidebar {
         for (Integer oldIndex : lastRenderedLines.keySet()) {
             if (oldIndex >= totalLines) {
                 scoreboard.resetScores(getEntryKey(oldIndex));
+                Team team = lineTeams.remove(oldIndex);
+                if (team != null) {
+                    team.unregister();
+                }
                 toRemove.add(oldIndex);
             }
         }
@@ -127,6 +142,17 @@ public final class PlayerSidebar {
             return Component.text(truncatedPlain);
         }
         return comp;
+    }
+
+    private void setLegacyTeamText(Team team, Component line) {
+        String plain = PlainTextComponentSerializer.plainText().serialize(line);
+        if (plain.length() > 32) {
+            plain = plain.substring(0, 31) + "…";
+        }
+        String prefix = plain.substring(0, Math.min(16, plain.length()));
+        String suffix = plain.length() > 16 ? plain.substring(16, Math.min(32, plain.length())) : "";
+        team.prefix(Component.text(prefix));
+        team.suffix(Component.text(suffix));
     }
 
     public void destroy() {

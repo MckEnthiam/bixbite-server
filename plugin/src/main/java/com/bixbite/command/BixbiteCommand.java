@@ -97,6 +97,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         plugin.getSidebarManager().start();
         plugin.getSidebarManager().updateAll();
+        plugin.getSidebarManager().validateSidebarLines();
         sender.sendMessage(Component.text("Configuration, cycle hebdomadaire, barèmes et sidebars rechargés avec succès.", NamedTextColor.GREEN));
     }
 

@@ -132,6 +132,8 @@ Ce document consigne les choix de conception, règles de design et formules math
 - **Identifiants de lignes uniques** : Clés d'entrées invisibles stables (`"§" + hex + "§r"`) avec texte injecté dynamiquement via `score.customName(Component)` pour éviter toute collision sur les lignes vides.
 - **Rendu anti-scintillement** : La tâche périodique (20 ticks par défaut, configurable) compare l'état rendu précédent et n'envoie de mise à jour au client que pour les lignes dont le contenu a effectivement changé.
 - **Mise à jour immédiate** : Appel systématique de `sidebarManager.update(player)` lors de tout changement d'état (rejoindre, quitter, changer de rôle, création de faction, etc.).
+- **Rendu hybride multi-version** : score `customName(Component)` pour les clients modernes, complété par une team privée `bb_<index>` dont le prefix/suffix porte le texte pour les anciens clients ViaVersion/ViaBackwards. Sur 1.12 et antérieurs, prefix et suffix sont limités à 16 caractères chacun; l'entrée score doit aussi rester à 16 caractères. Le texte est découpé en deux segments de 16 caractères puis tronqué avec `…` si nécessaire. Sur les protocoles plus récents, les restrictions legacy ne s'appliquent plus mais le même rendu reste compatible.
+- **Limite de 15 lignes** : lines vides incluses. Une configuration dépassant 15 lignes émet un avertissement au démarrage et au reload, puis est tronquée proprement.
 
 ### 5.3 Extensibilité & Règle des Phases Suivantes
 - **Règle absolue** : À chaque phase de développement suivante, enrichir le fournisseur de placeholders (`SidebarPlaceholderContext`) et ajouter les lignes correspondantes dans la sidebar :
