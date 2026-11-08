@@ -140,7 +140,7 @@ Ce document consigne les choix de conception, règles de design et formules math
   - **Phase 5 (Leaderboard)** : Rang / position de la faction et du joueur au classement.
 
 ### 5.4 Commande Utilisateur et Règle d'Or de Persistance des Modèles
-- **Commande `/sidebar` (alias `/sb`)** : Permet à chaque joueur de masquer ou réafficher sa sidebar.
+- **Commande `/sidebar` (alias `/sb`) : Permet à chaque joueur de masquer ou réafficher sa sidebar.
 - **Règle absolue de modélisation persistée** :
   > [!IMPORTANT]
   > Lors de la désérialisation JSON via Gson, l'absence d'un champ primitif dans le fichier attribue toujours la valeur par défaut JVM (`false` pour un boolean, `0` pour un nombre, `null` pour un objet), contournant les initialiseurs de champs Java.
@@ -264,6 +264,15 @@ Ce document consigne les choix de conception, règles de design et formules math
 - La fenêtre finale à points doublés n'est plus fixée aux 10 dernières minutes. Elle est configurable via `events.double-points-minutes`, avec une valeur par défaut de 5 minutes.
 - Cette valeur est bornée automatiquement à la moitié de la durée totale de la semaine. Pour une semaine de 30 minutes, le maximum est donc 15 minutes.
 - Toute modification ultérieure de `week.duration-minutes` doit préserver le temps écoulé courant ; si le temps sauvegardé dépasse la nouvelle durée, le ticker déclenche une seule fin de semaine au prochain passage, puis remet le cycle à zéro.
+
+---
+
+## 9. Phase 5 - Leaderboard en Jeu
+- `RankingService` est la source unique des classements hebdomadaires et cumulés, utilisée par `/top`, les menus, la sidebar et la fin de semaine.
+- Classement des factions : points hebdomadaires ou cumulés, puis départages configurés; les rangs sont uniques grâce à des départages déterministes.
+- Classement des joueurs : points hebdomadaires puis cumulés, puis date de première connexion, avec la limite configurable `top.players-limit`.
+- Les menus sont rafraîchis uniquement sur action « Actualiser »; ils ne sont pas mis à jour en direct.
+- Les fichiers de serveur existants ne sont pas écrasés automatiquement; `config-version` permet d’avertir lorsqu’une migration manuelle est nécessaire.
 
 
 

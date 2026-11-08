@@ -17,4 +17,7 @@ commands:
   bossbar:
     description: Affiche ou masque la barre de temps de la semaine
     aliases: [bb]
+  top:
+    description: Affiche les classements Bixbite
+    aliases: [classement]
 

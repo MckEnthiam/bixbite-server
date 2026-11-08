@@ -87,7 +87,12 @@ public final class FactionMenu extends Menu {
                 }
         ));
 
-        // 3. Slot 15 : Inviter
+        // 3. Slot 14 : Classement
+        set(14, new Button(Items.named(Material.BOOK, Component.text("Classement", NamedTextColor.RED),
+                        Component.text("Factions, joueurs et Hall of fame", NamedTextColor.GRAY)),
+                event -> new LeaderboardMenu(player, LeaderboardMenu.Type.MAIN, LeaderboardMenu.Mode.WEEKLY).open(player)));
+
+        // 4. Slot 15 : Inviter
         boolean canInvite = role != null && role.isAtLeast(Role.OFFICER);
         List<Component> inviteLore = new ArrayList<>();
         inviteLore.add(Component.text("Inviter un joueur en ligne", NamedTextColor.GRAY));
@@ -109,7 +114,7 @@ public final class FactionMenu extends Menu {
             ));
         }
 
-        // 4. Slot 20 : Invitations reçues
+        // 5. Slot 20 : Invitations reçues
         int inviteCount = im.getValidInvitationsFor(player.getUniqueId()).size();
         set(20, new Button(
                 Items.named(Material.PAPER,
@@ -120,7 +125,7 @@ public final class FactionMenu extends Menu {
                 event -> new InvitationsMenu(player, () -> open(player)).open(player)
         ));
 
-        // 5. Slot 22 : Factions de base (Aurore / Noone)
+        // 6. Slot 22 : Factions de base (Aurore / Noone)
         set(22, new Button(
                 Items.named(Material.BEACON,
                         Component.text("Factions de base", NamedTextColor.GOLD),
@@ -130,7 +135,7 @@ public final class FactionMenu extends Menu {
                 event -> new BaseFactionsMenu(player, () -> open(player)).open(player)
         ));
 
-        // 6. Slot 24 : Créer une faction
+        // 7. Slot 24 : Créer une faction
         set(24, new Button(
                 Items.named(Material.EMERALD,
                         Component.text("Créer une faction", NamedTextColor.GREEN),
@@ -140,7 +145,7 @@ public final class FactionMenu extends Menu {
                 event -> startFactionCreation()
         ));
 
-        // 7. Slot 31 : Quitter la faction
+        // 8. Slot 31 : Quitter la faction
         if (faction != null && !faction.isBaseFaction()) {
             boolean isLastMember = faction.memberCount() <= 1;
             boolean hasTreasury = faction.bixbiteBalance() > 0;

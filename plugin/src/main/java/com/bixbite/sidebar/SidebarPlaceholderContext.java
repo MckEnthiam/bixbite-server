@@ -66,6 +66,9 @@ public final class SidebarPlaceholderContext {
             map.put("week_time_left", "0s");
         }
 
+        map.put("faction_rank", faction != null ? String.valueOf(BixbitePlugin.getInstance().getRankingService().factionRank(faction.id(), com.bixbite.ranking.RankingService.Mode.WEEKLY)) : "-");
+        map.put("player_rank", String.valueOf(BixbitePlugin.getInstance().getRankingService().playerRank(player.getUniqueId(), com.bixbite.ranking.RankingService.Mode.WEEKLY)));
+
         return map;
     }
 
