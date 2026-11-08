@@ -76,6 +76,7 @@ public final class WeekManager {
     private void initThresholds() {
         announcedThresholds.clear();
         lastCountdownSecond = -1;
+        validateConfiguration();
         long remainingMinutes = getRemainingMillis() / 60_000L;
         List<Integer> configuredThresholds = getAnnounceMinutes();
         for (int t : configuredThresholds) {
@@ -83,6 +84,29 @@ public final class WeekManager {
                 // Déjà franchi
                 announcedThresholds.add(t);
             }
+        }
+    }
+
+    private void validateConfiguration() {
+        long duration = getDurationMinutes();
+        long warning = plugin.getConfig().getLong("week.warning-minutes", 5L);
+        if (warning >= duration) {
+            plugin.getLogger().warning("[Bixbite] week.warning-minutes=" + warning
+                    + " est ignoré : il doit être strictement inférieur à week.duration-minutes=" + duration + ".");
+        }
+
+        for (int threshold : plugin.getConfig().getIntegerList("week.announce-minutes")) {
+            if (threshold >= duration) {
+                plugin.getLogger().warning("[Bixbite] week.announce-minutes=" + threshold
+                        + " est ignoré : il doit être strictement inférieur à week.duration-minutes=" + duration + ".");
+            }
+        }
+
+        long configuredDoublePoints = plugin.getConfig().getLong("events.double-points-minutes", 5L);
+        long maximumDoublePoints = duration / 2L;
+        if (configuredDoublePoints > maximumDoublePoints) {
+            plugin.getLogger().info("[Bixbite] events.double-points-minutes=" + configuredDoublePoints
+                    + " sera limité à " + maximumDoublePoints + " (moitié de la durée de semaine).");
         }
     }
 
@@ -194,6 +218,9 @@ public final class WeekManager {
                 gain = Math.max(0L, Math.round(rawGain));
                 faction.addBixbite(gain);
             }
+
+            plugin.getLogger().info("[Bixbite] Fin de semaine " + currentWeek + " - faction=" + faction.displayName()
+                    + " points=" + points + " membresActifs=" + activeCount + " gain=" + gain);
 
             factionPodium.add(new WeekRecord.FactionPodiumEntry(
                     rank, faction.id(), faction.displayName(), faction.color(), points, activeCount, gain
@@ -318,7 +345,7 @@ public final class WeekManager {
     }
 
     public long getDurationMinutes() {
-        return Math.max(1L, plugin.getConfig().getLong("week.duration-minutes", 140L));
+        return Math.max(1L, plugin.getConfig().getLong("week.duration-minutes", 30L));
     }
 
     public long getDurationMillis() {
@@ -326,7 +353,9 @@ public final class WeekManager {
     }
 
     public long getWarningMinutes() {
-        return Math.max(1L, plugin.getConfig().getLong("week.warning-minutes", 10L));
+        long duration = getDurationMinutes();
+        long configured = plugin.getConfig().getLong("week.warning-minutes", 5L);
+        return Math.max(0L, Math.min(configured, duration - 1L));
     }
 
     public long getActiveMinPoints() {
@@ -334,11 +363,24 @@ public final class WeekManager {
     }
 
     public List<Integer> getAnnounceMinutes() {
-        List<Integer> list = plugin.getConfig().getIntegerList("week.announce-minutes");
-        if (list == null || list.isEmpty()) {
-            return List.of(60, 30, 10, 5, 1);
+        List<Integer> configured = plugin.getConfig().getIntegerList("week.announce-minutes");
+        List<Integer> list = configured == null || configured.isEmpty()
+                ? List.of(10, 5, 1)
+                : configured;
+        long duration = getDurationMinutes();
+        List<Integer> valid = new ArrayList<>();
+        for (Integer threshold : list) {
+            if (threshold != null && threshold > 0 && threshold < duration && !valid.contains(threshold)) {
+                valid.add(threshold);
+            }
         }
-        return list;
+        return valid;
+    }
+
+    public long getDoublePointsMinutes() {
+        long duration = getDurationMinutes();
+        long configured = plugin.getConfig().getLong("events.double-points-minutes", 5L);
+        return Math.max(0L, Math.min(configured, duration / 2L));
     }
 
     public long getRemainingMillis() {

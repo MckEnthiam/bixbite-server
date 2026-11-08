@@ -123,11 +123,14 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
 
         for (Faction faction : factionManager.allFactions().values()) {
+            long activeMinPoints = plugin.getWeekManager() != null ? plugin.getWeekManager().getActiveMinPoints() : 1L;
             Component fHeader = Component.text("• ", NamedTextColor.DARK_GRAY)
                     .append(Component.text(faction.displayName(), faction.parseColor()))
                     .append(Component.text(" [" + faction.id() + "] ", NamedTextColor.GRAY))
                     .append(Component.text(faction.isBaseFaction() ? "(Base) " : "(Custom) ", NamedTextColor.DARK_AQUA))
-                    .append(Component.text("Points hebdo: " + faction.weeklyPoints() + " | Trésor: " + faction.bixbiteBalance() + " ⛃", NamedTextColor.YELLOW));
+                    .append(Component.text("Points hebdo: " + faction.weeklyPoints()
+                            + " | Membres actifs: " + faction.activeMemberCount(activeMinPoints)
+                            + " | Trésor: " + faction.bixbiteBalance() + " ⛃", NamedTextColor.YELLOW));
             sender.sendMessage(fHeader);
 
             if (faction.members().isEmpty()) {
@@ -140,6 +143,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
 
                     Component mLine = Component.text("    - " + name, NamedTextColor.WHITE)
                             .append(Component.text(" [" + member.role().title() + "]", NamedTextColor.GREEN))
+                            .append(Component.text(" | contribution: " + member.weeklyContribution(), NamedTextColor.YELLOW))
                             .append(Component.text(" (rejoint le " + dateStr + ")", NamedTextColor.DARK_GRAY));
                     sender.sendMessage(mLine);
                 }

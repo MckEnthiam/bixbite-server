@@ -165,16 +165,14 @@ points:
 # Configuration du Cycle Hebdomadaire (Week)
 # ==============================================================================
 week:
-  # Durée totale de la semaine en minutes (140 par défaut)
-  duration-minutes: 140
-  # Seuil d'alerte pour passer la bossbar en jaune (10 min par défaut)
-  warning-minutes: 10
+  # Durée totale de la semaine en minutes
+  duration-minutes: 30
+  # Seuil d'alerte pour passer la bossbar en jaune (strictement inférieur à la durée)
+  warning-minutes: 5
   # Minimum de points pour qu'un membre soit considéré actif cette semaine
   active-min-points: 1
   # Seuils en minutes pour les annonces sobres dans le chat
   announce-minutes:
-    - 60
-    - 30
     - 10
     - 5
     - 1
@@ -225,5 +223,12 @@ sidebar:
     - "<gray>Joueurs »</gray> <white><online></white>"
     - ""
     - "<dark_gray>bixbite</dark_gray>"
+
+# ==============================================================================
+# Configuration des événements temporaires
+# ==============================================================================
+events:
+  # Fenêtre de fin de semaine à points doublés (limitée automatiquement à la moitié de la semaine)
+  double-points-minutes: 5
 
 

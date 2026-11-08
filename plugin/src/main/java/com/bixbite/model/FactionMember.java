@@ -48,6 +48,10 @@ public final class FactionMember {
         }
     }
 
+    public void setWeeklyContribution(long contribution) {
+        this.weeklyContribution = Math.max(0L, contribution);
+    }
+
     public void resetWeeklyContribution() {
         this.weeklyContribution = 0L;
     }

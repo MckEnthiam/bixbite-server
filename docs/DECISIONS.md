@@ -29,7 +29,7 @@ Ce document consigne les choix de conception, règles de design et formules math
 - **Philosophie de farm** : aucun cooldown, aucun système anti-farm. Le farm libre est encouragé.
 
 ### 2.3 Semaine de Jeu & Économie
-- **Timer de semaine** : horloge personnalisée basée uniquement sur le temps d'activité du serveur (uptime en ticks/secondes), persistée sur disque (ne dépend ni du jour Minecraft ni du Nether/sommeil). Durée par défaut : ~2h20 réelles (représentant 7 jours Minecraft à 20 min/jour).
+- **Timer de semaine** : horloge personnalisée basée uniquement sur le temps d'activité du serveur (uptime en ticks/secondes), persistée sur disque (ne dépend ni du jour Minecraft ni du Nether/sommeil). **Une semaine dure 30 minutes réelles par défaut** (`week.duration-minutes: 30`).
 - **Fin de cycle** : calcul des gains, distribution dans le trésor de faction, annonce du podium dans le chat.
 - **Monnaie Bixbite** :
   - Émeraude nommée "Bixbite" en rouge avec effet d'enchantement (`glint`), protégée par un tag `PersistentDataContainer` (impossible d'utiliser une émeraude renommée à l'enclume).
@@ -255,13 +255,16 @@ Ce document consigne les choix de conception, règles de design et formules math
 - **BossBar Adventure partagée** :
   - Titre dynamique : `Semaine N » <format>` mis à jour chaque seconde (le titre n'est réémis que si le texte change).
   - Progression fluide : $\text{temps\_restant} / \text{durée}$.
-  - Couleur : `RED`, bascule en `YELLOW` sous le seuil d'alerte `week.warning-minutes` (10 min).
-  - Masquage joueur : commande `/bossbar` (champ `bossbarHidden = false` par défaut).
-- **Limites de rendu sur anciens clients (ViaVersion / 1.8)** :
-  1. *BossBar en 1.8* : Le protocole Minecraft 1.8 ne possédait pas de paquet BossBar natif. ViaVersion émule la barre en créant une fausse entité Wither ou EnderDragon. Par conséquent :
-     - Les couleurs personnalisées (`RED`, `YELLOW`) ne s'affichent pas sur 1.8 (barre mauve/grise standard).
-     - Le titre de la barre peut avoir une légère latence de positionnement lors des mouvements rapides de la tête du joueur.
-  2. *Titles en 1.8* : Les paquets Title existent depuis la 1.8, mais le protocole 1.8 ne prend en charge que les 16 couleurs de base Minecraft (les couleurs RGB hexadécimales sont converties vers la couleur la plus proche).
+  - Couleur : `RED`, bascule en `YELLOW` sous le seuil d'alerte `week.warning-minutes` (5 min par défaut).
+  - Seuils d'annonce par défaut : 10, 5 et 1 minute avant la fin. Tout seuil supérieur ou égal à la durée est ignoré avec avertissement console.
+
+---
+
+## 8. Feuille de Route - Phase 7 (Événements & Progression)
+
+- La fenêtre finale à points doublés n'est plus fixée aux 10 dernières minutes. Elle est configurable via `events.double-points-minutes`, avec une valeur par défaut de 5 minutes.
+- Cette valeur est bornée automatiquement à la moitié de la durée totale de la semaine. Pour une semaine de 30 minutes, le maximum est donc 15 minutes.
+- Toute modification ultérieure de `week.duration-minutes` doit préserver le temps écoulé courant ; si le temps sauvegardé dépasse la nouvelle durée, le ticker déclenche une seule fin de semaine au prochain passage, puis remet le cycle à zéro.
 
 
 

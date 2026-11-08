@@ -139,6 +139,10 @@ public final class PointsManager {
             faction.setWeeklyPoints(Math.max(0L, faction.weeklyPoints() + diff));
             if (diff > 0) {
                 faction.addTotalPoints(diff);
+                FactionMember member = faction.getMember(playerId);
+                if (member != null) {
+                    member.setWeeklyContribution(member.weeklyContribution() + diff);
+                }
             }
         }
 
