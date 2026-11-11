@@ -22,7 +22,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.week.WeekManager weekManager;
     private BukkitTask autosaveTask;
     private com.bixbite.ranking.RankingService rankingService;
-    private static final int CONFIG_VERSION = 2;
+    private static final int CONFIG_VERSION = 3;
 
     public static BixbitePlugin getInstance() {
         return instance;

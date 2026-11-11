@@ -3,7 +3,7 @@
 # ==============================================================================
 
 # Version de la configuration (incrémenter pour forcer la régénération des fichiers)
-config-version: 2
+config-version: 3
 
 # Intervalle de sauvegarde automatique des données (en minutes)
 autosave-interval-minutes: 5
@@ -197,30 +197,33 @@ currency:
 # ==============================================================================
 # Configuration de la Sidebar (Scoreboard à droite)
 # Format MiniMessage avec placeholders :
-#   <player>, <faction>, <faction_color>, <role>, <members>, <points_week>,
-#   <player_points_week>, <player_points_total>, <treasury>, <week_number>,
-#   <week_time_left>, <online>
+#   <player>, <faction>, <faction_color>, <role>, <members>, <faction_points_week>,
+#   <faction_rank>, <player_points_week>, <player_points_total>, <player_rank>,
+#   <treasury>, <week_number>, <week_time_left>, <online>
+# 15 lignes maximum, lignes vides comprises (le titre ne compte pas).
+# Clients anciens (< 1.13) : chaque ligne est découpée en 2 x 16 caractères,
+# codes couleur compris. Gardez les lignes courtes et évitez les espaces hors balises.
 # ==============================================================================
 sidebar:
   enabled: true
   update-interval-ticks: 20
   title: "<bold><dark_red>BIXBITE</dark_red></bold>"
   lines:
-    - "<gold><bold>PROFIL</bold></gold>"
-    - "<gray>Faction »</gray> <<faction_color>><faction></<faction_color>>"
-    - "<gray>Rôle »</gray> <white><role></white>"
-    - "<gray>Mes points »</gray> <white><player_points_week></white>"
+    - "<gold><bold>PROFIL"
+    - "<white><player> <gray>(<role>)"
+    - "<gray>Faction » <<faction_color>><faction>"
+    - "<gray>Mes points » <white><player_points_week> <gray>(#<player_rank>)"
     - ""
-    - "<gold><bold>FACTION</bold></gold>"
-    - "<gray>Membres »</gray> <white><members></white>"
-    - "<gray>Points »</gray> <white><points_week></white>"
-    - "<gray>Rang »</gray> <white>#<faction_rank></white>"
-    - "<gray>Trésor »</gray> <red><treasury> ⛃</red>"
+    - "<gold><bold>FACTION"
+    - "<gray>Membres » <white><members>"
+    - "<gray>Points » <white><faction_points_week>"
+    - "<gray>Rang » <white>#<faction_rank>"
+    - "<gray>Trésor » <red><treasury>"
     - ""
-    - "<gold><bold>SERVEUR</bold></gold>"
-    - "<gray>Temps »</gray> <white><week_time_left></white>"
-    - "<gray>Joueurs »</gray> <white><online></white>"
-    - "<dark_gray>bixbite</dark_gray>"
+    - "<gold><bold>SEMAINE"
+    - "<gray>Semaine <week_number> » <white><week_time_left>"
+    - ""
+    - "<dark_gray>bixbite"
 
 # ==============================================================================
 # Configuration des événements temporaires

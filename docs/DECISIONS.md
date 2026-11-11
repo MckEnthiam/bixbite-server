@@ -128,12 +128,19 @@ Ce document consigne les choix de conception, règles de design et formules math
 
 ### 5.2 Règles Techniques & API Moderne Paper 26.3
 - **Scoreboard individuel** : Créé à la connexion via `Bukkit.getScoreboardManager().getNewScoreboard()` et assigné via `player.setScoreboard(...)`. Détruit proprement à la déconnexion (`PlayerQuitEvent`).
-- **Suppression native des nombres rouges** : Utilisation exclusive de l'API moderne Vanilla 1.20.3+ / Paper : `objective.numberFormat(NumberFormat.blank())` et `score.numberFormat(NumberFormat.blank())`. Zéro utilisation du hack legacy des teams/préfixes invisibles.
+- **Suppression native des nombres rouges** : API moderne 1.20.3+ / Paper : `objective.numberFormat(NumberFormat.blank())` et `score.numberFormat(NumberFormat.blank())`. Ne fonctionne que sur les clients 1.20.3+ (voir 5.5).
 - **Identifiants de lignes uniques** : Clés d'entrées invisibles stables (`"§" + hex + "§r"`) avec texte injecté dynamiquement via `score.customName(Component)` pour éviter toute collision sur les lignes vides.
 - **Rendu anti-scintillement** : La tâche périodique (20 ticks par défaut, configurable) compare l'état rendu précédent et n'envoie de mise à jour au client que pour les lignes dont le contenu a effectivement changé.
 - **Mise à jour immédiate** : Appel systématique de `sidebarManager.update(player)` lors de tout changement d'état (rejoindre, quitter, changer de rôle, création de faction, etc.).
-- **Rendu hybride multi-version** : score `customName(Component)` pour les clients modernes, complété par une team privée `bb_<index>` dont le prefix/suffix porte le texte pour les anciens clients ViaVersion/ViaBackwards. Sur 1.12 et antérieurs, prefix et suffix sont limités à 16 caractères chacun; l'entrée score doit aussi rester à 16 caractères. Le texte est découpé en deux segments de 16 caractères puis tronqué avec `…` si nécessaire. Sur les protocoles plus récents, les restrictions legacy ne s'appliquent plus mais le même rendu reste compatible.
-- **Limite de 15 lignes** : lines vides incluses. Une configuration dépassant 15 lignes émet un avertissement au démarrage et au reload, puis est tronquée proprement.
+- **Rendu hybride multi-version (remplace l'ancienne décision « pas de teams »)** : les champs `customName` et `NumberFormat` n'existent que dans le protocole 1.20.3+ ; via ViaVersion, un client 1.16.5 les ignore et n'affichait que les nombres rouges. Chaque ligne est donc rendue deux fois sur le scoreboard privé du joueur :
+  - `score.customName(Component)` + `NumberFormat.blank()` : lu par les clients 1.20.3+ (qui ignorent alors le texte de la team) ;
+  - une team privée `bb_line_<index>` contenant l'entrée invisible de la ligne (`§<hex>§r`, unique par index), avec le texte en `prefix`/`suffix` : lu par les clients anciens.
+  - Ces teams n'existent que sur le scoreboard individuel du joueur : aucun impact sur la tablist, le chat ou les tags de faction. L'entrée est ajoutée à la team une seule fois, à sa création ; seuls prefix/suffix sont réémis quand la ligne change (anti-flicker conservé).
+  - Nettoyage : teams, scores et objectif supprimés à la déconnexion, au reload et à l'arrêt ; le joueur retrouve le scoreboard principal.
+- **Limite des clients < 1.13** : prefix et suffix limités à 16 caractères chacun, codes couleur compris (`LegacyLineSplitter`). Découpe à 16 sans jamais couper un code couleur ; le suffix reprend la couleur active du prefix (l'entrée se termine par un reset) ; au-delà de 2 x 16, le suffix est tronqué avec `…`. Les clients 1.20.3+ affichent la ligne complète (tronquée à 28 caractères visibles), une ligne très longue peut donc être plus courte sur un vieux client.
+- **Nombres rouges sur clients < 1.20.3** : ils restent visibles à droite, le protocole de ces clients ne permet pas de les masquer.
+- **Limite de 15 lignes** : lignes vides comprises, titre non compté. Au démarrage et au `/bixbite reload`, un layout plus long émet un avertissement console et seules les 15 premières lignes sont rendues (aucun plantage).
+- **Disposition retenue (config-version 3)** : PROFIL (`<player> (<role>)`, `Faction »`, `Mes points » N (#rang)`), vide, FACTION (Membres, Points, Rang, Trésor), vide, SEMAINE (`Semaine N » temps`), vide, pied de page `bixbite`. Le rôle est accolé au pseudo plutôt qu'à la faction pour que la ligne tienne en 2 x 16 caractères même avec un nom de faction de 16 caractères.
 
 ### 5.3 Extensibilité & Règle des Phases Suivantes
 - **Règle absolue** : À chaque phase de développement suivante, enrichir le fournisseur de placeholders (`SidebarPlaceholderContext`) et ajouter les lignes correspondantes dans la sidebar :
@@ -154,7 +161,7 @@ Ce document consigne les choix de conception, règles de design et formules math
 
 ### 5.5 Limites Connues de Compatibilité Multi-Versions (ViaVersion)
 - Les fonctionnalités natives `NumberFormat.blank()` et `score.customName(Component)` dépendent du protocole réseau Minecraft 1.20.3+ (protocole $\ge 765$).
-- Pour les clients plus anciens (ex: 1.8 à 1.20.2) se connectant via ViaVersion/ViaRewind : le protocole d'origine ne supportait pas le masquage natif des nombres du scoreboard. Les nombres de scores (valeurs de tri) peuvent donc rester visibles en rouge à droite sur ces vieux clients, tandis que l'affichage est parfait et sans nombres sur les clients modernes (1.20.3+ à 26.x).
+- Pour les clients plus anciens (ex: 1.8 à 1.20.2) se connectant via ViaVersion/ViaRewind : le texte des lignes passe par les teams privées (voir 5.2), mais les nombres de scores (valeurs de tri) restent visibles en rouge à droite, le masquage n'existant pas dans leur protocole. Sur les clients 1.20.3+ à 26.x, l'affichage est sans nombres.
 
 ---
 

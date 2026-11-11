@@ -24,6 +24,7 @@ import java.util.Objects;
 public final class PlayerSidebar {
 
     public static final int MAX_LINE_LENGTH = 28;
+    private static final String TEAM_PREFIX = "bb_line_";
 
     private final Player player;
     private final Scoreboard scoreboard;
@@ -91,18 +92,15 @@ public final class PlayerSidebar {
                 Score score = objective.getScore(entryKey);
                 score.setScore(scoreValue);
 
-                // Gestion des équipes pour les clients legacy
-                Team team = lineTeams.get(i);
-                if (team == null) {
-                    team = scoreboard.registerNewTeam("bb_" + i);
-                    lineTeams.put(i, team);
-                }
-                team.addEntry(entryKey);
+                // Rendu hybride : customName pour les clients 1.20.3+, team privée pour les anciens
+                Team team = lineTeams.computeIfAbsent(i, index -> registerLineTeam(index, entryKey));
 
                 Component lineComponent = parseAndTruncate(renderedLine);
                 score.customName(lineComponent);
                 score.numberFormat(NumberFormat.blank());
-                setLegacyTeamText(team, lineComponent);
+                LegacyLineSplitter.Parts parts = LegacyLineSplitter.split(lineComponent);
+                team.prefix(parts.prefix());
+                team.suffix(parts.suffix());
 
                 lastRenderedLines.put(i, renderedLine);
             }
@@ -144,19 +142,39 @@ public final class PlayerSidebar {
         return comp;
     }
 
-    private void setLegacyTeamText(Team team, Component line) {
-        String plain = PlainTextComponentSerializer.plainText().serialize(line);
-        if (plain.length() > 32) {
-            plain = plain.substring(0, 31) + "…";
+    /** Crée la team privée d'une ligne ; l'entrée n'y est ajoutée qu'une fois (évite des paquets inutiles). */
+    private Team registerLineTeam(int index, String entryKey) {
+        String name = TEAM_PREFIX + index;
+        Team existing = scoreboard.getTeam(name);
+        if (existing != null) {
+            existing.unregister();
         }
-        String prefix = plain.substring(0, Math.min(16, plain.length()));
-        String suffix = plain.length() > 16 ? plain.substring(16, Math.min(32, plain.length())) : "";
-        team.prefix(Component.text(prefix));
-        team.suffix(Component.text(suffix));
+        Team team = scoreboard.registerNewTeam(name);
+        team.addEntry(entryKey);
+        return team;
     }
 
+    /** Supprime teams, scores et objectif, puis rend au joueur le scoreboard principal s'il affiche celui-ci. */
     public void destroy() {
+        for (Team team : lineTeams.values()) {
+            try {
+                team.unregister();
+            } catch (IllegalStateException ignored) {
+                // déjà supprimée
+            }
+        }
+        lineTeams.clear();
+        for (Integer index : lastRenderedLines.keySet()) {
+            scoreboard.resetScores(getEntryKey(index));
+        }
         lastRenderedLines.clear();
-        objective.unregister();
+        try {
+            objective.unregister();
+        } catch (IllegalStateException ignored) {
+            // déjà supprimé
+        }
+        if (player.isOnline() && player.getScoreboard() == scoreboard) {
+            player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
+        }
     }
 }

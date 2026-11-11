@@ -95,9 +95,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         if (plugin.getWeekManager() != null) {
             plugin.getWeekManager().start();
         }
-        plugin.getSidebarManager().start();
-        plugin.getSidebarManager().updateAll();
-        plugin.getSidebarManager().validateSidebarLines();
+        plugin.getSidebarManager().start(); // valide le layout et reconstruit les sidebars en ligne
         sender.sendMessage(Component.text("Configuration, cycle hebdomadaire, barèmes et sidebars rechargés avec succès.", NamedTextColor.GREEN));
     }
 

@@ -25,12 +25,15 @@ public final class SidebarManager {
         this.plugin = plugin;
     }
 
-    /** Démarre la tâche périodique de mise à jour des sidebars. */
+    /** Démarre (ou redémarre au reload) la tâche périodique et reconstruit les sidebars des joueurs en ligne. */
     public void start() {
         stop();
+        validateSidebarLines();
         long intervalTicks = Math.max(1L, plugin.getConfig().getLong("sidebar.update-interval-ticks", 20L));
         this.updateTask = Bukkit.getScheduler().runTaskTimer(plugin, this::updateAll, intervalTicks, intervalTicks);
-        validateSidebarLines();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            initPlayer(player);
+        }
     }
 
     /** Arrête la tâche périodique. */
@@ -116,14 +119,13 @@ public final class SidebarManager {
         plugin.getJsonStorage().saveAsynchronously(plugin.getFactionManager().createSnapshot());
     }
 
-    /** Valide et ajuste le nombre de lignes des sidebars au démarrage. */
+    /** Avertit si sidebar.lines dépasse la limite ; PlayerSidebar ne rend alors que les 15 premières lignes. */
     public void validateSidebarLines() {
         int configured = plugin.getConfig().getStringList("sidebar.lines").size();
-        if (configured > SidebarManager.MAX_SIDEBAR_LINES) {
-            plugin.getLogger().warning("[Bixbite] sidebar.lines contient " + configured
-                    + " lignes; Minecraft limite l'affichage à " + SidebarManager.MAX_SIDEBAR_LINES
-                    + ". Les lignes supplémentaires seront tronquées.");
+        if (configured > MAX_SIDEBAR_LINES) {
+            plugin.getLogger().warning("sidebar.lines contient " + configured + " lignes, mais Minecraft en affiche "
+                    + MAX_SIDEBAR_LINES + " au maximum (lignes vides comprises). Seules les " + MAX_SIDEBAR_LINES
+                    + " premières seront affichées : raccourcissez sidebar.lines dans config.yml.");
         }
-        int maxLines = plugin.getConfig().getInt("sidebar.max-lines", SidebarManager.MAX_SIDEBAR_LINES);
     }
 }

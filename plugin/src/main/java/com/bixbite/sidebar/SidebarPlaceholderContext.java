@@ -47,7 +47,9 @@ public final class SidebarPlaceholderContext {
 
         map.put("role", role != null ? role.title() : "Aucun");
         map.put("members", faction != null ? String.valueOf(faction.memberCount()) : "0");
-        map.put("points_week", faction != null ? String.valueOf(faction.weeklyPoints()) : "0");
+        String factionPointsWeek = faction != null ? String.valueOf(faction.weeklyPoints()) : "0";
+        map.put("points_week", factionPointsWeek); // ancien nom, conservé pour les configs existantes
+        map.put("faction_points_week", factionPointsWeek);
         map.put("online", String.valueOf(Bukkit.getOnlinePlayers().size()));
 
         // Points du joueur (Phase 3)
