@@ -70,10 +70,29 @@ public final class SidebarPlaceholderContext {
             map.put("week_bonus", "");
         }
 
+        // Territoire (Phase 6)
+        com.bixbite.territory.ClaimManager claims = BixbitePlugin.getInstance().getClaimManager();
+        if (claims != null) {
+            Faction zoneOwner = claims.ownerAt(player.getLocation());
+            map.put("zone", zoneOwner != null ? "<" + colorTagOf(zoneOwner) + ">" + zoneOwner.displayName() : "<gray>Libre");
+            map.put("claims", faction != null && !faction.isBaseFaction() ? String.valueOf(claims.countFor(faction.id())) : "-");
+            map.put("claims_max", faction != null && !faction.isBaseFaction() ? String.valueOf(claims.maxClaimsFor(faction)) : "-");
+        } else {
+            map.put("zone", "<gray>Libre");
+            map.put("claims", "-");
+            map.put("claims_max", "-");
+        }
+
         map.put("faction_rank", faction != null ? String.valueOf(BixbitePlugin.getInstance().getRankingService().factionRank(faction.id(), com.bixbite.ranking.RankingService.Mode.WEEKLY)) : "-");
         map.put("player_rank", String.valueOf(BixbitePlugin.getInstance().getRankingService().playerRank(player.getUniqueId(), com.bixbite.ranking.RankingService.Mode.WEEKLY)));
 
         return map;
+    }
+
+    /** Nom de balise MiniMessage de la couleur d'une faction (gold, dark_gray, #aabbcc...). */
+    private static String colorTagOf(Faction faction) {
+        String col = faction.color().toLowerCase(Locale.ROOT);
+        return col.startsWith("#") ? col : col.replace('-', '_');
     }
 
     /** Applique les placeholders sur un texte modèle. */

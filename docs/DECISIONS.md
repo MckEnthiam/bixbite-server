@@ -308,3 +308,31 @@ Ce document consigne les choix de conception, règles de design et formules math
 - Effet : `PointsManager.setGlobalMultiplier(events.double-points-multiplier)` (2.0 par défaut, borné entre 1 et 10). `award()` reste la seule porte d'entrée ; les pertes (mort) ne sont pas multipliées, seuls les gains le sont.
 - Annonce dans le chat + son au début de la fenêtre, bossbar violette avec « Points x2 » dans le titre, placeholder sidebar `<week_bonus>` (vide hors fenêtre).
 - La fenêtre est coupée (multiplicateur remis à 1) à la fin de semaine, au `/bixbite reload` et à l'arrêt. Elle n'est pas persistée : au redémarrage, le premier tick la réactive si on est encore dans les dernières minutes.
+
+---
+
+## 12. Phase 6 - Territoire (claims par chunk)
+
+### 12.1 Règles
+- **Unité** : le chunk (16 x 16, toute la hauteur), identifié par `monde;x;z`. Source unique : `ClaimManager` (fichier `claims.json`, map chunk -> id de faction).
+- **Qui** : uniquement les factions personnalisées. Aurore et Noone n'ont pas de territoire : c'est la motivation pour fonder sa faction. Seuls le Chef et les Officiers revendiquent ou abandonnent.
+- **Coût** : `territory.claim-cost` Bixbite (5 par défaut) prélevés sur le trésor de la faction. Aucun remboursement à l'abandon. Le Bixbite sert ainsi à quelque chose dès la phase 6.
+- **Limite** : `claims-base + claims-per-member x membres` (+ bonus de niveau, section 14). Si des membres partent, les chunks déjà possédés sont conservés, mais aucun nouveau chunk tant que la faction dépasse la limite.
+- **Adjacence** : sauf le premier, un chunk doit toucher (4 directions) le territoire de la faction (`require-adjacent`). Pas de vol de chunk : un chunk d'une autre faction n'est jamais revendicable.
+- **Mondes** : `territory.disabled-worlds` interdit les revendications dans certains mondes.
+- **Dissolution** : `FactionManager` prévient ses abonnés (`addRemovalListener`) quand une faction disparaît ; `ClaimManager` libère alors tout son territoire. Une nouvelle faction du même nom n'hérite donc jamais des anciens chunks. Au chargement, les chunks de factions inexistantes sont ignorés.
+
+### 12.2 Protection (`TerritoryProtectionListener`, priorité LOW)
+- Dans le territoire d'une autre faction : impossible de casser, poser, utiliser un bloc (coffres, portes, leviers, boutons...), vider ou remplir un seau, allumer un feu, poser ou casser un cadre / tableau, manipuler un porte-armure. Plaques de pression et piétinement des cultures bloqués sans message. Manger reste possible même en visant un bloc.
+- Environnement : explosions sans effet sur les blocs revendiqués (`explosion-protection`), pistons qui ne poussent ni ne tirent de blocs à travers une frontière, eau et lave qui ne coulent pas dans le territoire d'une autre faction.
+- PvP inchangé partout (survie faction). Le feu qui se propage et les mobs ne sont pas bloqués (limites connues).
+- Comme l'annulation a lieu en LOW et que `PointsListener` écoute en MONITOR avec `ignoreCancelled`, un bloc protégé ne rapporte jamais de points.
+- **Contournement** : permission `bixbite.territory.bypass` (op par défaut) ET mode créatif. Un op en survie est soumis aux règles, ce qui permet de tester la protection avec le compte op.
+- Message de refus en actionbar, au plus une fois toutes les 2 secondes par joueur (anti-spam d'affichage, pas une limite de jeu).
+
+### 12.3 Interface
+- `/f claim`, `/f unclaim`, `/f carte` (alias `revendiquer`, `abandonner`, `map`, `territoire`) et bouton « Territoire » du menu `/f`.
+- `TerritoryMenu` : carte 9 x 5 chunks centrée sur le joueur, nord en haut, vitres colorées (vert : à nous, rouge : autre faction, violet : zone à capturer, blanc : libre ; vitre pleine au centre). Clic : revendiquer un chunk libre, abandonner un chunk à nous (confirmation).
+- Actionbar « Territoire de X » / « Zone libre » au changement de territoire (calcul seulement au passage d'un chunk à l'autre).
+- Placeholders sidebar : `<zone>` (propriétaire du chunk actuel, coloré), `<claims>`, `<claims_max>`.
+- Admin : `/bixbite territory info|unclaim` (chunk actuel), `/bixbite territory clear <faction>`.

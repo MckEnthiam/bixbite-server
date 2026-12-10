@@ -20,4 +20,11 @@ commands:
   top:
     description: Affiche les classements Bixbite
     aliases: [classement]
+permissions:
+  bixbite.admin:
+    description: Commandes d'administration Bixbite
+    default: op
+  bixbite.territory.bypass:
+    description: Construire partout (territoires, zones) en mode créatif
+    default: op
 

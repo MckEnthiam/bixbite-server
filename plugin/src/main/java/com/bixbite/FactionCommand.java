@@ -1,13 +1,25 @@
 package com.bixbite;
 
 import com.bixbite.menu.FactionMenu;
+import com.bixbite.menu.TerritoryMenu;
+import com.bixbite.territory.ChunkPos;
+import com.bixbite.territory.ClaimResult;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-public final class FactionCommand implements CommandExecutor {
+import java.util.List;
+import java.util.Locale;
+
+/** /f : ouvre le menu des factions ; raccourcis texte pour le territoire. */
+public final class FactionCommand implements CommandExecutor, TabCompleter {
+
+    private static final List<String> SUBCOMMANDS = List.of("claim", "unclaim", "carte");
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
@@ -16,7 +28,32 @@ public final class FactionCommand implements CommandExecutor {
             sender.sendMessage("Cette commande est réservée aux joueurs.");
             return true;
         }
-        new FactionMenu(player).open(player);
+        if (args.length == 0) {
+            new FactionMenu(player).open(player);
+            return true;
+        }
+        BixbitePlugin plugin = BixbitePlugin.getInstance();
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "claim", "revendiquer" -> report(player, plugin.getClaimManager().claim(player, ChunkPos.of(player.getLocation())));
+            case "unclaim", "abandonner" -> report(player, plugin.getClaimManager().unclaim(player, ChunkPos.of(player.getLocation())));
+            case "carte", "map", "territoire" -> new TerritoryMenu(player, () -> new FactionMenu(player).open(player)).open(player);
+            default -> player.sendMessage(Component.text("Usage : /f [claim | unclaim | carte]", NamedTextColor.RED));
+        }
         return true;
+    }
+
+    private static void report(Player player, ClaimResult result) {
+        player.sendMessage(Component.text(result.message(), result.success() ? NamedTextColor.GREEN : NamedTextColor.RED));
+        BixbitePlugin.getInstance().getSidebarManager().update(player);
+    }
+
+    @Override
+    public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
+                                      @NotNull String label, @NotNull String[] args) {
+        if (args.length != 1) {
+            return List.of();
+        }
+        String prefix = args[0].toLowerCase(Locale.ROOT);
+        return SUBCOMMANDS.stream().filter(sub -> sub.startsWith(prefix)).toList();
     }
 }

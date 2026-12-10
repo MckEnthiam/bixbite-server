@@ -125,6 +125,17 @@ public final class FactionMenu extends Menu {
                 event -> new InvitationsMenu(player, () -> open(player)).open(player)
         ));
 
+        // 5b. Slot 21 : Territoire (carte des chunks)
+        set(21, new Button(
+                Items.named(Material.FILLED_MAP,
+                        Component.text("Territoire", NamedTextColor.GREEN),
+                        Component.text("Carte des chunks, revendiquer et abandonner", NamedTextColor.GRAY),
+                        Component.text("Raccourcis : /f claim, /f unclaim, /f carte", NamedTextColor.DARK_GRAY),
+                        Component.empty(),
+                        Component.text("▶ Cliquez pour ouvrir la carte", NamedTextColor.YELLOW)),
+                event -> new TerritoryMenu(player, () -> open(player)).open(player)
+        ));
+
         // 6. Slot 22 : Factions de base (Aurore / Noone)
         set(22, new Button(
                 Items.named(Material.BEACON,

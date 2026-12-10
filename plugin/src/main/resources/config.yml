@@ -231,6 +231,24 @@ sidebar:
     - "<dark_gray>bixbite"
 
 # ==============================================================================
+# Territoire (phase 6) : revendication de chunks par les factions personnalisées
+# ==============================================================================
+territory:
+  # Coût d'un chunk, prélevé sur le trésor de la faction (aucun remboursement à l'abandon)
+  claim-cost: 5
+  # Limite = claims-base + claims-per-member x membres (+ bonus de niveau de faction)
+  claims-base: 4
+  claims-per-member: 2
+  # Un nouveau chunk doit toucher le territoire existant (sauf le premier)
+  require-adjacent: true
+  # Les explosions (TNT, creepers...) ne détruisent pas les blocs des territoires
+  explosion-protection: true
+  # Message dans l'actionbar quand on change de territoire
+  notify-on-enter: true
+  # Mondes où les revendications sont interdites (ex : world_the_end)
+  disabled-worlds: []
+
+# ==============================================================================
 # Configuration des événements temporaires
 # ==============================================================================
 events:

@@ -59,6 +59,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "points" -> handlePoints(sender, args);
             case "week" -> handleWeek(sender, args);
             case "treasury" -> handleTreasury(sender, args);
+            case "territory" -> handleTerritory(sender, args);
             default -> sendHelp(sender);
         }
         return true;
@@ -80,6 +81,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Gestion du cycle hebdomadaire", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite treasury add|remove|set <faction> <montant>", NamedTextColor.RED)
                 .append(Component.text(" : Gestion du trésor d'une faction", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite territory info|unclaim|clear <faction>", NamedTextColor.RED)
+                .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite join <joueur> <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Force un joueur à rejoindre une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite leave <joueur>", NamedTextColor.RED)
@@ -418,6 +421,41 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         com.bixbite.BixbitePlugin.getInstance().getSidebarManager().updateAll();
     }
 
+    private void handleTerritory(CommandSender sender, String[] args) {
+        com.bixbite.territory.ClaimManager claims = com.bixbite.BixbitePlugin.getInstance().getClaimManager();
+        String action = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "info";
+        if (action.equals("clear")) {
+            if (args.length < 3 || factionManager.getFaction(args[2]) == null) {
+                sender.sendMessage(Component.text("Usage : /bixbite territory clear <idFaction>", NamedTextColor.RED));
+                return;
+            }
+            int removed = claims.unclaimAll(factionManager.getFaction(args[2]).id());
+            sender.sendMessage(Component.text(removed + " chunk(s) retiré(s) à " + args[2] + ".", NamedTextColor.GREEN));
+            return;
+        }
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(Component.text("Cette action se fait en jeu, sur le chunk où vous êtes.", NamedTextColor.RED));
+            return;
+        }
+        com.bixbite.territory.ChunkPos pos = com.bixbite.territory.ChunkPos.of(player.getLocation());
+        switch (action) {
+            case "info" -> {
+                Faction owner = claims.ownerAt(pos);
+                sender.sendMessage(Component.text("Chunk " + pos.x() + ", " + pos.z() + " (" + pos.world() + ") : ", NamedTextColor.GOLD)
+                        .append(owner != null
+                                ? Component.text(owner.displayName() + " [" + owner.id() + "]", owner.parseColor())
+                                : Component.text(claims.isReserved(pos) ? "zone à capturer" : "libre", NamedTextColor.GRAY)));
+            }
+            case "unclaim" -> {
+                Faction previous = claims.forceUnclaim(pos);
+                sender.sendMessage(previous != null
+                        ? Component.text("Chunk retiré à " + previous.displayName() + ".", NamedTextColor.GREEN)
+                        : Component.text("Ce chunk n'est revendiqué par personne.", NamedTextColor.GRAY));
+            }
+            default -> sender.sendMessage(Component.text("Usage : /bixbite territory info|unclaim|clear <idFaction>", NamedTextColor.RED));
+        }
+    }
+
     private void handleSave(CommandSender sender) {
         sender.sendMessage(Component.text("Sauvegarde des données en cours...", NamedTextColor.GRAY));
         jsonStorage.saveSynchronously(factionManager.createSnapshot());
@@ -432,7 +470,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }
@@ -447,6 +485,12 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 }
             }
             return actions;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("territory")) {
+            return List.of("info", "unclaim", "clear").stream().filter(a -> a.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("territory") && args[1].equalsIgnoreCase("clear")) {
+            return factionManager.allFactions().keySet().stream().filter(id -> id.startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("treasury")) {
             List<String> actions = new ArrayList<>();

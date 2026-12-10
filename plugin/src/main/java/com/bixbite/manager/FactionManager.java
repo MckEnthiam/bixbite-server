@@ -32,6 +32,9 @@ public final class FactionManager {
     // Index inversé dérivé en mémoire : UUID -> factionId
     private final Map<UUID, String> playerFactionIndex = new ConcurrentHashMap<>();
 
+    // Abonnés prévenus quand une faction disparaît (territoire, coffre...) pour purger leurs données
+    private final List<java.util.function.Consumer<String>> removalListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     public FactionManager(Logger logger) {
         this.logger = logger;
     }
@@ -141,6 +144,7 @@ public final class FactionManager {
                 if (currentFaction.memberCount() == 0 && !currentFaction.isBaseFaction()) {
                     factions.remove(currentFaction.id().toLowerCase(Locale.ROOT));
                     logger.info("Faction supprimée (0 membre) : " + currentFaction.displayName());
+                    notifyRemoval(currentFaction.id());
                 }
             } else {
                 playerFactionIndex.remove(playerId);
@@ -217,6 +221,7 @@ public final class FactionManager {
         }
         factions.remove(faction.id().toLowerCase(Locale.ROOT));
         logger.info("Faction dissoute manuellement : " + faction.displayName());
+        notifyRemoval(faction.id());
         return true;
     }
 
@@ -285,6 +290,21 @@ public final class FactionManager {
 
     public synchronized StorageSnapshot createSnapshot(com.bixbite.model.WeekState weekState) {
         return new StorageSnapshot(factions, players, history, weekState);
+    }
+
+    /** Abonne un module aux suppressions de faction (reçoit l'identifiant de la faction supprimée). */
+    public void addRemovalListener(java.util.function.Consumer<String> listener) {
+        removalListeners.add(Objects.requireNonNull(listener, "listener"));
+    }
+
+    private void notifyRemoval(String factionId) {
+        for (java.util.function.Consumer<String> listener : removalListeners) {
+            try {
+                listener.accept(factionId);
+            } catch (RuntimeException e) {
+                logger.log(java.util.logging.Level.WARNING, "Erreur lors de la purge des données de la faction " + factionId, e);
+            }
+        }
     }
 
     private void promoteOldestMemberToLeader(Faction faction) {

@@ -23,6 +23,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private BukkitTask autosaveTask;
     private com.bixbite.ranking.RankingService rankingService;
     private com.bixbite.storage.SaveScheduler saveScheduler;
+    private com.bixbite.territory.ClaimManager claimManager;
     private static final int CONFIG_VERSION = 3;
 
     public static BixbitePlugin getInstance() {
@@ -60,6 +61,10 @@ public final class BixbitePlugin extends JavaPlugin {
         // 4. Initialisation des factions de base (Aurore, Noone) si absentes
         factionManager.initBaseFactions(getConfig().getConfigurationSection("base-factions"));
 
+        // 4b. Territoire (après les factions : les chunks de factions disparues sont écartés)
+        this.claimManager = new com.bixbite.territory.ClaimManager(this);
+        this.claimManager.load();
+
         // Sauvegarde initiale synchrone pour garantir la création des fichiers JSON dès le premier run
         jsonStorage.saveSynchronously(factionManager.createSnapshot(weekManager.getState()));
 
@@ -85,11 +90,15 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new com.bixbite.listener.ChatListener(this), this);
         getServer().getPluginManager().registerEvents(this.pointsListener, this);
         getServer().getPluginManager().registerEvents(new com.bixbite.listener.CurrencyListener(this), this);
+        getServer().getPluginManager().registerEvents(new com.bixbite.territory.TerritoryProtectionListener(this), this);
+        getServer().getPluginManager().registerEvents(new com.bixbite.territory.TerritoryMoveListener(this), this);
 
         // 8. Commandes
         PluginCommand fCmd = getCommand("f");
         if (fCmd != null) {
-            fCmd.setExecutor(new FactionCommand());
+            FactionCommand factionCommand = new FactionCommand();
+            fCmd.setExecutor(factionCommand);
+            fCmd.setTabCompleter(factionCommand);
         }
 
         PluginCommand bixbiteCmd = getCommand("bixbite");
@@ -146,6 +155,10 @@ public final class BixbitePlugin extends JavaPlugin {
         if (weekManager != null) {
             weekManager.stop();
             weekManager = null;
+        }
+
+        if (claimManager != null) {
+            claimManager.saveSync();
         }
 
         // Sauvegarde finale synchrone obligatoire
@@ -219,5 +232,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.storage.SaveScheduler getSaveScheduler() {
         return saveScheduler;
+    }
+
+    public com.bixbite.territory.ClaimManager getClaimManager() {
+        return claimManager;
     }
 }
