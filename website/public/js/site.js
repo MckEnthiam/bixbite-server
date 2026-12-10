@@ -16,14 +16,15 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
   });
 });
 
-const screen = document.querySelector("[data-status]");
-if (screen) {
-  fetch("/api/status")
-    .then((r) => r.json())
-    .then((s) => {
-      screen.innerHTML = s.online
-        ? `<div><span class="lamp on"></span>EN LIGNE</div><div>Joueurs : ${s.players} / ${s.max}</div>`
-        : `<div><span class="lamp off"></span>HORS LIGNE</div>`;
-    })
-    .catch(() => (screen.innerHTML = `<span class="lamp off"></span>HORS LIGNE`));
+const notice = document.querySelector("[data-status]");
+if (notice) {
+  const show = (s) => {
+    const on = s && s.online;
+    notice.classList.toggle("lit", !!on);
+    notice.querySelector(".lantern").src = `/assets/icons/lantern_${on ? "on" : "off"}.svg`;
+    notice.querySelector("div").innerHTML = on
+      ? `<b>Ouvert</b><span>${s.players} / ${s.max} joueurs</span>`
+      : `<b>Fermé</b><span>Le serveur est hors ligne.</span>`;
+  };
+  fetch("/api/status").then((r) => r.json()).then(show).catch(() => show(null));
 }

@@ -455,6 +455,7 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 ## 22. Site web vitrine (website/)
 
 - Node sans dépendance, déployable sur Vercel (Root Directory `website`) : pages statiques dans `public/`, une fonction `api/status.js` qui fait un Server List Ping en TCP (`lib/ping.js`) sur `MC_HOST`/`MC_PORT`, `server.js` pour le développement local.
-- Contenu : adresse à copier, état en direct, déroulé d'une semaine, fonctionnalités, FAQ, règlement. PAS de classement (règle : leaderboard en jeu uniquement) ni de lien Discord tant qu'il n'existe pas.
+- Quatre pages distinctes (`/`, `/jeu`, `/faq`, `/reglement`, plus 404) : accueil (adresse à copier, état en direct, déroulé d'une semaine), fonctionnalités et commandes, FAQ, règlement. En-tête collant sur ordinateur, pied de page toujours en bas, navigation en grille sur mobile.
+- Aucun élément hors époque : l'adresse est gravée sur une plaque de laiton, l'état du serveur est un avis sur parchemin avec une lanterne pixel art (allumée : ouvert, éteinte : fermé). PAS de classement (règle : leaderboard en jeu uniquement) ni de lien Discord tant qu'il n'existe pas.
 - Style skeuomorphe (bois, pierre, cuir cousu, parchemin, laiton, boutons vitrés), rouge Bixbite. Assets faits maison par `tools/generate-assets.py`, aucune police ni image externe.
 - L'adresse `play.bixbite.fr` est provisoire : à remplacer dans `public/js/site.js`.
