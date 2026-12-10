@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Construit le resource pack Bixbite (optionnel) : public/pack/bixbite-pack.zip.
 
-Contenu, tout dessiné ici :
-- emerald.png : l'émeraude devient la gemme rouge Bixbite (même sprite que l'icône du site) ;
+Contenu, tout dessiné ou synthétisé ici (voir aussi pack_visuals.py) :
+- monnaie : seule l'émeraude portant custom_model_data = 1 (la monnaie Bixbite) devient la gemme rouge ;
+- barres de boss (planche 1.16 et sprites 26.3), soleil pourpre, icônes de police, sons « coin » et « fanfare » ;
 - generic_54.png : menus coffre en parchemin, cases en bois, cadre brun (même géométrie que l'interface vanilla,
   chemin identique de la 1.16.5 à la 26.3) ;
 - pack.png : icône du pack.
@@ -17,8 +18,13 @@ import json
 import zipfile
 from pathlib import Path
 
+import sys
+
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pack_visuals  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "pack"
@@ -158,9 +164,14 @@ def build():
     files = {
         "pack.mcmeta": (json.dumps(MCMETA, indent=2, ensure_ascii=False) + "\n").encode(),
         "pack.png": png_bytes(pack_icon()),
-        "assets/minecraft/textures/item/emerald.png": png_bytes(sprite(assets.ICONS["gem"])),
         "assets/minecraft/textures/gui/container/generic_54.png": png_bytes(chest_gui()),
     }
+    icon_png = lambda name: png_bytes(sprite(assets.ICONS[name]))  # noqa: E731
+    files.update(pack_visuals.currency_model(icon_png("gem")))
+    files.update(pack_visuals.boss_bars())
+    files.update(pack_visuals.sun())
+    files.update(pack_visuals.font(icon_png))
+    files.update(pack_visuals.sounds())
     OUT.mkdir(parents=True, exist_ok=True)
     target = OUT / "bixbite-pack.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -174,6 +185,11 @@ def build():
     preview.mkdir(parents=True, exist_ok=True)
     chest_gui().crop((0, 0, 176, 222)).save(preview / "chest.png", optimize=True)
     sprite(assets.ICONS["gem"]).save(preview / "gem.png", optimize=True)
+    for name in ("logo", "medal_1", "medal_2", "medal_3"):
+        (preview / f"{name}.png").write_bytes(files[f"assets/bixbite/textures/font/{name}.png"])
+    bars = Image.open(io.BytesIO(files["assets/minecraft/textures/gui/bars.png"])).crop((0, 0, 182, 70))
+    bars.save(preview / "bars.png", optimize=True)
+    (preview / "sun.png").write_bytes(files["assets/minecraft/textures/environment/sun.png"])
     sha1 = hashlib.sha1(target.read_bytes()).hexdigest()
     print("écrit", target.relative_to(ROOT), target.stat().st_size, "octets, sha1", sha1)
     return files
