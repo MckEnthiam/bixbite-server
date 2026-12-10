@@ -152,7 +152,7 @@ def ridge(width, rng, base, amp, cells):
     return (base - line * amp).astype(int)
 
 
-def banner(w=320, h=112):
+def banner(w=640, h=140):
     """Paysage au crépuscule en pixel art : ciel en bandes, montagnes, collines, forteresse au drapeau rouge."""
     img = np.zeros((h, w, 3))
     sky = [(34, 10, 18), (58, 14, 24), (92, 20, 30), (138, 34, 36), (186, 64, 44), (222, 112, 62)]
@@ -161,17 +161,17 @@ def banner(w=320, h=112):
         img[i * band:(i + 1) * band] = col
     img[len(sky) * band:] = sky[-1]
     # soleil couchant
-    cx, cy, r = 236, 54, 14
+    cx, cy, r = 548, 64, 17
     yy, xx = np.mgrid[0:h, 0:w]
     img[(xx - cx) ** 2 + (yy - cy) ** 2 <= r * r] = (255, 196, 120)
     # étoiles
-    for _ in range(40):
+    for _ in range(90):
         x, y = int(RNG.integers(0, w)), int(RNG.integers(0, band * 2))
         img[y, x] = (240, 200, 200)
     layers = [
-        (ridge(w, RNG, 66, 30, 8), (70, 22, 34)),
-        (ridge(w, RNG, 82, 18, 6), (46, 16, 26)),
-        (ridge(w, RNG, 96, 10, 10), (26, 12, 18)),
+        (ridge(w, RNG, 84, 36, 14), (70, 22, 34)),
+        (ridge(w, RNG, 104, 20, 10), (46, 16, 26)),
+        (ridge(w, RNG, 122, 12, 18), (26, 12, 18)),
     ]
     for i, (line, col) in enumerate(layers):
         for x in range(w):
@@ -187,7 +187,7 @@ def banner(w=320, h=112):
 
 def castle(img, line):
     """Forteresse posée sur la crête du milieu, créneaux et drapeau rouge."""
-    x0, width = 60, 44
+    x0, width = 250, 44
     ground = int(line[x0:x0 + width].max())
     dark = (20, 8, 14)
     top = ground - 26

@@ -95,7 +95,16 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; }
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
   background: #3a0e18;
 }
-.banner img { display: block; width: 100%; height: 340px; object-fit: cover; object-position: 30% 80%; }
+.banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 140;
+  min-height: 240px;
+  max-height: 520px;
+  object-fit: cover;
+  object-position: 42% 50%;
+}
 .banner .plate {
   position: absolute;
   left: 50%;
@@ -415,7 +424,9 @@ h1.engraved { margin-top: 44px; font-size: 30px; }
   .cards { grid-template-columns: 1fr 1fr; gap: 20px 14px; }
   .commands { grid-template-columns: 1fr 1fr; }
   .week { grid-template-columns: 1fr 1fr; }
-  .banner img { height: 220px; }
+  .banner img { min-height: 220px; }
+  .banner .plate { bottom: 10px; }
+  .banner .btn.big { padding: 11px 30px; font-size: 20px; }
   .btn.big { padding: 15px 34px; font-size: 22px; }
   .engraved, h1.engraved { font-size: 20px; padding: 8px 28px; margin: 32px auto 18px; }
   .scroll { padding: 30px 22px; margin: 30px 10px; }
