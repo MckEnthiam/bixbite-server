@@ -429,3 +429,13 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 - Six titres (`PlayerTitle`) : Fondateur (fonder une faction), Champion (membre de la faction 1re en fin de semaine, si elle a marqué des points), Conquérant (présent dans une zone au moment de sa capture), Chasseur de primes (empocher une prime), Tueur de boss (coup final au boss mondial), Légende (`titles.legend-points` points cumulés, 10 000 par défaut).
 - Un titre débloqué l'est pour toujours. `/titres` (menu coffre) pour choisir celui qui s'affiche, ou aucun. Chat : `[Faction] [Titre] Pseudo : message`, titre en doré.
 - Données dans `PlayerData` : `titles` (liste d'identifiants) et `activeTitle`. RÈGLE GSON : absents des anciens `players.json`, Gson laisse `null`, lu comme « aucun titre ». Un identifiant inconnu (titre retiré plus tard) est ignoré. Pas de titre dans la sidebar (15 lignes déjà utilisées).
+
+---
+
+## 20. Phase 7g - Boss mondial
+
+- Une apparition par semaine de jeu, quand il reste moins de `boss.spawn-at-remaining-minutes` (15) et qu'au moins `min-players` (2) joueurs sont en ligne. Emplacement en surface à moins de `radius` (300) blocs du spawn, hors territoire et zone (`SurfaceFinder`, partagé avec les largages). Annonce des coordonnées et son.
+- Monstre configurable (`boss.entity`, Wither squelette par défaut : existe sur tous les clients), nommé, `health` (300) points de vie, dégâts x`damage-multiplier`, résistant au recul, équipé en netherite (non lâchée).
+- Barre de boss rouge (vie restante) pour tous les joueurs en ligne, y compris ceux qui se connectent pendant le combat.
+- Récompenses : `points-pool` (300) points partagés au prorata des dégâts infligés (projectiles compris), via `award()` ; `kill-bixbite` (30) Bixbite physiques et le titre Tueur de boss pour le coup final ; `experience` (500) XP. Le top 3 des dégâts est annoncé.
+- Retrait sans récompense après `lifetime-minutes` (10). Non persisté : le boss est retiré à l'arrêt du serveur. Admin : `/bixbite boss` (apparition immédiate), `/bixbite boss kill`.

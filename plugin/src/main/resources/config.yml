@@ -304,6 +304,28 @@ airdrops:
     - {material: COOKED_BEEF, min: 8, max: 16, chance: 0.8}
 
 # ==============================================================================
+# Boss mondial (phase 7) : une apparition par semaine de jeu
+# ==============================================================================
+boss:
+  enabled: true
+  # Apparition quand il reste moins de N minutes dans la semaine
+  spawn-at-remaining-minutes: 15
+  min-players: 2
+  world: "world"
+  radius: 300
+  # Type de monstre (nom d'EntityType), nom affiché, vie, multiplicateur de dégâts
+  entity: WITHER_SKELETON
+  name: "Le Gardien Rouge"
+  health: 300
+  damage-multiplier: 2.0
+  # Retrait automatique s'il n'est pas vaincu à temps
+  lifetime-minutes: 10
+  # Points partagés au prorata des dégâts, Bixbite pour le coup final, XP lâchée
+  points-pool: 300
+  kill-bixbite: 30
+  experience: 500
+
+# ==============================================================================
 # Titres de chat (phase 7) : /titres
 # ==============================================================================
 titles:

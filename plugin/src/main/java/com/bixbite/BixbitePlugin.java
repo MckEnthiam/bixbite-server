@@ -30,6 +30,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.bounty.BountyManager bountyManager;
     private com.bixbite.event.AirdropManager airdropManager;
     private com.bixbite.title.TitleManager titleManager;
+    private com.bixbite.event.WorldBossManager worldBossManager;
     private static final int CONFIG_VERSION = 4;
 
     public static BixbitePlugin getInstance() {
@@ -99,6 +100,8 @@ public final class BixbitePlugin extends JavaPlugin {
         this.zoneManager.start();
         this.airdropManager = new com.bixbite.event.AirdropManager(this);
         this.airdropManager.start();
+        this.worldBossManager = new com.bixbite.event.WorldBossManager(this);
+        this.worldBossManager.start();
 
         // 7. Événements et listeners
         this.pointsListener = new com.bixbite.listener.PointsListener(this);
@@ -112,6 +115,7 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(this.chestManager, this);
         getServer().getPluginManager().registerEvents(this.bountyManager, this);
         getServer().getPluginManager().registerEvents(this.airdropManager, this);
+        getServer().getPluginManager().registerEvents(this.worldBossManager, this);
 
         // 8. Commandes
         PluginCommand fCmd = getCommand("f");
@@ -213,6 +217,9 @@ public final class BixbitePlugin extends JavaPlugin {
         }
         if (airdropManager != null) {
             airdropManager.stop();
+        }
+        if (worldBossManager != null) {
+            worldBossManager.stop();
         }
         if (zoneManager != null) {
             zoneManager.stop();
@@ -325,5 +332,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.title.TitleManager getTitleManager() {
         return titleManager;
+    }
+
+    public com.bixbite.event.WorldBossManager getWorldBossManager() {
+        return worldBossManager;
     }
 }

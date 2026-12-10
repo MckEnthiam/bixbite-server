@@ -2,7 +2,6 @@ package com.bixbite.event;
 
 import com.bixbite.BixbitePlugin;
 import com.bixbite.points.PointsReason;
-import com.bixbite.territory.ChunkPos;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -38,8 +37,6 @@ import java.util.concurrent.ThreadLocalRandom;
  * un coffre encore présent à l'arrêt reste un coffre normal.
  */
 public final class AirdropManager implements Listener {
-
-    private static final int PLACEMENT_ATTEMPTS = 20;
 
     private final BixbitePlugin plugin;
     private final Map<Location, Long> active = new HashMap<>(); // emplacement du coffre -> fin de vie (ms)
@@ -81,14 +78,11 @@ public final class AirdropManager implements Listener {
 
     /** Fait apparaître un largage maintenant ; renvoie sa position ou null si aucun emplacement valide. */
     public Location spawnDrop() {
-        World world = Bukkit.getWorld(plugin.getConfig().getString("airdrops.world", "world"));
-        if (world == null && !Bukkit.getWorlds().isEmpty()) {
-            world = Bukkit.getWorlds().get(0);
-        }
+        World world = SurfaceFinder.world(plugin, "airdrops.world");
         if (world == null) {
             return null;
         }
-        Block target = findSpot(world);
+        Block target = SurfaceFinder.randomSurface(plugin, world, plugin.getConfig().getInt("airdrops.radius", 500));
         if (target == null) {
             plugin.getLogger().warning("Largage annulé : aucun emplacement libre trouvé.");
             return null;
@@ -157,28 +151,6 @@ public final class AirdropManager implements Listener {
             opened.remove(entry.getKey());
             it.remove();
         }
-    }
-
-    /** Surface aléatoire autour du spawn, dans la bordure, hors territoire, zone et liquide. */
-    private Block findSpot(World world) {
-        int radius = Math.max(16, plugin.getConfig().getInt("airdrops.radius", 500));
-        Location spawn = world.getSpawnLocation();
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int attempt = 0; attempt < PLACEMENT_ATTEMPTS; attempt++) {
-            int x = spawn.getBlockX() + random.nextInt(-radius, radius + 1);
-            int z = spawn.getBlockZ() + random.nextInt(-radius, radius + 1);
-            Block ground = world.getHighestBlockAt(x, z);
-            Block above = ground.getRelative(0, 1, 0);
-            if (ground.isLiquid() || !ground.getType().isSolid() || !above.getType().isAir()
-                    || !world.getWorldBorder().isInside(above.getLocation())) {
-                continue;
-            }
-            if (plugin.getClaimManager().ownerAt(above) != null || plugin.getClaimManager().isReserved(ChunkPos.of(above))) {
-                continue;
-            }
-            return above;
-        }
-        return null;
     }
 
     /** Remplit le coffre selon airdrops.loot (matériau, quantité min/max, chance) et airdrops.bixbite-min/max. */
