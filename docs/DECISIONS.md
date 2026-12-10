@@ -336,3 +336,18 @@ Ce document consigne les choix de conception, règles de design et formules math
 - Actionbar « Territoire de X » / « Zone libre » au changement de territoire (calcul seulement au passage d'un chunk à l'autre).
 - Placeholders sidebar : `<zone>` (propriétaire du chunk actuel, coloré), `<claims>`, `<claims_max>`.
 - Admin : `/bixbite territory info|unclaim` (chunk actuel), `/bixbite territory clear <faction>`.
+
+---
+
+## 13. Phase 6b - Zones à capturer
+
+- **Forme** : cercle (centre x/z, rayon, toute la hauteur) créé par un admin à sa position : `/bixbite zone create <nom> <rayon>` (rayon borné par `zones.max-radius`), `delete`, `reset`, `list`. Joueurs : `/zones` (nom, coordonnées, faction qui tient la zone).
+- **Capture** : chaque seconde (`ZoneManager.tick`), on compte les joueurs en survie ou aventure présents, par faction.
+  - Une seule faction présente et ce n'est pas la détentrice : la capture progresse d'une seconde ; à `zones.capture-seconds` (60), la zone change de main, chaque membre présent gagne `capture-bonus-points` (50) et tout le serveur est prévenu. Si une autre faction prend le relais seule, la progression repart de zéro pour elle.
+  - Une seule faction présente et c'est la détentrice : ses membres présents gagnent `points-per-interval` (20) toutes les `reward-interval-seconds` (60).
+  - Plusieurs factions présentes : zone contestée, rien ne bouge. Personne : la capture entamée redescend d'une seconde par seconde.
+- **Toutes les factions** peuvent capturer, y compris Aurore et Noone : c'est le contenu PvP commun du serveur.
+- **Points** : uniquement via `PointsManager.award()` (raisons `ZONE_CAPTURE`, `ZONE_HOLD`), donc multipliés pendant la fenêtre de fin de semaine.
+- **Affichage** : une barre de boss violette par zone, visible seulement des joueurs présents (neutre / capture par X n % / tenue par X / contestée).
+- **Territoire** : une zone ne peut pas être revendiquée (`ClaimManager.setReservedChunks`), les chunks touchés à la création d'une zone sont libérés. Construction interdite à tous dans la zone (`zones.protect-build`), explosions sans effet.
+- **Persistance** : `zones.json` (nom, monde, centre, rayon, faction détentrice). La progression de capture est transitoire (`transient`) et repart de zéro au redémarrage. Une faction dissoute perd ses zones (abonné `addRemovalListener`).

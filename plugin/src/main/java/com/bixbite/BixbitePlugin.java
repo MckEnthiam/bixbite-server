@@ -24,6 +24,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.ranking.RankingService rankingService;
     private com.bixbite.storage.SaveScheduler saveScheduler;
     private com.bixbite.territory.ClaimManager claimManager;
+    private com.bixbite.zone.ZoneManager zoneManager;
     private static final int CONFIG_VERSION = 3;
 
     public static BixbitePlugin getInstance() {
@@ -64,6 +65,8 @@ public final class BixbitePlugin extends JavaPlugin {
         // 4b. Territoire (après les factions : les chunks de factions disparues sont écartés)
         this.claimManager = new com.bixbite.territory.ClaimManager(this);
         this.claimManager.load();
+        this.zoneManager = new com.bixbite.zone.ZoneManager(this);
+        this.zoneManager.load();
 
         // Sauvegarde initiale synchrone pour garantir la création des fichiers JSON dès le premier run
         jsonStorage.saveSynchronously(factionManager.createSnapshot(weekManager.getState()));
@@ -82,6 +85,7 @@ public final class BixbitePlugin extends JavaPlugin {
         this.pointsManager = new com.bixbite.points.PointsManager(this);
         this.pointsManager.start();
         this.weekManager.start();
+        this.zoneManager.start();
 
         // 7. Événements et listeners
         this.pointsListener = new com.bixbite.listener.PointsListener(this);
@@ -116,6 +120,11 @@ public final class BixbitePlugin extends JavaPlugin {
         PluginCommand bossbarCmd = getCommand("bossbar");
         if (bossbarCmd != null) {
             bossbarCmd.setExecutor(new com.bixbite.command.BossbarCommand());
+        }
+
+        PluginCommand zonesCmd = getCommand("zones");
+        if (zonesCmd != null) {
+            zonesCmd.setExecutor(new com.bixbite.command.ZonesCommand());
         }
 
         PluginCommand topCmd = getCommand("top");
@@ -159,6 +168,10 @@ public final class BixbitePlugin extends JavaPlugin {
 
         if (claimManager != null) {
             claimManager.saveSync();
+        }
+        if (zoneManager != null) {
+            zoneManager.stop();
+            zoneManager.saveSync();
         }
 
         // Sauvegarde finale synchrone obligatoire
@@ -236,5 +249,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.territory.ClaimManager getClaimManager() {
         return claimManager;
+    }
+
+    public com.bixbite.zone.ZoneManager getZoneManager() {
+        return zoneManager;
     }
 }

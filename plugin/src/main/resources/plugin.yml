@@ -20,6 +20,8 @@ commands:
   top:
     description: Affiche les classements Bixbite
     aliases: [classement]
+  zones:
+    description: Liste des zones à capturer
 permissions:
   bixbite.admin:
     description: Commandes d'administration Bixbite

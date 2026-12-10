@@ -60,6 +60,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "week" -> handleWeek(sender, args);
             case "treasury" -> handleTreasury(sender, args);
             case "territory" -> handleTerritory(sender, args);
+            case "zone" -> handleZone(sender, args);
             default -> sendHelp(sender);
         }
         return true;
@@ -83,6 +84,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Gestion du trésor d'une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite territory info|unclaim|clear <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite zone create <nom> <rayon> | delete|reset <nom> | list", NamedTextColor.RED)
+                .append(Component.text(" : Zones à capturer (centrées sur vous)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite join <joueur> <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Force un joueur à rejoindre une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite leave <joueur>", NamedTextColor.RED)
@@ -456,6 +459,78 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void handleZone(CommandSender sender, String[] args) {
+        com.bixbite.zone.ZoneManager zones = com.bixbite.BixbitePlugin.getInstance().getZoneManager();
+        String action = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "list";
+        switch (action) {
+            case "create" -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(Component.text("La zone est centrée sur votre position : commande en jeu uniquement.", NamedTextColor.RED));
+                    return;
+                }
+                if (args.length < 4 || !args[2].matches("[a-zA-Z0-9_-]{2,16}")) {
+                    sender.sendMessage(Component.text("Usage : /bixbite zone create <nom (2 à 16 caractères)> <rayon>", NamedTextColor.RED));
+                    return;
+                }
+                int radius;
+                try {
+                    radius = Integer.parseInt(args[3]);
+                } catch (NumberFormatException e) {
+                    sender.sendMessage(Component.text("Rayon invalide : " + args[3], NamedTextColor.RED));
+                    return;
+                }
+                com.bixbite.zone.CaptureZone zone = zones.create(args[2], player.getLocation(), radius);
+                if (zone == null) {
+                    sender.sendMessage(Component.text("Une zone porte déjà ce nom.", NamedTextColor.RED));
+                    return;
+                }
+                int freed = 0;
+                // Une zone ne peut pas recouvrir un territoire : les chunks touchés sont libérés.
+                for (com.bixbite.territory.ChunkPos chunk : chunksAround(zone)) {
+                    if (com.bixbite.BixbitePlugin.getInstance().getClaimManager().forceUnclaim(chunk) != null) {
+                        freed++;
+                    }
+                }
+                sender.sendMessage(Component.text("Zone " + zone.name() + " créée (rayon " + zone.radius() + ")"
+                        + (freed > 0 ? ", " + freed + " chunk(s) de faction libéré(s)." : "."), NamedTextColor.GREEN));
+            }
+            case "delete" -> sender.sendMessage(args.length >= 3 && zones.delete(args[2])
+                    ? Component.text("Zone supprimée.", NamedTextColor.GREEN)
+                    : Component.text("Zone introuvable.", NamedTextColor.RED));
+            case "reset" -> sender.sendMessage(args.length >= 3 && zones.reset(args[2])
+                    ? Component.text("Zone remise à l'état neutre.", NamedTextColor.GREEN)
+                    : Component.text("Zone introuvable.", NamedTextColor.RED));
+            case "list" -> {
+                if (zones.all().isEmpty()) {
+                    sender.sendMessage(Component.text("Aucune zone.", NamedTextColor.GRAY));
+                }
+                for (com.bixbite.zone.CaptureZone zone : zones.all()) {
+                    sender.sendMessage(Component.text(zone.name() + " : " + zone.world() + " x " + zone.centerX() + " z " + zone.centerZ()
+                            + " rayon " + zone.radius() + " - ", NamedTextColor.GOLD).append(zones.factionName(zone.ownerFactionId())));
+                }
+            }
+            default -> sender.sendMessage(Component.text("Usage : /bixbite zone create|delete|reset|list", NamedTextColor.RED));
+        }
+    }
+
+    /** Chunks dont le carré englobant touche la zone (filtrés ensuite par l'intersection exacte). */
+    private static List<com.bixbite.territory.ChunkPos> chunksAround(com.bixbite.zone.CaptureZone zone) {
+        List<com.bixbite.territory.ChunkPos> result = new ArrayList<>();
+        int minX = (zone.centerX() - zone.radius()) >> 4;
+        int maxX = (zone.centerX() + zone.radius()) >> 4;
+        int minZ = (zone.centerZ() - zone.radius()) >> 4;
+        int maxZ = (zone.centerZ() + zone.radius()) >> 4;
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                com.bixbite.territory.ChunkPos chunk = new com.bixbite.territory.ChunkPos(zone.world(), x, z);
+                if (zone.intersects(chunk)) {
+                    result.add(chunk);
+                }
+            }
+        }
+        return result;
+    }
+
     private void handleSave(CommandSender sender) {
         sender.sendMessage(Component.text("Sauvegarde des données en cours...", NamedTextColor.GRAY));
         jsonStorage.saveSynchronously(factionManager.createSnapshot());
@@ -470,7 +545,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "zone")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }
@@ -485,6 +560,13 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 }
             }
             return actions;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("zone")) {
+            return List.of("create", "delete", "reset", "list").stream().filter(a -> a.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("zone") && (args[1].equalsIgnoreCase("delete") || args[1].equalsIgnoreCase("reset"))) {
+            return com.bixbite.BixbitePlugin.getInstance().getZoneManager().all().stream().map(com.bixbite.zone.CaptureZone::name)
+                    .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("territory")) {
             return List.of("info", "unclaim", "clear").stream().filter(a -> a.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();

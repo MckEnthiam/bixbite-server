@@ -6,7 +6,9 @@ public enum PointsReason {
     PLAYER_KILL("Élimination de joueur"),
     MOB_KILL("Monstre éliminé"),
     DEATH("Mort"),
-    COMMAND("Commande administrateur");
+    COMMAND("Commande administrateur"),
+    ZONE_CAPTURE("Capture de zone"),
+    ZONE_HOLD("Zone tenue");
 
     private final String description;
 

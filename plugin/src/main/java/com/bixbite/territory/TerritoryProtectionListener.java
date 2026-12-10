@@ -239,10 +239,16 @@ public final class TerritoryProtectionListener implements Listener {
         if (claims.hasBypass(player)) {
             return true;
         }
+        if (plugin.getZoneManager() != null && plugin.getZoneManager().isProtected(location)) {
+            return false;
+        }
         return claims.canBuild(player, location);
     }
 
     private Component denyMessage(Location location) {
+        if (plugin.getZoneManager() != null && plugin.getZoneManager().isProtected(location)) {
+            return Component.text("Zone à capturer : construction interdite.", NamedTextColor.RED);
+        }
         Faction owner = plugin.getClaimManager().ownerAt(location);
         String name = owner != null ? owner.displayName() : "une autre faction";
         return Component.text("Territoire de ", NamedTextColor.RED)
@@ -254,7 +260,8 @@ public final class TerritoryProtectionListener implements Listener {
         if (!plugin.getConfig().getBoolean("territory.explosion-protection", true)) {
             return;
         }
-        blocks.removeIf(block -> plugin.getClaimManager().ownerAt(block) != null);
+        blocks.removeIf(block -> plugin.getClaimManager().ownerAt(block) != null
+                || (plugin.getZoneManager() != null && plugin.getZoneManager().isProtected(block.getLocation())));
     }
 
     private String ownerId(Block block) {

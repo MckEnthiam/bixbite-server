@@ -249,6 +249,22 @@ territory:
   disabled-worlds: []
 
 # ==============================================================================
+# Zones à capturer (phase 6) : créées par un admin avec /bixbite zone create
+# ==============================================================================
+zones:
+  # Secondes de présence seule (une seule faction dans la zone) pour capturer
+  capture-seconds: 60
+  # Points pour chaque membre présent au moment de la capture
+  capture-bonus-points: 50
+  # Tant que la faction tient la zone, chaque membre présent gagne des points à intervalle régulier
+  reward-interval-seconds: 60
+  points-per-interval: 20
+  # Construction interdite à tous dans les zones (sauf admin en créatif)
+  protect-build: true
+  # Rayon maximal autorisé à la création (en blocs)
+  max-radius: 64
+
+# ==============================================================================
 # Configuration des événements temporaires
 # ==============================================================================
 events:
