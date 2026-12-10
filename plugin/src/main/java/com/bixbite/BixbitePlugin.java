@@ -29,7 +29,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.progression.FactionChestManager chestManager;
     private com.bixbite.bounty.BountyManager bountyManager;
     private com.bixbite.event.AirdropManager airdropManager;
-    private static final int CONFIG_VERSION = 3;
+    private static final int CONFIG_VERSION = 4;
 
     public static BixbitePlugin getInstance() {
         return instance;

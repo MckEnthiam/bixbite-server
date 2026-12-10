@@ -393,3 +393,31 @@ Ce document consigne les choix de conception, règles de design et formules math
 - Après `despawn-minutes` (5), le coffre est vidé et retiré. Les largages actifs ne sont pas persistés : un coffre encore là à l'arrêt du serveur reste un coffre normal.
 - Admin : `/bixbite airdrop` lance un largage immédiatement. `/bixbite reload` relance la minuterie avec le nouvel intervalle.
 - Matériaux de base uniquement : visibles par tous les clients.
+
+---
+
+## 18. Sidebar - disposition config-version 4
+
+Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 6 et 7 :
+
+```
+ 1 PROFIL
+ 2 Ethiam (Chef)
+ 3 Faction » Aurore
+ 4 Mes points » 120 (#3)
+ 5 Zone » Libre                 (propriétaire du chunk où l'on se trouve)
+ 6
+ 7 FACTION niv. 2
+ 8 Points » 450 (#1)            (points de la semaine et rang de la faction)
+ 9 Trésor » 230
+10 Terres » 6/16                ("-/-" pour Aurore et Noone)
+11
+12 SEMAINE
+13 Semaine 12 » 4min 59s x2     ("x2" seulement pendant la fenêtre de fin de semaine)
+14
+15 bixbite
+```
+
+- La ligne « Membres » disparaît (visible dans `/f`) au profit de « Zone » et « Terres » ; le rang de la faction rejoint la ligne de ses points.
+- Chaque ligne tient en 2 x 16 caractères legacy avec des noms de 16 caractères (sauf cas extrêmes, coupés proprement par `…`).
+- `config-version: 4` : `config.yml` existant à mettre à jour (au minimum le bloc `sidebar.lines`). Les nouvelles sections (`territory`, `zones`, `levels`, `airdrops`, `storage`, `events.double-points-multiplier`) n'ont pas besoin d'être recopiées : Bukkit lit les valeurs par défaut du jar pour toute clé absente du fichier.

@@ -3,7 +3,7 @@
 # ==============================================================================
 
 # Version de la configuration (incrémenter pour forcer la régénération des fichiers)
-config-version: 3
+config-version: 4
 
 # Intervalle de sauvegarde automatique des données (en minutes)
 autosave-interval-minutes: 5
@@ -202,9 +202,10 @@ currency:
 # ==============================================================================
 # Configuration de la Sidebar (Scoreboard à droite)
 # Format MiniMessage avec placeholders :
-#   <player>, <faction>, <faction_color>, <role>, <members>, <faction_points_week>,
-#   <faction_rank>, <player_points_week>, <player_points_total>, <player_rank>,
-#   <treasury>, <week_number>, <week_time_left>, <online>
+#   <player>, <role>, <faction>, <faction_color>, <faction_level>, <members>,
+#   <faction_points_week>, <faction_rank>, <player_points_week>, <player_points_total>,
+#   <player_rank>, <treasury>, <zone>, <claims>, <claims_max>, <week_number>,
+#   <week_time_left>, <week_bonus>, <online>
 # 15 lignes maximum, lignes vides comprises (le titre ne compte pas).
 # Clients anciens (< 1.13) : chaque ligne est découpée en 2 x 16 caractères,
 # codes couleur compris. Gardez les lignes courtes et évitez les espaces hors balises.
@@ -218,15 +219,15 @@ sidebar:
     - "<white><player> <gray>(<role>)"
     - "<gray>Faction » <<faction_color>><faction>"
     - "<gray>Mes points » <white><player_points_week> <gray>(#<player_rank>)"
+    - "<gray>Zone » <zone>"
     - ""
-    - "<gold><bold>FACTION"
-    - "<gray>Membres » <white><members>"
-    - "<gray>Points » <white><faction_points_week>"
-    - "<gray>Rang » <white>#<faction_rank>"
+    - "<gold><bold>FACTION</bold> <gray>niv. <faction_level>"
+    - "<gray>Points » <white><faction_points_week> <gray>(#<faction_rank>)"
     - "<gray>Trésor » <red><treasury>"
+    - "<gray>Terres » <white><claims>/<claims_max>"
     - ""
     - "<gold><bold>SEMAINE"
-    - "<gray>Semaine <week_number> » <white><week_time_left>"
+    - "<gray>Semaine <week_number> » <white><week_time_left><week_bonus>"
     - ""
     - "<dark_gray>bixbite"
 
