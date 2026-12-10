@@ -458,3 +458,26 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 - Aucun élément hors époque : l'adresse est gravée sur une plaque de laiton, l'état du serveur est un avis sur parchemin avec une lanterne pixel art (allumée : ouvert, éteinte : fermé). PAS de classement (règle : leaderboard en jeu uniquement) ni de lien Discord tant qu'il n'existe pas.
 - Style skeuomorphe (bois, pierre, cuir cousu, parchemin, laiton, boutons vitrés), rouge Bixbite. Assets faits maison par `tools/generate-assets.py`, aucune police ni image externe.
 - L'adresse `play.bixbite.fr` est provisoire : à remplacer dans `public/js/site.js`.
+
+---
+
+## 23. Événements éclair
+
+- Toutes les `flash-events.interval-minutes` (8), une source de points rapporte x`multiplier` (2) pendant `duration-minutes` (3) : Ruée vers la mine (blocs), Grande chasse (monstres), Soif de sang (joueurs). Tirage au hasard, Title + message + son à tous.
+- Le bonus est appliqué dans `PointsManager.award()` (seule porte d'entrée) via `FlashEventManager.multiplierFor(reason)`, cumulable avec le multiplicateur global. Aucun événement pendant la fenêtre x2 de fin de semaine ni sans joueur en ligne. Non persisté. Admin : `/bixbite event [mine|chasse|sang]`.
+- Pas de ligne de sidebar (15 lignes déjà utilisées) : l'événement en cours est affiché dans la tablist.
+
+## 24. Marché de faction
+
+- `/marche` (et bouton Marché, case 29 de `/f`) : lots d'objets achetés avec le trésor, définis dans `market.offers` (material, amount, price). Tout membre consulte, chef et officiers achètent (même règle que le retrait du trésor). Objets donnés à l'acheteur, surplus au sol. Offres invalides ignorées avec avertissement.
+- But : donner un usage aux Bixbite accumulés (puits de monnaie). Noms d'objets en composants traduisibles : chaque client les affiche dans sa langue.
+
+## 25. Tablist
+
+- En-tête : BIXBITE, semaine et temps restant (et « points x2 »), événement éclair en cours. Pied : faction, rang, points de la semaine, trésor, joueurs en ligne. Rafraîchi chaque seconde (`tablist.enabled`). Fonctionne sur tous les clients depuis la 1.8.
+
+## 26. Resource pack esthétique (facultatif)
+
+- Contenu dessiné par `website/tools/build-pack.py` : l'émeraude devient la gemme rouge Bixbite (donc toutes les émeraudes, y compris celles des villageois), menus coffre en parchemin et cases en bois (même géométrie que l'interface du jeu ; textes des menus restés lisibles car le fond reste clair), icône du pack. Chemins vérifiés identiques en 1.16.5 et 26.3.
+- `pack.mcmeta` : `pack_format` 6 pour les anciens clients, plage `supported_formats` / `min_format` / `max_format` de 6 à 200 pour les récents (26.3 = 97.1 d'après `version.json`).
+- Hébergé par le site (`/pack/bixbite-pack.zip`, page `/pack`). Le plugin le PROPOSE à la connexion (`resource-pack.url`, vide = désactivé), sans jamais l'imposer : refuser ne change rien au jeu. Le SHA-1 est calculé au démarrage en téléchargeant le zip hors du thread principal ; `/pack` le repropose.

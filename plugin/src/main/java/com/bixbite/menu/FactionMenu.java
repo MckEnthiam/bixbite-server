@@ -184,6 +184,19 @@ public final class FactionMenu extends Menu {
             ));
         }
 
+        // 7b. Slot 29 : Marché de faction
+        if (faction != null) {
+            set(29, new Button(
+                    Items.named(Material.EMERALD,
+                            Component.text("Marché", NamedTextColor.GOLD),
+                            Component.text("Le trésor achète des objets", NamedTextColor.GRAY),
+                            Component.text("Raccourci : /marche", NamedTextColor.DARK_GRAY),
+                            Component.empty(),
+                            Component.text("▶ Cliquez pour ouvrir", NamedTextColor.YELLOW)),
+                    event -> new MarketMenu(player, faction, () -> open(player)).open(player)
+            ));
+        }
+
         // 7c. Slot 32 : Missions de la semaine
         if (faction != null) {
             long done = BixbitePlugin.getInstance().getMissionManager().missionsOf(faction).stream().filter(com.bixbite.mission.Mission::done).count();

@@ -83,7 +83,8 @@ public final class PointsManager {
         Faction faction = fm.getFactionOf(playerId);
 
         if (baseAmount > 0) {
-            int actualGain = (int) Math.round(baseAmount * globalMultiplier);
+            double flash = plugin.getFlashEventManager() != null ? plugin.getFlashEventManager().multiplierFor(reason) : 1.0;
+            int actualGain = (int) Math.round(baseAmount * globalMultiplier * flash);
             player.addWeeklyPoints(actualGain);
             player.addTotalPoints(actualGain);
 

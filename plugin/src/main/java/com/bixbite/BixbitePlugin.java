@@ -32,6 +32,9 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.title.TitleManager titleManager;
     private com.bixbite.event.WorldBossManager worldBossManager;
     private com.bixbite.mission.MissionManager missionManager;
+    private com.bixbite.cosmetic.ResourcePackService resourcePackService;
+    private com.bixbite.cosmetic.TabListManager tabListManager;
+    private com.bixbite.event.FlashEventManager flashEventManager;
     private static final int CONFIG_VERSION = 4;
 
     public static BixbitePlugin getInstance() {
@@ -106,6 +109,12 @@ public final class BixbitePlugin extends JavaPlugin {
         this.worldBossManager = new com.bixbite.event.WorldBossManager(this);
         this.worldBossManager.start();
         this.missionManager.start();
+        this.flashEventManager = new com.bixbite.event.FlashEventManager(this);
+        this.flashEventManager.start();
+        this.tabListManager = new com.bixbite.cosmetic.TabListManager(this);
+        this.tabListManager.start();
+        this.resourcePackService = new com.bixbite.cosmetic.ResourcePackService(this);
+        this.resourcePackService.start();
 
         // 7. Événements et listeners
         this.pointsListener = new com.bixbite.listener.PointsListener(this);
@@ -121,6 +130,7 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(this.airdropManager, this);
         getServer().getPluginManager().registerEvents(this.worldBossManager, this);
         getServer().getPluginManager().registerEvents(new com.bixbite.mission.MissionListener(this), this);
+        getServer().getPluginManager().registerEvents(this.resourcePackService, this);
 
         // 8. Commandes
         PluginCommand fCmd = getCommand("f");
@@ -152,6 +162,35 @@ public final class BixbitePlugin extends JavaPlugin {
             com.bixbite.command.BountyCommand bountyCommand = new com.bixbite.command.BountyCommand();
             bountyCmd.setExecutor(bountyCommand);
             bountyCmd.setTabCompleter(bountyCommand);
+        }
+
+        PluginCommand marketCmd = getCommand("marche");
+        if (marketCmd != null) {
+            marketCmd.setExecutor((sender, command, label, args) -> {
+                if (sender instanceof org.bukkit.entity.Player player) {
+                    com.bixbite.model.Faction faction = factionManager.getFactionOf(player.getUniqueId());
+                    if (faction != null) {
+                        new com.bixbite.menu.MarketMenu(player, faction, null).open(player);
+                    }
+                } else {
+                    sender.sendMessage("Commande réservée aux joueurs.");
+                }
+                return true;
+            });
+        }
+
+        PluginCommand packCmd = getCommand("pack");
+        if (packCmd != null) {
+            packCmd.setExecutor((sender, command, label, args) -> {
+                if (sender instanceof org.bukkit.entity.Player player) {
+                    if (resourcePackService.isAvailable()) {
+                        resourcePackService.offer(player);
+                    } else {
+                        player.sendMessage(net.kyori.adventure.text.Component.text("Aucun pack disponible.", net.kyori.adventure.text.format.NamedTextColor.GRAY));
+                    }
+                }
+                return true;
+            });
         }
 
         PluginCommand titlesCmd = getCommand("titres");
@@ -225,6 +264,12 @@ public final class BixbitePlugin extends JavaPlugin {
         }
         if (worldBossManager != null) {
             worldBossManager.stop();
+        }
+        if (flashEventManager != null) {
+            flashEventManager.stop();
+        }
+        if (tabListManager != null) {
+            tabListManager.stop();
         }
         if (missionManager != null) {
             missionManager.stop();
@@ -349,5 +394,13 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.mission.MissionManager getMissionManager() {
         return missionManager;
+    }
+
+    public com.bixbite.cosmetic.ResourcePackService getResourcePackService() {
+        return resourcePackService;
+    }
+
+    public com.bixbite.event.FlashEventManager getFlashEventManager() {
+        return flashEventManager;
     }
 }

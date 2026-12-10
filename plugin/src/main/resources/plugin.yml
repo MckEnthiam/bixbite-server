@@ -28,6 +28,11 @@ commands:
   titres:
     description: Choisir son titre de chat
     aliases: [titre]
+  marche:
+    description: Marché de faction (achats avec le trésor)
+    aliases: [market, shop]
+  pack:
+    description: Proposer à nouveau le resource pack Bixbite
 permissions:
   bixbite.admin:
     description: Commandes d'administration Bixbite

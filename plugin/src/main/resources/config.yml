@@ -339,6 +339,48 @@ missions:
     OPEN_AIRDROP: {target: 2, reward: 60}
 
 # ==============================================================================
+# Événements éclair : une source de points rapporte plus pendant quelques minutes
+# (Ruée vers la mine : blocs, Grande chasse : monstres, Soif de sang : joueurs)
+# ==============================================================================
+flash-events:
+  enabled: true
+  interval-minutes: 8
+  duration-minutes: 3
+  multiplier: 2.0
+
+# ==============================================================================
+# Marché de faction : /marche, achats avec le trésor (chef et officiers)
+# material : nom d'objet Bukkit, amount : 1 à la taille de pile, price : Bixbite
+# ==============================================================================
+market:
+  offers:
+    - {material: COOKED_BEEF, amount: 32, price: 10}
+    - {material: IRON_INGOT, amount: 16, price: 25}
+    - {material: GOLDEN_APPLE, amount: 4, price: 40}
+    - {material: ARROW, amount: 64, price: 15}
+    - {material: ENDER_PEARL, amount: 8, price: 45}
+    - {material: EXPERIENCE_BOTTLE, amount: 32, price: 50}
+    - {material: OBSIDIAN, amount: 16, price: 40}
+    - {material: TNT, amount: 8, price: 60}
+    - {material: DIAMOND, amount: 4, price: 80}
+    - {material: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 250}
+
+# ==============================================================================
+# Liste des joueurs (Tab) : semaine, événement en cours, faction et trésor
+# ==============================================================================
+tablist:
+  enabled: true
+
+# ==============================================================================
+# Resource pack esthétique, FACULTATIF (proposé, jamais imposé)
+# url : lien direct vers le zip (ex : https://<site>.vercel.app/pack/bixbite-pack.zip)
+# vide = désactivé. Le hash est calculé automatiquement au démarrage.
+# ==============================================================================
+resource-pack:
+  url: ""
+  offer-on-join: true
+
+# ==============================================================================
 # Titres de chat (phase 7) : /titres
 # ==============================================================================
 titles:
