@@ -31,7 +31,7 @@ public final class WeekBossBar {
     }
 
     /** Met à jour la barre de boss (titre, progression, couleur). */
-    public void update(int weekNumber, long remainingMillis, long durationMillis, boolean isWarning) {
+    public void update(int weekNumber, long remainingMillis, long durationMillis, boolean isWarning, boolean doublePoints) {
         float progress = 0.0f;
         if (durationMillis > 0) {
             progress = (float) Math.max(0.0, Math.min(1.0, (double) remainingMillis / (double) durationMillis));
@@ -39,17 +39,22 @@ public final class WeekBossBar {
         bossBar.progress(progress);
 
         // Couleur : Jaune si en phase d'alerte, sinon Rouge (ou configurée)
-        bossBar.color(isWarning ? BossBar.Color.YELLOW : BossBar.Color.RED);
+        // Violet pendant la fenêtre de points multipliés
+        bossBar.color(doublePoints ? BossBar.Color.PURPLE : isWarning ? BossBar.Color.YELLOW : BossBar.Color.RED);
 
         // Titre : "Semaine N » 1h42"
         String formattedTime = formatRemainingTime(remainingMillis);
-        String titleKey = "Semaine " + weekNumber + " » " + formattedTime;
+        String bonus = doublePoints ? plugin.getWeekManager().getDoublePoints().label() : "";
+        String titleKey = "Semaine " + weekNumber + " » " + formattedTime + bonus;
 
         if (!titleKey.equals(lastTitleText)) {
             this.lastTitleText = titleKey;
             Component title = Component.text("Semaine " + weekNumber, NamedTextColor.GOLD)
                     .append(Component.text(" » ", NamedTextColor.GRAY))
                     .append(Component.text(formattedTime, isWarning ? NamedTextColor.YELLOW : NamedTextColor.WHITE));
+            if (doublePoints) {
+                title = title.append(Component.text(" » Points " + bonus, NamedTextColor.LIGHT_PURPLE));
+            }
             bossBar.name(title);
         }
     }

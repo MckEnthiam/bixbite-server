@@ -299,3 +299,12 @@ Ce document consigne les choix de conception, règles de design et formules math
 - **Écritures concurrentes** : `JsonStorage.saveSynchronously` est synchronisée, deux tâches asynchrones ne peuvent plus écrire le même fichier `.tmp` en même temps. Pendant l'arrêt du plugin, une sauvegarde « asynchrone » s'exécute en synchrone (le planificateur refuse les nouvelles tâches).
 - **`JsonFile<T>`** : utilitaire générique (lecture tolérante, écriture atomique synchronisée) pour tous les nouveaux fichiers de données (`claims.json`, `zones.json`, `chests.json`, `bounties.json`). `JsonStorage` reste inchangé pour les données historiques.
 - **Podium sans emoji** : les médailles emoji de l'annonce de fin de semaine sont remplacées par « 1er », « 2e », « 3e ».
+
+---
+
+## 11. Phase 7a - Fenêtre de points multipliés
+
+- `DoublePointsWindow` (appelée chaque seconde par `WeekManager.tick`) active la fenêtre quand le temps restant passe sous `events.double-points-minutes` (5 min par défaut, borné à la moitié de la semaine, cf. section 8).
+- Effet : `PointsManager.setGlobalMultiplier(events.double-points-multiplier)` (2.0 par défaut, borné entre 1 et 10). `award()` reste la seule porte d'entrée ; les pertes (mort) ne sont pas multipliées, seuls les gains le sont.
+- Annonce dans le chat + son au début de la fenêtre, bossbar violette avec « Points x2 » dans le titre, placeholder sidebar `<week_bonus>` (vide hors fenêtre).
+- La fenêtre est coupée (multiplicateur remis à 1) à la fin de semaine, au `/bixbite reload` et à l'arrêt. Elle n'est pas persistée : au redémarrage, le premier tick la réactive si on est encore dans les dernières minutes.

@@ -28,6 +28,7 @@ public final class WeekManager {
 
     private final BixbitePlugin plugin;
     private final WeekBossBar bossBar;
+    private final DoublePointsWindow doublePoints;
     private WeekState state;
 
     private BukkitTask tickerTask;
@@ -41,6 +42,7 @@ public final class WeekManager {
     public WeekManager(BixbitePlugin plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.bossBar = new WeekBossBar(plugin);
+        this.doublePoints = new DoublePointsWindow(plugin);
         this.state = new WeekState();
     }
 
@@ -67,6 +69,7 @@ public final class WeekManager {
             tickerTask.cancel();
             tickerTask = null;
         }
+        doublePoints.reset();
         if (bossBar != null) {
             bossBar.cleanup();
         }
@@ -127,8 +130,11 @@ public final class WeekManager {
         long warningMillis = getWarningMinutes() * 60_000L;
         boolean isWarning = remainingMillis <= warningMillis;
 
+        // Fenêtre de points multipliés en fin de semaine (phase 7)
+        doublePoints.update(remainingMillis, getDoublePointsMinutes());
+
         // Mise à jour de la BossBar
-        bossBar.update(state.weekNumber(), remainingMillis, durationMillis, isWarning);
+        bossBar.update(state.weekNumber(), remainingMillis, durationMillis, isWarning, doublePoints.isActive());
 
         // Vérification des annonces dans le chat
         checkAnnouncements(remainingMillis);
@@ -229,7 +235,8 @@ public final class WeekManager {
         // 4. Annonces publiques
         broadcastEndAnnouncement(currentWeek, sortedFactions, factionPodium);
 
-        // 5. Remise à zéro des compteurs de semaine
+        // 5. Remise à zéro des compteurs de semaine (et fin de la fenêtre de points multipliés)
+        doublePoints.reset();
         for (PlayerData p : fm.allPlayers().values()) {
             p.setWeeklyPoints(0L);
         }
@@ -252,7 +259,7 @@ public final class WeekManager {
 
         // 7. Rafraîchissement des affichages
         plugin.getSidebarManager().updateAll();
-        bossBar.update(state.weekNumber(), getDurationMillis(), getDurationMillis(), false);
+        bossBar.update(state.weekNumber(), getDurationMillis(), getDurationMillis(), false, false);
 
         isEnding.set(false);
     }
@@ -324,7 +331,8 @@ public final class WeekManager {
         state.setElapsedMillis(newElapsed);
         this.lastNanoTime = System.nanoTime();
         initThresholds();
-        bossBar.update(state.weekNumber(), targetRemainingMillis, durationMillis, targetRemainingMillis <= getWarningMinutes() * 60_000L);
+        bossBar.update(state.weekNumber(), targetRemainingMillis, durationMillis,
+                targetRemainingMillis <= getWarningMinutes() * 60_000L, doublePoints.isActive());
         plugin.getJsonStorage().saveAsynchronously(plugin.getFactionManager().createSnapshot());
     }
 
@@ -377,5 +385,9 @@ public final class WeekManager {
 
     public WeekBossBar getBossBar() {
         return bossBar;
+    }
+
+    public DoublePointsWindow getDoublePoints() {
+        return doublePoints;
     }
 }

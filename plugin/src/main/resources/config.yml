@@ -236,6 +236,8 @@ sidebar:
 events:
   # Fenêtre de fin de semaine à points doublés (limitée automatiquement à la moitié de la semaine)
   double-points-minutes: 5
+  # Multiplicateur appliqué pendant cette fenêtre (2.0 = points doublés, borné entre 1 et 10)
+  double-points-multiplier: 2.0
 
 top:
   entries-per-page: 45

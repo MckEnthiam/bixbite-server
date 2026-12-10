@@ -63,9 +63,11 @@ public final class SidebarPlaceholderContext {
         if (wm != null) {
             map.put("week_number", String.valueOf(wm.getState().weekNumber()));
             map.put("week_time_left", com.bixbite.week.WeekBossBar.formatRemainingTime(wm.getRemainingMillis()));
+            map.put("week_bonus", wm.getDoublePoints().isActive() ? " <light_purple>" + wm.getDoublePoints().label() : "");
         } else {
             map.put("week_number", "1");
             map.put("week_time_left", "0s");
+            map.put("week_bonus", "");
         }
 
         map.put("faction_rank", faction != null ? String.valueOf(BixbitePlugin.getInstance().getRankingService().factionRank(faction.id(), com.bixbite.ranking.RankingService.Mode.WEEKLY)) : "-");
