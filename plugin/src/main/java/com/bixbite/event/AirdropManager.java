@@ -100,7 +100,7 @@ public final class AirdropManager implements Listener {
                         + ", z " + location.getBlockZ() + " (" + world.getName() + "). Le premier à l'ouvrir gagne des points.",
                         NamedTextColor.YELLOW).decoration(TextDecoration.BOLD, false));
         for (Player player : Bukkit.getOnlinePlayers()) {
-            player.sendMessage(message);
+            com.bixbite.cosmetic.TitleFont.send(player, message);
             player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, 1.0f, 0.8f);
         }
         return location;
@@ -124,7 +124,7 @@ public final class AirdropManager implements Listener {
         }
         Component message = Component.text(player.getName(), NamedTextColor.WHITE)
                 .append(Component.text(" a trouvé le largage !", NamedTextColor.GOLD));
-        Bukkit.getOnlinePlayers().forEach(p -> p.sendMessage(message));
+        Bukkit.getOnlinePlayers().forEach(p -> com.bixbite.cosmetic.TitleFont.send(p, message));
     }
 
     /** Un coffre de largage cassé n'est plus suivi (son contenu tombe au sol normalement). */

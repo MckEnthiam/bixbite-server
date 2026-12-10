@@ -84,7 +84,7 @@ public final class PlayerSidebar {
         int totalLines = Math.min(lineTemplates.size(), SidebarManager.MAX_SIDEBAR_LINES);
         for (int i = 0; i < totalLines; i++) {
             String template = lineTemplates.get(i);
-            String renderedLine = placeholderContext.apply(template, placeholders);
+            String renderedLine = (pack ? "pack:" : "") + placeholderContext.apply(template, placeholders);
 
             int scoreValue = totalLines - i;
             String entryKey = getEntryKey(i);
@@ -100,12 +100,19 @@ public final class PlayerSidebar {
                 // y remettre le texte le doublerait.
                 Team team = lineTeams.computeIfAbsent(i, index -> registerLineTeam(index, entryKey));
 
-                Component lineComponent = parseAndTruncate(renderedLine);
+                Component lineComponent = parseAndTruncate(pack ? renderedLine.substring(5) : renderedLine);
                 score.customName(Component.empty());
                 score.numberFormat(NumberFormat.blank());
-                LegacyLineSplitter.Parts parts = LegacyLineSplitter.split(lineComponent);
-                team.prefix(parts.prefix());
-                team.suffix(parts.suffix());
+                if (pack) {
+                    // Joueur avec pack (client 1.13+) : pas de limite de 16 caractères, la ligne entière
+                    // va dans le prefix et le gras passe dans la police titre (un découpage legacy la perdrait).
+                    team.prefix(com.bixbite.cosmetic.TitleFont.bold(lineComponent));
+                    team.suffix(Component.empty());
+                } else {
+                    LegacyLineSplitter.Parts parts = LegacyLineSplitter.split(lineComponent);
+                    team.prefix(parts.prefix());
+                    team.suffix(parts.suffix());
+                }
 
                 lastRenderedLines.put(i, renderedLine);
             }

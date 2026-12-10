@@ -67,7 +67,7 @@ public final class DoublePointsWindow {
         Component message = Component.text("Points " + label() + " pendant " + minutes + " de la semaine !",
                 NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD);
         for (Player player : Bukkit.getOnlinePlayers()) {
-            player.sendMessage(message);
+            com.bixbite.cosmetic.TitleFont.send(player, message);
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
         }
     }

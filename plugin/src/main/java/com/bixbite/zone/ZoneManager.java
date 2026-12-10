@@ -206,7 +206,7 @@ public final class ZoneManager {
                         faction != null ? faction.parseColor() : NamedTextColor.WHITE, TextDecoration.BOLD)
                 .append(Component.text(" a capturé la zone " + zone.name() + " !", NamedTextColor.LIGHT_PURPLE));
         for (Player online : Bukkit.getOnlinePlayers()) {
-            online.sendMessage(message);
+            com.bixbite.cosmetic.TitleFont.send(online, message);
             online.playSound(online.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.4f, 1.4f);
         }
     }

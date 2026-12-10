@@ -160,7 +160,7 @@ public final class WeekManager {
                 String timeLabel = threshold == 1 ? "1 minute" : threshold + " minutes";
                 Component msg = Component.text("Fin de la semaine " + state.weekNumber() + " dans " + timeLabel + ".", NamedTextColor.GOLD);
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    player.sendMessage(msg);
+                    com.bixbite.cosmetic.TitleFont.send(player, msg);
                 }
             }
         }
@@ -274,11 +274,11 @@ public final class WeekManager {
         Component header = Component.text("★ FIN DE LA SEMAINE " + weekNumber + " ★", NamedTextColor.GOLD, TextDecoration.BOLD);
 
         for (Player p : Bukkit.getOnlinePlayers()) {
-            p.sendMessage(separator);
-            p.sendMessage(header);
+            com.bixbite.cosmetic.TitleFont.send(p, separator);
+            com.bixbite.cosmetic.TitleFont.send(p, header);
 
             if (podium.isEmpty()) {
-                p.sendMessage(Component.text("Aucune faction en compétition cette semaine.", NamedTextColor.GRAY));
+                com.bixbite.cosmetic.TitleFont.send(p, Component.text("Aucune faction en compétition cette semaine.", NamedTextColor.GRAY));
             } else {
                 int displayLimit = Math.min(3, podium.size());
                 for (int i = 0; i < displayLimit; i++) {
@@ -301,10 +301,10 @@ public final class WeekManager {
                             .append(Component.text(entry.displayName(), f != null ? f.parseColor() : NamedTextColor.WHITE))
                             .append(Component.text(" - " + entry.points() + " pts", NamedTextColor.YELLOW))
                             .append(Component.text(" (+ " + entry.rewardBixbite() + " ⛃)", NamedTextColor.RED));
-                    p.sendMessage(fComp);
+                    com.bixbite.cosmetic.TitleFont.send(p, fComp);
                 }
             }
-            p.sendMessage(separator);
+            com.bixbite.cosmetic.TitleFont.send(p, separator);
 
             // Title à l'écran
             String winnerTitle = "Fin de la semaine " + weekNumber;
@@ -323,7 +323,7 @@ public final class WeekManager {
                     winnerSubtitle,
                     Title.Times.times(Duration.ofMillis(500), Duration.ofMillis(3500), Duration.ofMillis(1000))
             );
-            p.showTitle(title);
+            com.bixbite.cosmetic.TitleFont.showTitle(p, title);
             p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
         }
     }

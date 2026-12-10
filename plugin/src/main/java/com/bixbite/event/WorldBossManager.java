@@ -267,7 +267,7 @@ public final class WorldBossManager implements Listener {
     }
 
     private static void broadcast(Component message) {
-        Bukkit.getOnlinePlayers().forEach(p -> p.sendMessage(message));
+        Bukkit.getOnlinePlayers().forEach(p -> com.bixbite.cosmetic.TitleFont.send(p, message));
     }
 
     private static Player asPlayer(Entity entity) {

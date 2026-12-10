@@ -90,8 +90,8 @@ public final class FlashEventManager {
         Component subtitle = Component.text(description(chosen) + " x" + (long) multiplier() + " pendant "
                 + plugin.getConfig().getLong("flash-events.duration-minutes", 3L) + " min", NamedTextColor.YELLOW);
         for (Player player : Bukkit.getOnlinePlayers()) {
-            player.showTitle(Title.title(title, subtitle, Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(3), Duration.ofMillis(700))));
-            player.sendMessage(Component.text("Événement : ", NamedTextColor.GOLD).append(title).append(Component.text(" » ", NamedTextColor.DARK_GRAY)).append(subtitle));
+            com.bixbite.cosmetic.TitleFont.showTitle(player, Title.title(title, subtitle, Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(3), Duration.ofMillis(700))));
+            com.bixbite.cosmetic.TitleFont.send(player, Component.text("Événement : ", NamedTextColor.GOLD).append(title).append(Component.text(" » ", NamedTextColor.DARK_GRAY)).append(subtitle));
             com.bixbite.cosmetic.PackSounds.FANFARE.play(player, 0.7f, 1f);
         }
         return chosen;

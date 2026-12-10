@@ -34,6 +34,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.mission.MissionManager missionManager;
     private com.bixbite.cosmetic.ResourcePackService resourcePackService;
     private com.bixbite.cosmetic.TabListManager tabListManager;
+    private com.bixbite.cosmetic.BorderRenderer borderRenderer;
     private com.bixbite.event.FlashEventManager flashEventManager;
     private static final int CONFIG_VERSION = 4;
 
@@ -113,6 +114,8 @@ public final class BixbitePlugin extends JavaPlugin {
         this.flashEventManager.start();
         this.tabListManager = new com.bixbite.cosmetic.TabListManager(this);
         this.tabListManager.start();
+        this.borderRenderer = new com.bixbite.cosmetic.BorderRenderer(this);
+        this.borderRenderer.start();
         this.resourcePackService = new com.bixbite.cosmetic.ResourcePackService(this);
         this.resourcePackService.start();
 
@@ -270,6 +273,9 @@ public final class BixbitePlugin extends JavaPlugin {
         }
         if (tabListManager != null) {
             tabListManager.stop();
+        }
+        if (borderRenderer != null) {
+            borderRenderer.stop();
         }
         if (resourcePackService != null) {
             resourcePackService.stop();

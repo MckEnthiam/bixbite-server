@@ -371,6 +371,10 @@ market:
 tablist:
   enabled: true
 
+# Contours en particules (bords de territoire, cercles des zones), visibles par chaque joueur autour de lui
+borders:
+  enabled: true
+
 # ==============================================================================
 # Resource pack esthétique (gemme rouge, menus en parchemin), envoyé à la connexion
 # url vide : le plugin sert lui-même le pack embarqué dans le jar sur le port ci-dessous.
