@@ -34,6 +34,7 @@ public final class ResourcePackService implements Listener {
     private volatile String url = "";
     private volatile byte[] hash;
     private PackHttpServer httpServer;
+    private int embeddedPort = -1;
 
     public ResourcePackService(BixbitePlugin plugin) {
         this.plugin = plugin;
@@ -92,14 +93,38 @@ public final class ResourcePackService implements Listener {
             plugin.getLogger().warning("Port " + port + " indisponible pour le pack (resource-pack.port) : " + e.getMessage());
             return;
         }
+        embeddedPort = port;
+        url = "";
+        plugin.getLogger().info("Resource pack servi sur le port " + port + " (lien : adresse utilisée par chaque joueur)");
+    }
+
+    /** Lien du pack pour ce joueur : pack externe, ou pack embarqué sur l'adresse qu'il a utilisée pour se connecter. */
+    private String urlFor(Player player) {
+        if (embeddedPort < 0) {
+            return url;
+        }
         String host = plugin.getConfig().getString("resource-pack.host", "").trim();
         if (host.isEmpty()) {
-            host = Bukkit.getIp().isBlank() ? "localhost" : Bukkit.getIp();
-            plugin.getLogger().warning("resource-pack.host vide : pack annoncé sur " + host
-                    + ", téléchargeable seulement depuis cette machine. Mets l'IP ou le domaine public du serveur.");
+            host = connectHost(player);
         }
-        url = "http://" + host + ":" + port + PackHttpServer.PATH;
-        plugin.getLogger().info("Resource pack servi sur " + url);
+        if (host.contains(":") && !host.startsWith("[")) {
+            host = "[" + host + "]"; // IPv6
+        }
+        return "http://" + host + ":" + embeddedPort + PackHttpServer.PATH;
+    }
+
+    /** Adresse que le joueur a tapée pour se connecter (localhost, IP locale, domaine public...). */
+    private static String connectHost(Player player) {
+        java.net.InetSocketAddress virtualHost = player.getConnection().getVirtualHost();
+        String host = virtualHost != null ? virtualHost.getHostString() : null;
+        if (host == null || host.isBlank()) {
+            return "localhost";
+        }
+        int zero = host.indexOf('\0'); // suffixe ajouté par certains clients moddés
+        if (zero >= 0) {
+            host = host.substring(0, zero);
+        }
+        return host.endsWith(".") ? host.substring(0, host.length() - 1) : host;
     }
 
     /** Arrête le serveur HTTP du pack (désactivation, rechargement). */
@@ -108,6 +133,7 @@ public final class ResourcePackService implements Listener {
             httpServer.stop();
             httpServer = null;
         }
+        embeddedPort = -1;
     }
 
     private boolean required() {
@@ -124,7 +150,7 @@ public final class ResourcePackService implements Listener {
             return;
         }
         Component prompt = Component.text("Pack Bixbite : gemme rouge et menus en parchemin.", NamedTextColor.RED);
-        player.setResourcePack(PACK_ID, url, hash, prompt, required());
+        player.setResourcePack(PACK_ID, urlFor(player), hash, prompt, required());
     }
 
     @EventHandler
