@@ -186,6 +186,12 @@ public final class ClaimManager {
     }
 
     /** Abandon forcé par un administrateur ; renvoie l'ancienne faction propriétaire ou null. */
+    /** Commande admin : donne le chunk à la faction, sans coût ni limite ni règle (outil de test). */
+    public void forceClaim(ChunkPos pos, Faction faction) {
+        claims.put(pos.key(), faction.id());
+        saveAsync();
+    }
+
     public Faction forceUnclaim(ChunkPos pos) {
         Faction owner = ownerAt(pos);
         if (owner != null) {

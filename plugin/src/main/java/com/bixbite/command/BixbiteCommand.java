@@ -111,7 +111,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Gestion du cycle hebdomadaire", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite treasury add|remove|set <faction> <montant>", NamedTextColor.RED)
                 .append(Component.text(" : Gestion du trésor d'une faction", NamedTextColor.GRAY)));
-        sender.sendMessage(Component.text("/bixbite territory info|unclaim|clear <faction>", NamedTextColor.RED)
+        sender.sendMessage(Component.text("/bixbite territory info|claim|unclaim|clear <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite zone create <nom> <rayon> | delete|reset <nom> | list", NamedTextColor.RED)
                 .append(Component.text(" : Zones à capturer (centrées sur vous)", NamedTextColor.GRAY)));
@@ -490,6 +490,15 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         com.bixbite.territory.ChunkPos pos = com.bixbite.territory.ChunkPos.of(player.getLocation());
         switch (action) {
+            case "claim" -> {
+                Faction target = args.length >= 3 ? factionManager.getFaction(args[2].toLowerCase(Locale.ROOT)) : null;
+                if (target == null) {
+                    sender.sendMessage(Component.text("Usage : /bixbite territory claim <idFaction>", NamedTextColor.RED));
+                    return;
+                }
+                claims.forceClaim(pos, target);
+                sender.sendMessage(Component.text("Chunk " + pos.blockRange() + " donné à " + target.displayName() + ".", NamedTextColor.GREEN));
+            }
             case "info" -> {
                 Faction owner = claims.ownerAt(pos);
                 sender.sendMessage(Component.text("Chunk " + pos.x() + ", " + pos.z() + " (" + pos.world() + ") : ", NamedTextColor.GOLD)
@@ -503,7 +512,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                         ? Component.text("Chunk retiré à " + previous.displayName() + ".", NamedTextColor.GREEN)
                         : Component.text("Ce chunk n'est revendiqué par personne.", NamedTextColor.GRAY));
             }
-            default -> sender.sendMessage(Component.text("Usage : /bixbite territory info|unclaim|clear <idFaction>", NamedTextColor.RED));
+            default -> sender.sendMessage(Component.text("Usage : /bixbite territory info|claim|unclaim|clear <idFaction>", NamedTextColor.RED));
         }
     }
 
@@ -649,9 +658,9 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("territory")) {
-            return List.of("info", "unclaim", "clear").stream().filter(a -> a.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            return List.of("info", "claim", "unclaim", "clear").stream().filter(a -> a.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         }
-        if (args.length == 3 && args[0].equalsIgnoreCase("territory") && args[1].equalsIgnoreCase("clear")) {
+        if (args.length == 3 && args[0].equalsIgnoreCase("territory") && (args[1].equalsIgnoreCase("clear") || args[1].equalsIgnoreCase("claim"))) {
             return factionManager.allFactions().keySet().stream().filter(id -> id.startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("treasury")) {
