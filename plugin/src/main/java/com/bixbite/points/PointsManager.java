@@ -117,8 +117,8 @@ public final class PointsManager {
             plugin.getSidebarManager().update(online);
         }
 
-        // Sauvegarde asynchrone
-        plugin.getJsonStorage().saveAsynchronously(fm.createSnapshot());
+        // Sauvegarde regroupée (au plus une écriture toutes les storage.flush-seconds)
+        plugin.getSaveScheduler().markDirty();
         plugin.getRankingService().invalidate();
     }
 
@@ -151,7 +151,7 @@ public final class PointsManager {
         if (online != null && online.isOnline()) {
             plugin.getSidebarManager().update(online);
         }
-        plugin.getJsonStorage().saveAsynchronously(fm.createSnapshot());
+        plugin.getSaveScheduler().markDirty();
         plugin.getRankingService().invalidate();
     }
 

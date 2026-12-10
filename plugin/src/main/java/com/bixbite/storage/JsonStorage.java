@@ -56,8 +56,11 @@ public final class JsonStorage {
         return new StorageSnapshot(factions, players, history, weekState);
     }
 
-    /** Sauvegarde synchrone (bloquante), utilisée notamment lors du onDisable(). */
-    public void saveSynchronously(StorageSnapshot snapshot) {
+    /**
+     * Sauvegarde synchrone (bloquante), utilisée notamment lors du onDisable().
+     * Synchronisée : deux tâches asynchrones n'écrivent jamais le même fichier .tmp en même temps.
+     */
+    public synchronized void saveSynchronously(StorageSnapshot snapshot) {
         try {
             writeAtomic(factionsFile, GSON.toJson(snapshot.factions(), FACTIONS_TYPE));
 
@@ -76,6 +79,10 @@ public final class JsonStorage {
 
     /** Sauvegarde asynchrone pour ne pas bloquer la boucle de jeu principale. */
     public void saveAsynchronously(StorageSnapshot snapshot) {
+        if (!plugin.isEnabled()) {
+            saveSynchronously(snapshot); // impossible de planifier une tâche pendant l'arrêt
+            return;
+        }
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> saveSynchronously(snapshot));
     }
 

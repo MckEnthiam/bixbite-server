@@ -273,9 +273,9 @@ public final class WeekManager {
                     WeekRecord.FactionPodiumEntry entry = podium.get(i);
                     Faction f = plugin.getFactionManager().getFaction(entry.factionId());
                     String medal = switch (entry.rank()) {
-                        case 1 -> "🥇 1er";
-                        case 2 -> "🥈 2e";
-                        case 3 -> "🥉 3e";
+                        case 1 -> "1er";
+                        case 2 -> "2e";
+                        case 3 -> "3e";
                         default -> entry.rank() + "e";
                     };
                     NamedTextColor medalColor = switch (entry.rank()) {

@@ -289,3 +289,13 @@ Ce document consigne les choix de conception, règles de design et formules math
 
 
 
+
+---
+
+## 10. Corrections de fond (après la phase 5)
+
+- **Semaine perdue au redémarrage** : `onDisable` libérait le `WeekManager` avant la sauvegarde finale, qui écrivait alors une semaine neuve (semaine 1, 0 s écoulée) dans `week.json`. L'état de la semaine est maintenant capturé avant la libération et passé explicitement à `createSnapshot(WeekState)`.
+- **Sauvegardes regroupées** (`SaveScheduler`) : `PointsManager.award()` ne lance plus une copie complète des données et une écriture disque à chaque bloc miné. Il lève un drapeau (`markDirty()`) et une tâche écrit au plus une fois toutes les `storage.flush-seconds` secondes (10 par défaut). Perte maximale en cas de crash brutal : ces quelques secondes de points. La sauvegarde finale synchrone de `onDisable` est inchangée.
+- **Écritures concurrentes** : `JsonStorage.saveSynchronously` est synchronisée, deux tâches asynchrones ne peuvent plus écrire le même fichier `.tmp` en même temps. Pendant l'arrêt du plugin, une sauvegarde « asynchrone » s'exécute en synchrone (le planificateur refuse les nouvelles tâches).
+- **`JsonFile<T>`** : utilitaire générique (lecture tolérante, écriture atomique synchronisée) pour tous les nouveaux fichiers de données (`claims.json`, `zones.json`, `chests.json`, `bounties.json`). `JsonStorage` reste inchangé pour les données historiques.
+- **Podium sans emoji** : les médailles emoji de l'annonce de fin de semaine sont remplacées par « 1er », « 2e », « 3e ».

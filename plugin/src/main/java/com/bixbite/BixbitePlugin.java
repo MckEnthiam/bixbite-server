@@ -22,6 +22,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.week.WeekManager weekManager;
     private BukkitTask autosaveTask;
     private com.bixbite.ranking.RankingService rankingService;
+    private com.bixbite.storage.SaveScheduler saveScheduler;
     private static final int CONFIG_VERSION = 3;
 
     public static BixbitePlugin getInstance() {
@@ -49,6 +50,7 @@ public final class BixbitePlugin extends JavaPlugin {
         this.currency = new com.bixbite.economy.Currency(this);
         this.weekManager = new com.bixbite.week.WeekManager(this);
         this.rankingService = new com.bixbite.ranking.RankingService(this);
+        this.saveScheduler = new com.bixbite.storage.SaveScheduler(this);
 
         // 3. Chargement des données existantes
         com.bixbite.storage.StorageSnapshot loadedSnapshot = jsonStorage.load();
@@ -69,7 +71,8 @@ public final class BixbitePlugin extends JavaPlugin {
             jsonStorage.saveAsynchronously(factionManager.createSnapshot(weekManager.getState()));
         }, intervalTicks, intervalTicks);
 
-        // 6. Démarrage des gestionnaires (sidebar, points, semaine)
+        // 6. Démarrage des gestionnaires (sauvegardes regroupées, sidebar, points, semaine)
+        this.saveScheduler.start();
         this.sidebarManager.start();
         this.pointsManager = new com.bixbite.points.PointsManager(this);
         this.pointsManager.start();
@@ -122,6 +125,13 @@ public final class BixbitePlugin extends JavaPlugin {
             autosaveTask.cancel();
             autosaveTask = null;
         }
+        if (saveScheduler != null) {
+            saveScheduler.stop();
+        }
+
+        // L'état de la semaine est capturé AVANT de libérer le WeekManager : sinon la sauvegarde
+        // finale écrivait une semaine neuve (semaine 1, 0 s écoulée) à chaque arrêt du serveur.
+        com.bixbite.model.WeekState finalWeekState = weekManager != null ? weekManager.getState() : null;
 
         if (sidebarManager != null) {
             sidebarManager.stop();
@@ -141,7 +151,9 @@ public final class BixbitePlugin extends JavaPlugin {
         // Sauvegarde finale synchrone obligatoire
         if (jsonStorage != null && factionManager != null) {
             getLogger().info("Sauvegarde finale des données Bixbite...");
-            jsonStorage.saveSynchronously(factionManager.createSnapshot());
+            jsonStorage.saveSynchronously(finalWeekState != null
+                    ? factionManager.createSnapshot(finalWeekState)
+                    : factionManager.createSnapshot());
         }
 
         getLogger().info("Bixbite est arrêté.");
@@ -203,5 +215,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.ranking.RankingService getRankingService() {
         return rankingService;
+    }
+
+    public com.bixbite.storage.SaveScheduler getSaveScheduler() {
+        return saveScheduler;
     }
 }

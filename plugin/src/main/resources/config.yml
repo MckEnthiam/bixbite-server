@@ -8,6 +8,11 @@ config-version: 3
 # Intervalle de sauvegarde automatique des données (en minutes)
 autosave-interval-minutes: 5
 
+# Sauvegardes regroupées : les points gagnés sont écrits sur disque au plus
+# une fois toutes les N secondes (au lieu d'une écriture par bloc miné).
+storage:
+  flush-seconds: 10
+
 # Factions de base prédéfinies (attribuées automatiquement aux nouveaux joueurs)
 # Note : RED et DARK_RED sont réservés à l'identité Bixbite.
 base-factions:
