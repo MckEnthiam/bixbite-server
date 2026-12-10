@@ -20,9 +20,10 @@ import java.time.Duration;
 import java.util.UUID;
 
 /**
- * Resource pack esthétique OPTIONNEL : proposé à la connexion, jamais imposé (le jeu ne dépend d'aucune texture).
- * Le SHA-1 est calculé au démarrage en téléchargeant le pack hors du thread principal (aucun appel Bukkit dans ce thread) :
- * pas de hash à recopier à la main dans la config.
+ * Resource pack esthétique envoyé à la connexion. Le gameplay n'en dépend pas : il ne change que des textures.
+ * - resource-pack.url vide : le pack embarqué dans le jar est servi par le plugin (PackHttpServer, port resource-pack.port).
+ * - resource-pack.url renseignée : pack externe, SHA-1 calculé en le téléchargeant hors du thread principal.
+ * - resource-pack.required : le client affiche Accepter / Se déconnecter, un refus déconnecte.
  */
 public final class ResourcePackService implements Listener {
 
@@ -32,6 +33,7 @@ public final class ResourcePackService implements Listener {
     private final BixbitePlugin plugin;
     private volatile String url = "";
     private volatile byte[] hash;
+    private PackHttpServer httpServer;
 
     public ResourcePackService(BixbitePlugin plugin) {
         this.plugin = plugin;
@@ -39,9 +41,15 @@ public final class ResourcePackService implements Listener {
 
     /** (Re)lit la config et recalcule le hash en tâche asynchrone. */
     public void start() {
+        stop();
         hash = null;
+        if (!plugin.getConfig().getBoolean("resource-pack.enabled", true)) {
+            url = "";
+            return;
+        }
         url = plugin.getConfig().getString("resource-pack.url", "").trim();
         if (url.isEmpty()) {
+            startEmbedded();
             return;
         }
         String target = url;
@@ -62,6 +70,50 @@ public final class ResourcePackService implements Listener {
         });
     }
 
+    /** Sert le pack embarqué ; l'adresse annoncée aux clients vient de resource-pack.host. */
+    private void startEmbedded() {
+        byte[] zip;
+        try (InputStream in = plugin.getResource("pack/bixbite-pack.zip")) {
+            if (in == null) {
+                plugin.getLogger().warning("Aucun pack embarqué dans le jar : resource pack désactivé.");
+                return;
+            }
+            zip = in.readAllBytes();
+            hash = MessageDigest.getInstance("SHA-1").digest(zip);
+        } catch (Exception e) {
+            plugin.getLogger().warning("Lecture du pack embarqué impossible : " + e.getMessage());
+            return;
+        }
+        int port = plugin.getConfig().getInt("resource-pack.port", 8124);
+        try {
+            httpServer = new PackHttpServer(port, zip);
+        } catch (Exception e) {
+            hash = null;
+            plugin.getLogger().warning("Port " + port + " indisponible pour le pack (resource-pack.port) : " + e.getMessage());
+            return;
+        }
+        String host = plugin.getConfig().getString("resource-pack.host", "").trim();
+        if (host.isEmpty()) {
+            host = Bukkit.getIp().isBlank() ? "localhost" : Bukkit.getIp();
+            plugin.getLogger().warning("resource-pack.host vide : pack annoncé sur " + host
+                    + ", téléchargeable seulement depuis cette machine. Mets l'IP ou le domaine public du serveur.");
+        }
+        url = "http://" + host + ":" + port + PackHttpServer.PATH;
+        plugin.getLogger().info("Resource pack servi sur " + url);
+    }
+
+    /** Arrête le serveur HTTP du pack (désactivation, rechargement). */
+    public void stop() {
+        if (httpServer != null) {
+            httpServer.stop();
+            httpServer = null;
+        }
+    }
+
+    private boolean required() {
+        return plugin.getConfig().getBoolean("resource-pack.required", true);
+    }
+
     public boolean isAvailable() {
         return hash != null;
     }
@@ -71,20 +123,23 @@ public final class ResourcePackService implements Listener {
         if (hash == null) {
             return;
         }
-        Component prompt = Component.text("Pack Bixbite : gemme rouge et menus en parchemin. Facultatif.", NamedTextColor.RED);
-        player.setResourcePack(PACK_ID, url, hash, prompt, false);
+        Component prompt = Component.text("Pack Bixbite : gemme rouge et menus en parchemin.", NamedTextColor.RED);
+        player.setResourcePack(PACK_ID, url, hash, prompt, required());
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        if (plugin.getConfig().getBoolean("resource-pack.offer-on-join", true)) {
-            offer(event.getPlayer());
-        }
+        offer(event.getPlayer());
     }
 
     @EventHandler
     public void onStatus(PlayerResourcePackStatusEvent event) {
         if (event.getStatus() == PlayerResourcePackStatusEvent.Status.DECLINED) {
+            if (required()) {
+                // Les clients 1.17+ se déconnectent d'eux-mêmes ; les plus anciens n'ont pas cette option.
+                event.getPlayer().kick(Component.text("Le pack de ressources Bixbite est requis sur ce serveur.", NamedTextColor.RED));
+                return;
+            }
             event.getPlayer().sendMessage(Component.text("Pack refusé. /pack pour le réactiver.", NamedTextColor.GRAY));
         } else if (event.getStatus() == PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD) {
             event.getPlayer().sendMessage(Component.text("Le pack n'a pas pu être téléchargé.", NamedTextColor.GRAY));

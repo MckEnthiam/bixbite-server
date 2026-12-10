@@ -372,13 +372,19 @@ tablist:
   enabled: true
 
 # ==============================================================================
-# Resource pack esthétique, FACULTATIF (proposé, jamais imposé)
-# url : lien direct vers le zip (ex : https://<site>.vercel.app/pack/bixbite-pack.zip)
-# vide = désactivé. Le hash est calculé automatiquement au démarrage.
+# Resource pack esthétique (gemme rouge, menus en parchemin), envoyé à la connexion
+# url vide : le plugin sert lui-même le pack embarqué dans le jar sur le port ci-dessous.
+#   host : IP ou domaine PUBLIC du serveur (vide = localhost, téléchargeable seulement en local).
+#   Ouvre ce port (TCP) sur la box / le pare-feu comme le port Minecraft.
+# url renseignée : pack externe (ex : https://<site>.vercel.app/pack/bixbite-pack.zip).
+# required : true = Accepter ou Se déconnecter ; false = simple proposition.
 # ==============================================================================
 resource-pack:
+  enabled: true
+  required: true
   url: ""
-  offer-on-join: true
+  host: ""
+  port: 8124
 
 # ==============================================================================
 # Titres de chat (phase 7) : /titres

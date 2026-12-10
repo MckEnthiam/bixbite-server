@@ -271,6 +271,9 @@ public final class BixbitePlugin extends JavaPlugin {
         if (tabListManager != null) {
             tabListManager.stop();
         }
+        if (resourcePackService != null) {
+            resourcePackService.stop();
+        }
         if (missionManager != null) {
             missionManager.stop();
             missionManager.saveSync();
