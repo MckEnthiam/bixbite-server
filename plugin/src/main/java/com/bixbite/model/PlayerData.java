@@ -14,6 +14,9 @@ public final class PlayerData {
     private boolean sidebarHidden = false;
     private boolean bossbarHidden = false;
     private Boolean sidebarEnabled; // Permet à Gson de lire l'ancien nom de champ si présent
+    // Titres (phase 7) : absents des anciens JSON, Gson laisse null, traité comme « aucun titre ».
+    private java.util.List<String> titles;
+    private String activeTitle;
 
     public PlayerData(UUID uuid, String lastKnownName, long firstJoinedMillis) {
         this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis, false, false);
@@ -109,7 +112,34 @@ public final class PlayerData {
         return !bossbarHidden;
     }
 
-    public PlayerData copy() {
-        return new PlayerData(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, sidebarHidden, bossbarHidden);
+    public boolean hasTitle(String titleId) {
+        return titles != null && titles.contains(titleId);
+    }
+
+    /** Ajoute un titre ; renvoie false s'il était déjà débloqué. */
+    public synchronized boolean unlockTitle(String titleId) {
+        if (titles == null) {
+            titles = new java.util.ArrayList<>();
+        }
+        if (titles.contains(titleId)) {
+            return false;
+        }
+        titles.add(titleId);
+        return true;
+    }
+
+    public String activeTitle() {
+        return activeTitle;
+    }
+
+    public void setActiveTitle(String activeTitle) {
+        this.activeTitle = activeTitle;
+    }
+
+    public synchronized PlayerData copy() {
+        PlayerData copy = new PlayerData(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, sidebarHidden, bossbarHidden);
+        copy.titles = titles != null ? new java.util.ArrayList<>(titles) : null;
+        copy.activeTitle = activeTitle;
+        return copy;
     }
 }

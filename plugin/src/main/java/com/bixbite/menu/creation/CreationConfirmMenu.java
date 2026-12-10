@@ -67,6 +67,7 @@ public final class CreationConfirmMenu extends Menu {
 
                         // Mise à jour de la tablist et de la sidebar
                         BixbitePlugin.getInstance().onPlayerFactionChanged(player);
+                        BixbitePlugin.getInstance().getTitleManager().unlock(player.getUniqueId(), com.bixbite.title.PlayerTitle.FOUNDER);
 
                         // Sauvegarde
                         BixbitePlugin.getInstance().getJsonStorage().saveAsynchronously(fm.createSnapshot());

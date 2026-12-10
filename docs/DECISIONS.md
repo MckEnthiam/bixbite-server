@@ -421,3 +421,11 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 - La ligne « Membres » disparaît (visible dans `/f`) au profit de « Zone » et « Terres » ; le rang de la faction rejoint la ligne de ses points.
 - Chaque ligne tient en 2 x 16 caractères legacy avec des noms de 16 caractères (sauf cas extrêmes, coupés proprement par `…`).
 - `config-version: 4` : `config.yml` existant à mettre à jour (au minimum le bloc `sidebar.lines`). Les nouvelles sections (`territory`, `zones`, `levels`, `airdrops`, `storage`, `events.double-points-multiplier`) n'ont pas besoin d'être recopiées : Bukkit lit les valeurs par défaut du jar pour toute clé absente du fichier.
+
+---
+
+## 19. Phase 7f - Titres
+
+- Six titres (`PlayerTitle`) : Fondateur (fonder une faction), Champion (membre de la faction 1re en fin de semaine, si elle a marqué des points), Conquérant (présent dans une zone au moment de sa capture), Chasseur de primes (empocher une prime), Tueur de boss (coup final au boss mondial), Légende (`titles.legend-points` points cumulés, 10 000 par défaut).
+- Un titre débloqué l'est pour toujours. `/titres` (menu coffre) pour choisir celui qui s'affiche, ou aucun. Chat : `[Faction] [Titre] Pseudo : message`, titre en doré.
+- Données dans `PlayerData` : `titles` (liste d'identifiants) et `activeTitle`. RÈGLE GSON : absents des anciens `players.json`, Gson laisse `null`, lu comme « aucun titre ». Un identifiant inconnu (titre retiré plus tard) est ignoré. Pas de titre dans la sidebar (15 lignes déjà utilisées).

@@ -228,6 +228,11 @@ public final class WeekManager {
             }
         }
 
+        // Titre Champion pour les membres de la faction gagnante (si elle a marqué des points)
+        if (!sortedFactions.isEmpty() && sortedFactions.get(0).weeklyPoints() > 0) {
+            plugin.getTitleManager().unlockForMembers(sortedFactions.get(0), com.bixbite.title.PlayerTitle.CHAMPION);
+        }
+
         // 3. Archivage dans l'historique
         WeekRecord record = new WeekRecord(currentWeek, now, factionPodium, topPlayers);
         fm.history().add(record);

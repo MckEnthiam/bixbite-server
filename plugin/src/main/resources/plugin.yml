@@ -25,6 +25,9 @@ commands:
   prime:
     description: Primes sur la tête des joueurs
     aliases: [primes, bounty]
+  titres:
+    description: Choisir son titre de chat
+    aliases: [titre]
 permissions:
   bixbite.admin:
     description: Commandes d'administration Bixbite

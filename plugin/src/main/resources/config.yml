@@ -304,6 +304,13 @@ airdrops:
     - {material: COOKED_BEEF, min: 8, max: 16, chance: 0.8}
 
 # ==============================================================================
+# Titres de chat (phase 7) : /titres
+# ==============================================================================
+titles:
+  # Points cumulés nécessaires pour le titre Légende (0 = désactivé)
+  legend-points: 10000
+
+# ==============================================================================
 # Configuration des événements temporaires
 # ==============================================================================
 events:

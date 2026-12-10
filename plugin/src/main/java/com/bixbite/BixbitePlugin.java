@@ -29,6 +29,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.progression.FactionChestManager chestManager;
     private com.bixbite.bounty.BountyManager bountyManager;
     private com.bixbite.event.AirdropManager airdropManager;
+    private com.bixbite.title.TitleManager titleManager;
     private static final int CONFIG_VERSION = 4;
 
     public static BixbitePlugin getInstance() {
@@ -58,6 +59,7 @@ public final class BixbitePlugin extends JavaPlugin {
         this.rankingService = new com.bixbite.ranking.RankingService(this);
         this.saveScheduler = new com.bixbite.storage.SaveScheduler(this);
         this.factionLevels = new com.bixbite.progression.FactionLevels(this);
+        this.titleManager = new com.bixbite.title.TitleManager(this);
 
         // 3. Chargement des données existantes
         com.bixbite.storage.StorageSnapshot loadedSnapshot = jsonStorage.load();
@@ -141,6 +143,18 @@ public final class BixbitePlugin extends JavaPlugin {
             com.bixbite.command.BountyCommand bountyCommand = new com.bixbite.command.BountyCommand();
             bountyCmd.setExecutor(bountyCommand);
             bountyCmd.setTabCompleter(bountyCommand);
+        }
+
+        PluginCommand titlesCmd = getCommand("titres");
+        if (titlesCmd != null) {
+            titlesCmd.setExecutor((sender, command, label, args) -> {
+                if (sender instanceof org.bukkit.entity.Player player) {
+                    new com.bixbite.menu.TitlesMenu(player).open(player);
+                } else {
+                    sender.sendMessage("Commande réservée aux joueurs.");
+                }
+                return true;
+            });
         }
 
         PluginCommand zonesCmd = getCommand("zones");
@@ -307,5 +321,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.event.AirdropManager getAirdropManager() {
         return airdropManager;
+    }
+
+    public com.bixbite.title.TitleManager getTitleManager() {
+        return titleManager;
     }
 }

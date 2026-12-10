@@ -9,7 +9,8 @@ public enum PointsReason {
     COMMAND("Commande administrateur"),
     ZONE_CAPTURE("Capture de zone"),
     ZONE_HOLD("Zone tenue"),
-    AIRDROP("Largage trouvé");
+    AIRDROP("Largage trouvé"),
+    WORLD_BOSS("Boss mondial");
 
     private final String description;
 

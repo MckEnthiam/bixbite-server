@@ -97,6 +97,9 @@ public final class PointsManager {
             }
 
             bufferActionbar(playerId, actualGain);
+            if (plugin.getTitleManager() != null) {
+                plugin.getTitleManager().checkLegend(player);
+            }
         } else {
             // Perte de points (mort, pénalité)
             long newPlayerWeekly = Math.max(0L, player.weeklyPoints() + baseAmount);

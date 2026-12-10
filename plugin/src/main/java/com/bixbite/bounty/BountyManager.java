@@ -102,6 +102,7 @@ public final class BountyManager implements Listener {
         }
         saveAsync();
         plugin.getCurrency().giveOrDrop(killer, amount);
+        plugin.getTitleManager().unlock(killer.getUniqueId(), com.bixbite.title.PlayerTitle.BOUNTY_HUNTER);
         Component message = Component.text(killer.getName(), NamedTextColor.WHITE)
                 .append(Component.text(" empoche la prime de " + amount + " Bixbite sur ", NamedTextColor.GOLD))
                 .append(Component.text(victim.getName(), NamedTextColor.RED))

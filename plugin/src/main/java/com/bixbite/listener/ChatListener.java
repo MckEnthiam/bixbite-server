@@ -41,9 +41,14 @@ public final class ChatListener implements Listener {
             Component tag = faction != null
                     ? Component.text("[" + faction.displayName() + "] ", faction.parseColor())
                     : Component.empty();
+            com.bixbite.title.PlayerTitle title = plugin.getTitleManager().activeTitle(source.getUniqueId());
+            Component titleTag = title != null
+                    ? Component.text("[" + title.displayName() + "] ", NamedTextColor.GOLD)
+                    : Component.empty();
 
             return Component.empty()
                     .append(tag)
+                    .append(titleTag)
                     .append(sourceDisplayName.color(NamedTextColor.WHITE))
                     .append(Component.text(" : ", NamedTextColor.DARK_GRAY))
                     .append(message.color(NamedTextColor.WHITE));

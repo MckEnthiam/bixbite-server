@@ -199,6 +199,7 @@ public final class ZoneManager {
         int bonus = plugin.getConfig().getInt("zones.capture-bonus-points", 50);
         for (Player player : players) {
             plugin.getPointsManager().award(player, bonus, PointsReason.ZONE_CAPTURE);
+            plugin.getTitleManager().unlock(player.getUniqueId(), com.bixbite.title.PlayerTitle.CONQUEROR);
         }
         Faction faction = plugin.getFactionManager().getFaction(factionId);
         Component message = Component.text(faction != null ? faction.displayName() : factionId,
