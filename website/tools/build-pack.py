@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Construit le resource pack Bixbite (optionnel) : public/pack/bixbite-pack.zip.
+
+Contenu, tout dessiné ici :
+- emerald.png : l'émeraude devient la gemme rouge Bixbite (même sprite que l'icône du site) ;
+- generic_54.png : menus coffre en parchemin, cases en bois, cadre brun (même géométrie que l'interface vanilla,
+  chemin identique de la 1.16.5 à la 26.3) ;
+- pack.png : icône du pack.
+Le zip est déterministe (dates fixes, ordre fixe) : son SHA-1 ne change que si le contenu change.
+
+Usage : python3 tools/build-pack.py   (depuis website/, après generate-assets.py)
+"""
+import hashlib
+import importlib.util
+import io
+import json
+import zipfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "public" / "pack"
+
+spec = importlib.util.spec_from_file_location("assets", Path(__file__).with_name("generate-assets.py"))
+assets = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(assets)
+
+RNG = np.random.default_rng(2026)
+
+# Pack formats : 1.16.5 = 6 (pack_format lu par les anciens clients), 26.3 = 97.1 (version.json du jeu).
+# max_format large : les versions futures ne marquent pas le pack « incompatible ».
+MCMETA = {
+    "pack": {
+        "description": {"text": "Bixbite", "color": "dark_red", "bold": True},
+        "pack_format": 6,
+        "supported_formats": {"min_inclusive": 6, "max_inclusive": 200},
+        "min_format": 6,
+        "max_format": 200,
+    }
+}
+
+
+def hex_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def sprite(rows, scale=1):
+    img = np.zeros((16, 16, 4), dtype=np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img[y, x] = (*hex_rgb(assets.PALETTE[ch]), 255)
+    im = Image.fromarray(img, "RGBA")
+    return im.resize((16 * scale, 16 * scale), Image.NEAREST) if scale > 1 else im
+
+
+# --------------------------------------------------------------------------- menu coffre
+
+OUTLINE = (42, 20, 8)
+LIGHT = (255, 241, 208)
+SHADOW = (110, 74, 34)
+SLOT_DARK = (58, 36, 16)
+SLOT_LIGHT = (240, 222, 180)
+
+
+def parchment_fill(w, h):
+    n = assets.fbm(256, RNG, 4, 8)[:h, :w]
+    t = 0.86 + n * 0.12
+    return np.stack([224 * t, 204 * t, 160 * t], axis=-1)
+
+
+def slot_fill():
+    n = assets.fbm(256, RNG, 3, 32)[:16, :16]
+    t = 0.85 + n * 0.25
+    return np.stack([128 * t, 90 * t, 52 * t], axis=-1)
+
+
+# Coins 5x5 du cadre (contour K, reflet W, ombre S, fond B, transparent .), même géométrie que l'interface du jeu.
+CORNERS = {
+    "tl": ["..KKK", ".KWWW", "KWWWW", "KWWWB", "KWWBB"],
+    "tr": ["KK...", "WWK..", "WWBK.", "BBSSK", "BBSSK"],
+    "bl": ["KWWBB", "KWWBB", ".KBSS", "..KSS", "...KK"],
+    "br": ["BBSSK", "BSSSK", "SSSSK", "SSSK.", "KKK.."],
+}
+
+
+def panel(img, alpha, x0, y0, w, h):
+    """Cadre de panneau : contour 1 px, reflet 2 px en haut et à gauche, ombre 2 px en bas et à droite."""
+    x1, y1 = x0 + w - 1, y0 + h - 1
+    img[y0:y1 + 1, x0:x1 + 1] = parchment_fill(w, h)
+    alpha[y0:y1 + 1, x0:x1 + 1] = 255
+    img[y0, x0:x1 + 1] = OUTLINE
+    img[y1, x0:x1 + 1] = OUTLINE
+    img[y0:y1 + 1, x0] = OUTLINE
+    img[y0:y1 + 1, x1] = OUTLINE
+    img[y0 + 1:y0 + 3, x0 + 1:x1 - 2] = LIGHT
+    img[y0 + 1:y1 - 2, x0 + 1:x0 + 3] = LIGHT
+    img[y1 - 2:y1, x0 + 3:x1] = SHADOW
+    img[y0 + 3:y1, x1 - 2:x1] = SHADOW
+    colors = {"K": OUTLINE, "W": LIGHT, "S": SHADOW}
+    for key, (cx, cy) in {"tl": (x0, y0), "tr": (x1 - 4, y0), "bl": (x0, y1 - 4), "br": (x1 - 4, y1 - 4)}.items():
+        for dy, row in enumerate(CORNERS[key]):
+            for dx, ch in enumerate(row):
+                if ch == ".":
+                    alpha[cy + dy, cx + dx] = 0
+                elif ch in colors:
+                    img[cy + dy, cx + dx] = colors[ch]
+
+
+def slot(img, x, y):
+    img[y, x:x + 18] = SLOT_DARK
+    img[y:y + 18, x] = SLOT_DARK
+    img[y + 17, x + 1:x + 18] = SLOT_LIGHT
+    img[y + 1:y + 18, x + 17] = SLOT_LIGHT
+    fill = slot_fill()
+    img[y + 1:y + 17, x + 1:x + 17] = fill
+    img[y, x + 17] = fill.mean(axis=(0, 1))
+    img[y + 17, x] = fill.mean(axis=(0, 1))
+
+
+def chest_gui():
+    img = np.zeros((256, 256, 3))
+    alpha = np.zeros((256, 256), dtype=np.uint8)
+    panel(img, alpha, 0, 0, 176, 222)
+    for row in range(6):
+        for col in range(9):
+            slot(img, 7 + col * 18, 17 + row * 18)
+    for row in range(3):
+        for col in range(9):
+            slot(img, 7 + col * 18, 139 + row * 18)
+    for col in range(9):
+        slot(img, 7 + col * 18, 197)
+    rgba = np.dstack([np.clip(img, 0, 255).astype(np.uint8), alpha])
+    return Image.fromarray(rgba, "RGBA")
+
+
+# --------------------------------------------------------------------------- icône du pack
+
+def pack_icon():
+    leather = Image.open(ROOT / "public" / "assets" / "leather.png").convert("RGBA").resize((128, 128))
+    gem = sprite(assets.ICONS["gem"], 7)
+    leather.alpha_composite(gem, (8, 15))
+    return leather
+
+
+# --------------------------------------------------------------------------- zip déterministe
+
+def png_bytes(im):
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
+def build():
+    files = {
+        "pack.mcmeta": (json.dumps(MCMETA, indent=2, ensure_ascii=False) + "\n").encode(),
+        "pack.png": png_bytes(pack_icon()),
+        "assets/minecraft/textures/item/emerald.png": png_bytes(sprite(assets.ICONS["gem"])),
+        "assets/minecraft/textures/gui/container/generic_54.png": png_bytes(chest_gui()),
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    target = OUT / "bixbite-pack.zip"
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name in sorted(files):
+            info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, files[name])
+    # aperçus pour la page /pack du site
+    preview = ROOT / "public" / "assets" / "pack"
+    preview.mkdir(parents=True, exist_ok=True)
+    chest_gui().crop((0, 0, 176, 222)).save(preview / "chest.png", optimize=True)
+    sprite(assets.ICONS["gem"]).save(preview / "gem.png", optimize=True)
+    sha1 = hashlib.sha1(target.read_bytes()).hexdigest()
+    print("écrit", target.relative_to(ROOT), target.stat().st_size, "octets, sha1", sha1)
+    return files
+
+
+if __name__ == "__main__":
+    build()

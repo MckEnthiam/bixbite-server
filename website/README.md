@@ -15,3 +15,7 @@ Site statique (public/) et une fonction serverless (api/status.js) qui interroge
 ## Assets
 
 Tout est généré par `tools/generate-assets.py` (numpy, Pillow) : textures pierre, bois, parchemin, cuir, bannière pixel art, icônes 16x16 en SVG. Le logo est `public/assets/logo.svg`.
+
+## Resource pack
+
+`python3 tools/build-pack.py` (après `generate-assets.py`) produit `public/pack/bixbite-pack.zip` et les aperçus de la page `/pack`. Côté serveur : `resource-pack.url` = l'adresse publique du zip.
