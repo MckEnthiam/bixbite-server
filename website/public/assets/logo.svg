@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a98"/><stop offset="1" stop-color="#e02440"/></linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8283f"/><stop offset="1" stop-color="#8a0818"/></linearGradient>
+    <linearGradient id="r" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a80c22"/><stop offset="1" stop-color="#4a0010"/></linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a60"/><stop offset="1" stop-color="#9a0a20"/></linearGradient>
+  </defs>
+  <polygon points="16,8 48,8 60,24 4,24" fill="#3a0008"/>
+  <polygon points="18,10 46,10 56,23 8,23" fill="url(#t)"/>
+  <polygon points="18,10 28,10 22,23 8,23" fill="#ffc2ca" opacity=".55"/>
+  <polygon points="4,24 32,60 22,24" fill="url(#l)"/>
+  <polygon points="22,24 42,24 32,60" fill="url(#m)"/>
+  <polygon points="42,24 60,24 32,60" fill="url(#r)"/>
+  <polygon points="4,24 60,24 32,60" fill="none" stroke="#2a0006" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="16,8 48,8 60,24 4,24" fill="none" stroke="#2a0006" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="12,27 19,27 27,46" fill="#fff" opacity=".35"/>
+</svg>

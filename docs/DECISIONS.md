@@ -449,3 +449,12 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 - Objectif et récompense par type dans `missions.types` ; la récompense (Bixbite) est versée au trésor de la faction dès que la mission est accomplie, avec message et son pour les membres en ligne.
 - Menu « Missions de la semaine » dans `/f` (et `/f missions`) : barre de progression en caractères simples, lisible sur tous les clients.
 - Persistance : `missions.json` (semaine + missions par faction), écrit toutes les 30 s si modifié, à chaque mission accomplie et à l'arrêt. Une faction dissoute perd ses missions.
+
+---
+
+## 22. Site web vitrine (website/)
+
+- Node sans dépendance, déployable sur Vercel (Root Directory `website`) : pages statiques dans `public/`, une fonction `api/status.js` qui fait un Server List Ping en TCP (`lib/ping.js`) sur `MC_HOST`/`MC_PORT`, `server.js` pour le développement local.
+- Contenu : adresse à copier, état en direct, déroulé d'une semaine, fonctionnalités, FAQ, règlement. PAS de classement (règle : leaderboard en jeu uniquement) ni de lien Discord tant qu'il n'existe pas.
+- Style skeuomorphe (bois, pierre, cuir cousu, parchemin, laiton, boutons vitrés), rouge Bixbite. Assets faits maison par `tools/generate-assets.py`, aucune police ni image externe.
+- L'adresse `play.bixbite.fr` est provisoire : à remplacer dans `public/js/site.js`.

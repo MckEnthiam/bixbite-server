@@ -1,0 +1,14 @@
+{
+  "name": "bixbite-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site du serveur Minecraft Bixbite",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "assets": "python3 tools/generate-assets.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

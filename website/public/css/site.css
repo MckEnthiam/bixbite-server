@@ -1,0 +1,377 @@
+/* Bixbite : pierre, bois, cuir, parchemin et laiton. Aucune police externe. */
+
+* { box-sizing: border-box; }
+
+html { background: #1b1416 url("../assets/stone.png") repeat; }
+
+body {
+  margin: 0;
+  color: #2a1a12;
+  font: 17px/1.5 Georgia, "Times New Roman", serif;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55) 100%);
+  min-height: 100vh;
+}
+
+a { color: #8e0f22; }
+
+img.px { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+.wrap { width: min(1040px, 100% - 32px); margin: 0 auto; }
+
+/* ------------------------------------------------------------------ en-tête en bois */
+
+.topbar {
+  background: url("../assets/wood.png") repeat-x 0 0 / 256px;
+  border-bottom: 3px solid #241208;
+  box-shadow: 0 2px 0 #7a4a24 inset, 0 -2px 0 rgba(0, 0, 0, 0.4) inset, 0 6px 14px rgba(0, 0, 0, 0.7);
+  position: relative;
+  z-index: 2;
+}
+
+.topbar .wrap { display: flex; align-items: center; gap: 24px; min-height: 78px; }
+
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo img { width: 46px; height: 46px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.6)); }
+.logo span {
+  font: bold 30px/1 Georgia, serif;
+  letter-spacing: 3px;
+  color: #e9c98f;
+  text-shadow: 0 -1px 0 #2a1408, 0 1px 0 #f7e2b4, 0 3px 4px rgba(0, 0, 0, 0.7);
+}
+
+.nav { margin-left: auto; display: flex; gap: 6px; }
+.nav a {
+  padding: 8px 16px;
+  font-weight: bold;
+  color: #f1dcb4;
+  text-decoration: none;
+  text-shadow: 0 -1px 0 #1a0c04;
+  border: 1px solid #2c160a;
+  border-radius: 5px;
+  background: linear-gradient(#8a5a30, #5d3818);
+  box-shadow: 0 1px 0 rgba(255, 220, 170, 0.35) inset, 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+.nav a:hover { background: linear-gradient(#9c6a3a, #6a4220); }
+.nav a:active, .nav a.on {
+  background: linear-gradient(#4a2c12, #6a4220);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7) inset;
+}
+
+/* ------------------------------------------------------------------ bannière */
+
+.banner {
+  position: relative;
+  border-bottom: 4px solid #120808;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
+  background: #3a0e18;
+}
+.banner img { display: block; width: 100%; height: 340px; object-fit: cover; object-position: 30% 80%; }
+.banner .plate {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ plaque de cuir cousue */
+
+.leather {
+  position: relative;
+  padding: 26px 30px;
+  color: #f6e3c4;
+  background: url("../assets/leather.png") repeat;
+  border-radius: 10px;
+  border: 1px solid #2a0408;
+  box-shadow: 0 1px 0 rgba(255, 150, 150, 0.25) inset, 0 -2px 6px rgba(0, 0, 0, 0.5) inset, 0 10px 22px rgba(0, 0, 0, 0.75);
+}
+.leather::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 2px dashed rgba(240, 210, 170, 0.55);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.leather h2, .leather h3 {
+  margin: 0 0 10px;
+  color: #ffe9c8;
+  text-shadow: 0 -1px 0 #3a0008, 0 2px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* rivets de laiton */
+.rivets { position: absolute; inset: 0; pointer-events: none; }
+.rivets i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c0, #c99a3a 45%, #6a4a10 90%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.rivets i:nth-child(1) { top: -5px; left: -5px; }
+.rivets i:nth-child(2) { top: -5px; right: -5px; }
+.rivets i:nth-child(3) { bottom: -5px; left: -5px; }
+.rivets i:nth-child(4) { bottom: -5px; right: -5px; }
+
+/* ------------------------------------------------------------------ bloc « rejoindre » */
+
+.join { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 26px; margin: 44px auto; }
+
+.ip-row { display: flex; gap: 10px; align-items: stretch; margin: 14px 0 10px; }
+.ip {
+  flex: 1;
+  padding: 12px 16px;
+  font: bold 22px/1.2 "Courier New", monospace;
+  color: #3fff6a;
+  letter-spacing: 1px;
+  background: linear-gradient(#050805, #0f1a10);
+  border: 2px solid #0a0a0a;
+  border-radius: 6px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.9) inset, 0 1px 0 rgba(255, 255, 255, 0.15);
+  text-shadow: 0 0 6px rgba(63, 255, 106, 0.6);
+  user-select: all;
+}
+
+/* bouton gemme : rouge vitré, reflet en haut */
+.btn {
+  position: relative;
+  display: inline-block;
+  padding: 12px 24px;
+  font: bold 18px/1 Georgia, serif;
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 -1px 0 #4a0010;
+  cursor: pointer;
+  border: 1px solid #4a0010;
+  border-radius: 8px;
+  background: linear-gradient(#f04a5e 0%, #c4122d 48%, #9a0a20 52%, #c01830 100%);
+  box-shadow: 0 1px 0 rgba(255, 200, 200, 0.7) inset, 0 4px 0 #5a0614, 0 6px 10px rgba(0, 0, 0, 0.6);
+  transition: transform 0.05s;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(255, 200, 200, 0.5) inset, 0 1px 0 #5a0614, 0 2px 4px rgba(0, 0, 0, 0.6); }
+.btn.big { padding: 18px 46px; font-size: 26px; letter-spacing: 2px; }
+
+.copied { min-height: 1.4em; color: #ffd38a; font-style: italic; }
+
+/* écran d'état : verre bombé sur boîtier métal */
+.status {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border-radius: 12px;
+  background: linear-gradient(#6d6f73, #3c3e42);
+  border: 1px solid #1a1a1c;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 22px rgba(0, 0, 0, 0.75);
+  color: #e6e8ea;
+}
+.status h3 { margin: 0 0 12px; text-shadow: 0 -1px 0 #000; }
+.screen {
+  position: relative;
+  padding: 18px;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 30%, #23361f, #0a120a 80%);
+  border: 3px solid #1b1b1b;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9) inset;
+  font: 18px/1.6 "Courier New", monospace;
+  color: #8dff8a;
+  text-shadow: 0 0 5px rgba(120, 255, 120, 0.6);
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 22px;
+}
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%),
+    repeating-linear-gradient(rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+.lamp {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  border: 1px solid #000;
+  background: radial-gradient(circle at 35% 30%, #fff, #777 40%, #333);
+}
+.lamp.on { background: radial-gradient(circle at 35% 30%, #eaffea, #3fd14a 40%, #0d5a14); box-shadow: 0 0 10px #3fd14a; }
+.lamp.off { background: radial-gradient(circle at 35% 30%, #ffe0e0, #d12a3a 40%, #5a0a14); box-shadow: 0 0 10px #d12a3a; }
+
+/* ------------------------------------------------------------------ titres gravés */
+
+.engraved {
+  display: table;
+  margin: 56px auto 24px;
+  padding: 10px 34px;
+  font: bold 26px/1.1 Georgia, serif;
+  letter-spacing: 2px;
+  color: #3e2a08;
+  text-shadow: 0 1px 0 rgba(255, 245, 200, 0.7), 0 -1px 0 rgba(60, 30, 0, 0.5);
+  border: 1px solid #4a3006;
+  border-radius: 4px;
+  background: linear-gradient(#f3d98a, #c99a3a 50%, #a8791e 51%, #d8b25a);
+  box-shadow: 0 1px 0 rgba(255, 250, 220, 0.8) inset, 0 -2px 3px rgba(80, 40, 0, 0.4) inset, 0 6px 12px rgba(0, 0, 0, 0.7);
+  position: relative;
+}
+.engraved::before, .engraved::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #8a6418 60%, #3a2606);
+}
+.engraved::before { left: 10px; }
+.engraved::after { right: 10px; }
+
+/* ------------------------------------------------------------------ cartes parchemin */
+
+.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px 18px; }
+
+.card {
+  position: relative;
+  padding: 20px 18px 18px;
+  background: url("../assets/parchment.png") repeat;
+  border-radius: 3px;
+  box-shadow: 0 0 30px rgba(120, 80, 30, 0.45) inset, 0 8px 14px rgba(0, 0, 0, 0.6);
+  transform: rotate(var(--tilt, 0deg));
+}
+.card:nth-child(3n + 1) { --tilt: -0.6deg; }
+.card:nth-child(3n + 2) { --tilt: 0.5deg; }
+.card:nth-child(4n) { --tilt: -0.3deg; }
+/* punaise */
+.card::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9aa6, #c4122d 45%, #4a0010 95%);
+  box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.55);
+}
+.card img { display: block; width: 48px; height: 48px; margin: 4px auto 10px; filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.25)); }
+.card { text-align: center; }
+.card h3 { margin: 0 0 6px; font-size: 19px; color: #5a0a16; }
+.card p { margin: 0; font-size: 15px; clear: none; }
+
+/* ------------------------------------------------------------------ déroulé de la semaine */
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.75);
+}
+.week div {
+  padding: 18px;
+  background: url("../assets/wood.png") 0 0 / 256px;
+  color: #f4e0bc;
+  border-right: 2px solid #241208;
+  box-shadow: 1px 0 0 rgba(255, 210, 160, 0.2) inset;
+}
+.week div:last-child { border-right: 0; }
+.week b {
+  display: block;
+  font-size: 28px;
+  color: #ffcf7a;
+  text-shadow: 0 -1px 0 #2a1408, 0 2px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* ------------------------------------------------------------------ FAQ */
+
+.faq details {
+  margin-bottom: 10px;
+  background: url("../assets/parchment.png");
+  border: 1px solid #6a4a22;
+  border-radius: 6px;
+  box-shadow: 0 0 18px rgba(120, 80, 30, 0.4) inset, 0 4px 8px rgba(0, 0, 0, 0.55);
+}
+.faq summary {
+  padding: 14px 18px;
+  font-weight: bold;
+  color: #4a0a14;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: "+"; display: inline-block; width: 22px; color: #8e0f22; }
+.faq details[open] summary::before { content: "-"; }
+.faq details p { margin: 0; padding: 0 18px 16px 40px; }
+
+/* ------------------------------------------------------------------ règlement */
+
+.scroll {
+  max-width: 760px;
+  margin: 40px auto;
+  padding: 40px 54px;
+  background: url("../assets/parchment.png");
+  border-radius: 4px;
+  box-shadow: 0 0 60px rgba(110, 70, 20, 0.55) inset, 0 14px 28px rgba(0, 0, 0, 0.8);
+  position: relative;
+}
+.scroll::before, .scroll::after {
+  content: "";
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  height: 22px;
+  border-radius: 11px;
+  background: linear-gradient(#a8743c, #5a3414 60%, #3a2008);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
+}
+.scroll::before { top: -11px; }
+.scroll::after { bottom: -11px; }
+.scroll h1 { margin-top: 0; text-align: center; color: #5a0a16; font-size: 36px; }
+.scroll h2 { color: #5a0a16; border-bottom: 1px solid rgba(90, 10, 22, 0.35); padding-bottom: 4px; }
+.scroll li { margin-bottom: 6px; }
+
+/* ------------------------------------------------------------------ appel final et pied de page */
+
+.cta { margin: 60px auto; text-align: center; }
+
+.footer {
+  margin-top: 60px;
+  padding: 22px 0;
+  background: url("../assets/wood.png") 0 0 / 256px;
+  border-top: 3px solid #241208;
+  box-shadow: 0 2px 0 #7a4a24 inset;
+  color: #e3c89a;
+  font-size: 14px;
+  text-shadow: 0 -1px 0 #1a0c04;
+}
+.footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.footer a { color: #ffd38a; }
+
+/* ------------------------------------------------------------------ petits écrans */
+
+@media (max-width: 1000px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .topbar .wrap { flex-wrap: wrap; padding: 10px 0; }
+  .nav { margin-left: 0; }
+  .join { grid-template-columns: minmax(0, 1fr); }
+  .ip { font-size: 17px; padding: 12px 10px; min-width: 0; overflow-wrap: anywhere; }
+  .leather { padding: 22px 18px; }
+  .engraved { font-size: 20px; padding: 8px 26px; }
+  .cards { grid-template-columns: 1fr 1fr; }
+  .week { grid-template-columns: 1fr 1fr; }
+  .banner img { height: 220px; }
+  .scroll { padding: 30px 22px; }
+}
