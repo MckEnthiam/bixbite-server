@@ -163,7 +163,12 @@ public final class ResourcePackService implements Listener {
         if (event.getStatus() == PlayerResourcePackStatusEvent.Status.DECLINED) {
             if (required()) {
                 // Les clients 1.17+ se déconnectent d'eux-mêmes ; les plus anciens n'ont pas cette option.
-                event.getPlayer().kick(Component.text("Le pack de ressources Bixbite est requis sur ce serveur.", NamedTextColor.RED));
+                // Un refus est mémorisé par le client (« Désactivé ») : il refusera ensuite tout seul, d'où la marche à suivre.
+                event.getPlayer().kick(Component.text("Le pack de ressources Bixbite est requis.", NamedTextColor.RED)
+                        .append(Component.newline()).append(Component.newline())
+                        .append(Component.text("Liste des serveurs > sélectionne Bixbite > Modifier", NamedTextColor.WHITE))
+                        .append(Component.newline())
+                        .append(Component.text("Packs de ressources du serveur : Activé", NamedTextColor.GOLD)));
                 return;
             }
             event.getPlayer().sendMessage(Component.text("Pack refusé. /pack pour le réactiver.", NamedTextColor.GRAY));
