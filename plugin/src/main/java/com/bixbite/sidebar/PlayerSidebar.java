@@ -92,11 +92,13 @@ public final class PlayerSidebar {
                 Score score = objective.getScore(entryKey);
                 score.setScore(scoreValue);
 
-                // Rendu hybride : customName pour les clients 1.20.3+, team privée pour les anciens
+                // Texte porté uniquement par la team privée (prefix + suffix), lu par toutes les versions.
+                // Le customName est vide : un client 1.20.3+ affiche prefix + customName + suffix,
+                // y remettre le texte le doublerait.
                 Team team = lineTeams.computeIfAbsent(i, index -> registerLineTeam(index, entryKey));
 
                 Component lineComponent = parseAndTruncate(renderedLine);
-                score.customName(lineComponent);
+                score.customName(Component.empty());
                 score.numberFormat(NumberFormat.blank());
                 LegacyLineSplitter.Parts parts = LegacyLineSplitter.split(lineComponent);
                 team.prefix(parts.prefix());
