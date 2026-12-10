@@ -62,6 +62,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "territory" -> handleTerritory(sender, args);
             case "zone" -> handleZone(sender, args);
             case "level" -> handleLevel(sender, args);
+            case "bounty" -> handleBounty(sender, args);
             default -> sendHelp(sender);
         }
         return true;
@@ -87,6 +88,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite zone create <nom> <rayon> | delete|reset <nom> | list", NamedTextColor.RED)
                 .append(Component.text(" : Zones à capturer (centrées sur vous)", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite bounty clear <joueur>", NamedTextColor.RED)
+                .append(Component.text(" : Retire la prime d'un joueur", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite level set <faction> <niveau>", NamedTextColor.RED)
                 .append(Component.text(" : Force le niveau d'une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite join <joueur> <faction>", NamedTextColor.RED)
@@ -462,6 +465,18 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void handleBounty(CommandSender sender, String[] args) {
+        if (args.length < 3 || !args[1].equalsIgnoreCase("clear")) {
+            sender.sendMessage(Component.text("Usage : /bixbite bounty clear <joueur>", NamedTextColor.RED));
+            return;
+        }
+        OfflinePlayer target = Bukkit.getOfflinePlayer(args[2]);
+        long removed = com.bixbite.BixbitePlugin.getInstance().getBountyManager().clear(target.getUniqueId());
+        sender.sendMessage(removed > 0
+                ? Component.text("Prime de " + removed + " Bixbite retirée (non remboursée).", NamedTextColor.GREEN)
+                : Component.text("Aucune prime sur ce joueur.", NamedTextColor.GRAY));
+    }
+
     private void handleLevel(CommandSender sender, String[] args) {
         if (args.length < 4 || !args[1].equalsIgnoreCase("set") || factionManager.getFaction(args[2]) == null) {
             sender.sendMessage(Component.text("Usage : /bixbite level set <idFaction> <niveau>", NamedTextColor.RED));
@@ -568,7 +583,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "zone", "level")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "zone", "level", "bounty")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }

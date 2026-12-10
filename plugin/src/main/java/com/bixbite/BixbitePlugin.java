@@ -27,6 +27,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.zone.ZoneManager zoneManager;
     private com.bixbite.progression.FactionLevels factionLevels;
     private com.bixbite.progression.FactionChestManager chestManager;
+    private com.bixbite.bounty.BountyManager bountyManager;
     private static final int CONFIG_VERSION = 3;
 
     public static BixbitePlugin getInstance() {
@@ -72,6 +73,8 @@ public final class BixbitePlugin extends JavaPlugin {
         this.zoneManager.load();
         this.chestManager = new com.bixbite.progression.FactionChestManager(this);
         this.chestManager.load();
+        this.bountyManager = new com.bixbite.bounty.BountyManager(this);
+        this.bountyManager.load();
 
         // Sauvegarde initiale synchrone pour garantir la création des fichiers JSON dès le premier run
         jsonStorage.saveSynchronously(factionManager.createSnapshot(weekManager.getState()));
@@ -102,6 +105,7 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new com.bixbite.territory.TerritoryProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new com.bixbite.territory.TerritoryMoveListener(this), this);
         getServer().getPluginManager().registerEvents(this.chestManager, this);
+        getServer().getPluginManager().registerEvents(this.bountyManager, this);
 
         // 8. Commandes
         PluginCommand fCmd = getCommand("f");
@@ -126,6 +130,13 @@ public final class BixbitePlugin extends JavaPlugin {
         PluginCommand bossbarCmd = getCommand("bossbar");
         if (bossbarCmd != null) {
             bossbarCmd.setExecutor(new com.bixbite.command.BossbarCommand());
+        }
+
+        PluginCommand bountyCmd = getCommand("prime");
+        if (bountyCmd != null) {
+            com.bixbite.command.BountyCommand bountyCommand = new com.bixbite.command.BountyCommand();
+            bountyCmd.setExecutor(bountyCommand);
+            bountyCmd.setTabCompleter(bountyCommand);
         }
 
         PluginCommand zonesCmd = getCommand("zones");
@@ -178,6 +189,9 @@ public final class BixbitePlugin extends JavaPlugin {
         if (chestManager != null) {
             chestManager.closeAll();
             chestManager.saveSync();
+        }
+        if (bountyManager != null) {
+            bountyManager.saveSync();
         }
         if (zoneManager != null) {
             zoneManager.stop();
@@ -278,5 +292,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.progression.FactionChestManager getChestManager() {
         return chestManager;
+    }
+
+    public com.bixbite.bounty.BountyManager getBountyManager() {
+        return bountyManager;
     }
 }

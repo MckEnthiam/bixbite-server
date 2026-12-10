@@ -373,3 +373,12 @@ Ce document consigne les choix de conception, règles de design et formules math
 - **Persistance** : `chests.json`, faction -> (numéro de case -> objet sérialisé en base64 avec `ItemStack.serializeAsBytes`, format officiel Paper qui survit aux mises à jour de version). Écriture à chaque fermeture du coffre et à l'arrêt (les coffres ouverts sont fermés d'abord). Un objet illisible est ignoré avec un avertissement, sans bloquer le reste.
 - **Changement de faction** : le coffre de l'ancienne faction est fermé immédiatement (`onPlayerFactionChanged`).
 - **Dissolution** : le contenu du coffre est perdu avec la faction (comme le trésor). Limite connue : le message de confirmation de départ du dernier membre ne mentionne que le trésor.
+
+---
+
+## 16. Phase 7d - Primes
+
+- `/prime <joueur> <montant>` : le joueur paie en Bixbite **physiques** de son inventaire (pas le trésor de faction) pour mettre une prime sur un joueur connu du serveur (en ligne ou non). Les primes se cumulent. Annonce publique. Impossible sur soi-même.
+- `/prime` (alias `/primes`, `/bounty`) : les 10 plus fortes primes.
+- **Récupération** : à la mort de la cible tuée par un autre joueur, le tueur reçoit la prime en Bixbite physiques (`Currency.giveOrDrop` : ce qui ne rentre pas tombe au sol). N'importe quel tueur, même de la même faction : la prime a été payée, aucun Bixbite n'est créé, il n'y a donc rien à exploiter (et aucune règle anti-farm, conformément aux décisions fixées).
+- Persistance : `bounties.json` (UUID -> montant). Admin : `/bixbite bounty clear <joueur>` (prime retirée, non remboursée).

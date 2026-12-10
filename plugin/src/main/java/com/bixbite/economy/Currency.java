@@ -132,6 +132,22 @@ public final class Currency {
     }
 
     /**
+     * Donne `amount` Bixbites au joueur ; ce qui ne rentre pas dans l'inventaire tombe à ses pieds.
+     * Utilisé quand le gain ne peut pas être refusé (prime récupérée en combat).
+     */
+    public void giveOrDrop(Player player, long amount) {
+        long remaining = amount;
+        while (remaining > 0) {
+            int stack = (int) Math.min(remaining, 64L);
+            for (ItemStack leftover : player.getInventory().addItem(create(stack)).values()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), leftover);
+            }
+            remaining -= stack;
+        }
+        player.updateInventory();
+    }
+
+    /**
      * Retire `amount` Bixbites de l'inventaire du joueur.
      * Renvoie true si le montant a été entièrement retiré, false sinon (aucun retrait).
      */
