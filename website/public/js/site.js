@@ -4,15 +4,15 @@ const SERVER_ADDRESS = "play.bixbite.fr";
 document.querySelectorAll("[data-ip]").forEach((el) => (el.textContent = SERVER_ADDRESS));
 
 document.querySelectorAll("[data-copy]").forEach((button) => {
+  const label = button.textContent;
   button.addEventListener("click", async () => {
-    const note = document.querySelector(".copied");
     try {
       await navigator.clipboard.writeText(SERVER_ADDRESS);
-      if (note) note.textContent = "Adresse copiée.";
+      button.textContent = "Copié";
     } catch {
-      if (note) note.textContent = "Copie impossible, sélectionne l'adresse à la main.";
+      button.textContent = "Échec";
     }
-    setTimeout(() => note && (note.textContent = ""), 2500);
+    setTimeout(() => (button.textContent = label), 1500);
   });
 });
 
@@ -23,8 +23,8 @@ if (notice) {
     notice.classList.toggle("lit", !!on);
     notice.querySelector(".lantern").src = `/assets/icons/lantern_${on ? "on" : "off"}.svg`;
     notice.querySelector("div").innerHTML = on
-      ? `<b>Ouvert</b><span>${s.players} / ${s.max} joueurs</span>`
-      : `<b>Fermé</b><span>Le serveur est hors ligne.</span>`;
+      ? `<b>Ouvert</b><span>${s.players} / ${s.max}</span>`
+      : `<b>Fermé</b>`;
   };
   fetch("/api/status").then((r) => r.json()).then(show).catch(() => show(null));
 }

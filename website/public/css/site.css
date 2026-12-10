@@ -143,9 +143,10 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* ------------------------------------------------------------------ bloc « rejoindre » */
 
+.join .leather { display: flex; flex-direction: column; justify-content: center; }
 .join { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 26px; margin: 44px auto; }
 
-.ip-row { display: flex; gap: 10px; align-items: stretch; margin: 14px 0 10px; }
+.ip-row { display: flex; gap: 10px; align-items: stretch; margin: 16px 0 4px; }
 .ip {
   flex: 1;
   min-width: 0;
@@ -183,7 +184,6 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(255, 200, 200, 0.5) inset, 0 1px 0 #5a0614, 0 2px 4px rgba(0, 0, 0, 0.6); }
 .btn.big { padding: 18px 46px; font-size: 26px; letter-spacing: 2px; }
 
-.copied { min-height: 1.4em; color: #ffd38a; font-style: italic; }
 
 /* état : cadre de bois, avis sur parchemin, lanterne */
 .status {
@@ -212,7 +212,7 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 .notice.lit .lantern { filter: drop-shadow(0 0 10px rgba(255, 190, 80, 0.9)); }
 .notice b { display: block; font-size: 26px; color: #5a0a16; }
 .notice.lit b { color: #2f5a12; }
-.notice span { font-style: italic; }
+.notice span { font-size: 20px; }
 
 /* ------------------------------------------------------------------ titres gravés */
 
@@ -390,7 +390,7 @@ h1.engraved { margin-top: 44px; font-size: 30px; }
   font-size: 14px;
   text-shadow: 0 -1px 0 #1a0c04;
 }
-.footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.footer .wrap { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
 .footer a { color: #ffd38a; }
 
 /* ------------------------------------------------------------------ petits écrans */
