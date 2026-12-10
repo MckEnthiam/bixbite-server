@@ -26,6 +26,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.territory.ClaimManager claimManager;
     private com.bixbite.zone.ZoneManager zoneManager;
     private com.bixbite.progression.FactionLevels factionLevels;
+    private com.bixbite.progression.FactionChestManager chestManager;
     private static final int CONFIG_VERSION = 3;
 
     public static BixbitePlugin getInstance() {
@@ -69,6 +70,8 @@ public final class BixbitePlugin extends JavaPlugin {
         this.claimManager.load();
         this.zoneManager = new com.bixbite.zone.ZoneManager(this);
         this.zoneManager.load();
+        this.chestManager = new com.bixbite.progression.FactionChestManager(this);
+        this.chestManager.load();
 
         // Sauvegarde initiale synchrone pour garantir la création des fichiers JSON dès le premier run
         jsonStorage.saveSynchronously(factionManager.createSnapshot(weekManager.getState()));
@@ -98,6 +101,7 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new com.bixbite.listener.CurrencyListener(this), this);
         getServer().getPluginManager().registerEvents(new com.bixbite.territory.TerritoryProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new com.bixbite.territory.TerritoryMoveListener(this), this);
+        getServer().getPluginManager().registerEvents(this.chestManager, this);
 
         // 8. Commandes
         PluginCommand fCmd = getCommand("f");
@@ -171,6 +175,10 @@ public final class BixbitePlugin extends JavaPlugin {
         if (claimManager != null) {
             claimManager.saveSync();
         }
+        if (chestManager != null) {
+            chestManager.closeAll();
+            chestManager.saveSync();
+        }
         if (zoneManager != null) {
             zoneManager.stop();
             zoneManager.saveSync();
@@ -204,6 +212,13 @@ public final class BixbitePlugin extends JavaPlugin {
     /** Met à jour immédiatement le tag Tab et la Sidebar d'un joueur suite à un changement de faction/rôle. */
     public void onPlayerFactionChanged(org.bukkit.entity.Player player) {
         updatePlayerTabList(player);
+        // Un joueur qui change de faction ne garde pas ouvert le coffre de son ancienne faction
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof com.bixbite.progression.FactionChestHolder chest) {
+            com.bixbite.model.Faction current = factionManager.getFactionOf(player.getUniqueId());
+            if (current == null || !current.id().equals(chest.factionId())) {
+                player.closeInventory();
+            }
+        }
         if (sidebarManager != null) {
             sidebarManager.update(player);
         }
@@ -259,5 +274,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.progression.FactionLevels getFactionLevels() {
         return factionLevels;
+    }
+
+    public com.bixbite.progression.FactionChestManager getChestManager() {
+        return chestManager;
     }
 }

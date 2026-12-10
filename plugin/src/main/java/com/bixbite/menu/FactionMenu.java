@@ -170,6 +170,20 @@ public final class FactionMenu extends Menu {
                 event -> startFactionCreation()
         ));
 
+        // 7b. Slot 30 : Coffre de faction (débloqué par le niveau)
+        if (faction != null) {
+            int chestRows = BixbitePlugin.getInstance().getFactionLevels().chestRows(faction);
+            set(30, new Button(
+                    Items.named(chestRows > 0 ? Material.ENDER_CHEST : Material.CHEST,
+                            Component.text("Coffre de faction", chestRows > 0 ? NamedTextColor.GOLD : NamedTextColor.DARK_GRAY),
+                            Component.text(chestRows > 0 ? chestRows * 9 + " places partagées entre les membres" : "Se débloque au niveau 2", NamedTextColor.GRAY),
+                            Component.text("Raccourci : /f coffre", NamedTextColor.DARK_GRAY),
+                            Component.empty(),
+                            Component.text("▶ Cliquez pour ouvrir", NamedTextColor.YELLOW)),
+                    event -> BixbitePlugin.getInstance().getChestManager().openFor(player)
+            ));
+        }
+
         // 8. Slot 31 : Quitter la faction
         if (faction != null && !faction.isBaseFaction()) {
             boolean isLastMember = faction.memberCount() <= 1;

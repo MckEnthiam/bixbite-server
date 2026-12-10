@@ -362,3 +362,14 @@ Ce document consigne les choix de conception, règles de design et formules math
 - **Avantages** : `levels.claims-per-level` chunks en plus par niveau (3) ; coffre de faction de `levels.chest-rows[niveau]` rangées (0, 3, 4, 5, 6 : pas de coffre au niveau 1).
 - **Qui** : Chef et Officiers (comme le retrait du trésor). Toutes les factions, base comprises : Aurore et Noone n'ont pas de territoire mais peuvent avoir un coffre.
 - **Interface** : bouton « Niveau » du menu `/f` -> `FactionLevelMenu` (avantages de chaque niveau, achat avec confirmation). Annonce aux membres en ligne. Placeholder sidebar `<faction_level>`. Admin : `/bixbite level set <faction> <niveau>`.
+
+---
+
+## 15. Phase 7c - Coffre de faction
+
+- **Accès** : tous les membres de la faction, dès que le niveau le permet (`levels.chest-rows`, 27 places au niveau 2 jusqu'à 54 au niveau 5). `/f coffre` ou bouton « Coffre de faction » du menu `/f`.
+- **Inventaire partagé** : une seule instance d'`Inventory` par faction en mémoire (holder `FactionChestHolder`, qui n'est pas un `Menu` : les objets sont déplaçables). Deux membres qui l'ouvrent en même temps voient et modifient le même contenu, sans duplication possible.
+- **Taille** : recalculée à l'ouverture ; elle grandit avec le niveau et ne rétrécit jamais (si un admin baisse le niveau, aucun objet n'est perdu).
+- **Persistance** : `chests.json`, faction -> (numéro de case -> objet sérialisé en base64 avec `ItemStack.serializeAsBytes`, format officiel Paper qui survit aux mises à jour de version). Écriture à chaque fermeture du coffre et à l'arrêt (les coffres ouverts sont fermés d'abord). Un objet illisible est ignoré avec un avertissement, sans bloquer le reste.
+- **Changement de faction** : le coffre de l'ancienne faction est fermé immédiatement (`onPlayerFactionChanged`).
+- **Dissolution** : le contenu du coffre est perdu avec la faction (comme le trésor). Limite connue : le message de confirmation de départ du dernier membre ne mentionne que le trésor.
