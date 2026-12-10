@@ -146,6 +146,20 @@ public final class FactionMenu extends Menu {
                 event -> new BaseFactionsMenu(player, () -> open(player)).open(player)
         ));
 
+        // 6b. Slot 23 : Niveau de la faction
+        if (faction != null) {
+            long nextCost = BixbitePlugin.getInstance().getFactionLevels().nextCost(faction);
+            set(23, new Button(
+                    Items.named(Material.EXPERIENCE_BOTTLE,
+                            Component.text("Niveau " + faction.level(), NamedTextColor.GOLD),
+                            Component.text(nextCost < 0 ? "Niveau maximal atteint" : "Prochain niveau : " + nextCost + " Bixbite", NamedTextColor.GRAY),
+                            Component.text("Plus de territoire, coffre de faction plus grand", NamedTextColor.GRAY),
+                            Component.empty(),
+                            Component.text("▶ Cliquez pour voir les niveaux", NamedTextColor.YELLOW)),
+                    event -> new FactionLevelMenu(player, faction, () -> open(player)).open(player)
+            ));
+        }
+
         // 7. Slot 24 : Créer une faction
         set(24, new Button(
                 Items.named(Material.EMERALD,

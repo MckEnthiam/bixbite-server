@@ -351,3 +351,14 @@ Ce document consigne les choix de conception, règles de design et formules math
 - **Affichage** : une barre de boss violette par zone, visible seulement des joueurs présents (neutre / capture par X n % / tenue par X / contestée).
 - **Territoire** : une zone ne peut pas être revendiquée (`ClaimManager.setReservedChunks`), les chunks touchés à la création d'une zone sont libérés. Construction interdite à tous dans la zone (`zones.protect-build`), explosions sans effet.
 - **Persistance** : `zones.json` (nom, monde, centre, rayon, faction détentrice). La progression de capture est transitoire (`transient`) et repart de zéro au redémarrage. Une faction dissoute perd ses zones (abonné `addRemovalListener`).
+
+---
+
+## 14. Phase 7b - Niveaux de faction
+
+- **But** : donner un usage durable au Bixbite gagné en fin de semaine. Le trésor finance la montée de niveau.
+- **Modèle** : champ `level` de `Faction`. RÈGLE GSON : absent des anciens fichiers, Gson met 0 ; `level()` renvoie `max(1, level)`, donc 0 = niveau 1. Aucune migration nécessaire.
+- **Coûts** : `levels.upgrade-costs` (100, 300, 700, 1500 par défaut : niveau maximal 5). Le nombre d'entrées fixe le niveau maximal.
+- **Avantages** : `levels.claims-per-level` chunks en plus par niveau (3) ; coffre de faction de `levels.chest-rows[niveau]` rangées (0, 3, 4, 5, 6 : pas de coffre au niveau 1).
+- **Qui** : Chef et Officiers (comme le retrait du trésor). Toutes les factions, base comprises : Aurore et Noone n'ont pas de territoire mais peuvent avoir un coffre.
+- **Interface** : bouton « Niveau » du menu `/f` -> `FactionLevelMenu` (avantages de chaque niveau, achat avec confirmation). Annonce aux membres en ligne. Placeholder sidebar `<faction_level>`. Admin : `/bixbite level set <faction> <niveau>`.

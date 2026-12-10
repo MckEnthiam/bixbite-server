@@ -25,6 +25,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.storage.SaveScheduler saveScheduler;
     private com.bixbite.territory.ClaimManager claimManager;
     private com.bixbite.zone.ZoneManager zoneManager;
+    private com.bixbite.progression.FactionLevels factionLevels;
     private static final int CONFIG_VERSION = 3;
 
     public static BixbitePlugin getInstance() {
@@ -53,6 +54,7 @@ public final class BixbitePlugin extends JavaPlugin {
         this.weekManager = new com.bixbite.week.WeekManager(this);
         this.rankingService = new com.bixbite.ranking.RankingService(this);
         this.saveScheduler = new com.bixbite.storage.SaveScheduler(this);
+        this.factionLevels = new com.bixbite.progression.FactionLevels(this);
 
         // 3. Chargement des données existantes
         com.bixbite.storage.StorageSnapshot loadedSnapshot = jsonStorage.load();
@@ -253,5 +255,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.zone.ZoneManager getZoneManager() {
         return zoneManager;
+    }
+
+    public com.bixbite.progression.FactionLevels getFactionLevels() {
+        return factionLevels;
     }
 }

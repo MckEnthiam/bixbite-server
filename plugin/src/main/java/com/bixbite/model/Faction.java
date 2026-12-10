@@ -22,6 +22,8 @@ public final class Faction {
     private long totalPoints;
     private final boolean isBaseFaction;
     private long createdAtMillis = System.currentTimeMillis();
+    // Niveau de faction (phase 7). Absent des anciens JSON : Gson met 0, lu comme niveau 1 par level().
+    private int level;
     private final Map<UUID, FactionMember> members = new HashMap<>();
 
     public Faction(String id, String displayName, String color, String icon, boolean isBaseFaction) {
@@ -142,6 +144,15 @@ public final class Faction {
         return count;
     }
 
+    /** Niveau de la faction, 1 au minimum (0 dans un ancien fichier = niveau 1). */
+    public int level() {
+        return Math.max(1, level);
+    }
+
+    public void setLevel(int level) {
+        this.level = Math.max(1, level);
+    }
+
     public long createdAtMillis() {
         return createdAtMillis;
     }
@@ -172,6 +183,7 @@ public final class Faction {
         copy.setBixbiteBalance(bixbiteBalance);
         copy.setWeeklyPoints(weeklyPoints);
         copy.setTotalPoints(totalPoints);
+        copy.level = level;
         for (FactionMember member : members.values()) {
             copy.addOrUpdateMember(member.copy());
         }

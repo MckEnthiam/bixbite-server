@@ -265,6 +265,17 @@ zones:
   max-radius: 64
 
 # ==============================================================================
+# Niveaux de faction (phase 7) : achetés avec le trésor par le Chef ou un Officier
+# ==============================================================================
+levels:
+  # Coût en Bixbite pour passer au niveau 2, 3, 4, 5 (nombre d'entrées + 1 = niveau maximal)
+  upgrade-costs: [100, 300, 700, 1500]
+  # Chunks de territoire en plus par niveau au-dessus du niveau 1
+  claims-per-level: 3
+  # Rangées du coffre de faction pour les niveaux 1, 2, 3, 4, 5 (0 = pas de coffre, 6 au maximum)
+  chest-rows: [0, 3, 4, 5, 6]
+
+# ==============================================================================
 # Configuration des événements temporaires
 # ==============================================================================
 events:

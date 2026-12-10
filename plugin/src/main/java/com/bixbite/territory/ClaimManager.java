@@ -106,7 +106,8 @@ public final class ClaimManager {
     public int maxClaimsFor(Faction faction) {
         int base = plugin.getConfig().getInt("territory.claims-base", 4);
         int perMember = plugin.getConfig().getInt("territory.claims-per-member", 2);
-        return Math.max(0, base + perMember * faction.memberCount());
+        int levelBonus = plugin.getFactionLevels() != null ? plugin.getFactionLevels().claimBonus(faction) : 0;
+        return Math.max(0, base + perMember * faction.memberCount() + levelBonus);
     }
 
     public long claimCost() {

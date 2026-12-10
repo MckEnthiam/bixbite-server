@@ -70,6 +70,8 @@ public final class SidebarPlaceholderContext {
             map.put("week_bonus", "");
         }
 
+        map.put("faction_level", faction != null ? String.valueOf(faction.level()) : "1");
+
         // Territoire (Phase 6)
         com.bixbite.territory.ClaimManager claims = BixbitePlugin.getInstance().getClaimManager();
         if (claims != null) {

@@ -61,6 +61,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "treasury" -> handleTreasury(sender, args);
             case "territory" -> handleTerritory(sender, args);
             case "zone" -> handleZone(sender, args);
+            case "level" -> handleLevel(sender, args);
             default -> sendHelp(sender);
         }
         return true;
@@ -86,6 +87,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite zone create <nom> <rayon> | delete|reset <nom> | list", NamedTextColor.RED)
                 .append(Component.text(" : Zones à capturer (centrées sur vous)", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite level set <faction> <niveau>", NamedTextColor.RED)
+                .append(Component.text(" : Force le niveau d'une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite join <joueur> <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Force un joueur à rejoindre une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite leave <joueur>", NamedTextColor.RED)
@@ -459,6 +462,26 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void handleLevel(CommandSender sender, String[] args) {
+        if (args.length < 4 || !args[1].equalsIgnoreCase("set") || factionManager.getFaction(args[2]) == null) {
+            sender.sendMessage(Component.text("Usage : /bixbite level set <idFaction> <niveau>", NamedTextColor.RED));
+            return;
+        }
+        int max = com.bixbite.BixbitePlugin.getInstance().getFactionLevels().maxLevel();
+        int level;
+        try {
+            level = Math.max(1, Math.min(max, Integer.parseInt(args[3])));
+        } catch (NumberFormatException e) {
+            sender.sendMessage(Component.text("Niveau invalide : " + args[3], NamedTextColor.RED));
+            return;
+        }
+        Faction faction = factionManager.getFaction(args[2]);
+        faction.setLevel(level);
+        jsonStorage.saveAsynchronously(factionManager.createSnapshot());
+        com.bixbite.BixbitePlugin.getInstance().getSidebarManager().updateAll();
+        sender.sendMessage(Component.text(faction.displayName() + " est maintenant niveau " + level + ".", NamedTextColor.GREEN));
+    }
+
     private void handleZone(CommandSender sender, String[] args) {
         com.bixbite.zone.ZoneManager zones = com.bixbite.BixbitePlugin.getInstance().getZoneManager();
         String action = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "list";
@@ -545,7 +568,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "zone")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "zone", "level")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }
