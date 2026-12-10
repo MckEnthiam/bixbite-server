@@ -439,3 +439,13 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 - Barre de boss rouge (vie restante) pour tous les joueurs en ligne, y compris ceux qui se connectent pendant le combat.
 - Récompenses : `points-pool` (300) points partagés au prorata des dégâts infligés (projectiles compris), via `award()` ; `kill-bixbite` (30) Bixbite physiques et le titre Tueur de boss pour le coup final ; `experience` (500) XP. Le top 3 des dégâts est annoncé.
 - Retrait sans récompense après `lifetime-minutes` (10). Non persisté : le boss est retiré à l'arrêt du serveur. Admin : `/bixbite boss` (apparition immédiate), `/bixbite boss kill`.
+
+---
+
+## 21. Phase 7h - Missions de faction
+
+- Chaque faction (base comprise) reçoit `missions.per-week` (3) missions tirées parmi 5 types : miner des minerais (blocs `*_ORE` et débris antiques, en survie), éliminer des monstres hostiles, éliminer des joueurs d'une autre faction, tenir une zone (secondes, comptées une fois par seconde pour la faction détentrice, pas par membre), ouvrir des largages.
+- Tirage déterministe (graine = identifiant de faction + numéro de semaine), effectué à la première consultation ou progression de la semaine. Une nouvelle semaine de jeu efface toutes les missions.
+- Objectif et récompense par type dans `missions.types` ; la récompense (Bixbite) est versée au trésor de la faction dès que la mission est accomplie, avec message et son pour les membres en ligne.
+- Menu « Missions de la semaine » dans `/f` (et `/f missions`) : barre de progression en caractères simples, lisible sur tous les clients.
+- Persistance : `missions.json` (semaine + missions par faction), écrit toutes les 30 s si modifié, à chaque mission accomplie et à l'arrêt. Une faction dissoute perd ses missions.

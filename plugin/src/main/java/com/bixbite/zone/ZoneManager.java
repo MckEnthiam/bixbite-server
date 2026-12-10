@@ -215,6 +215,10 @@ public final class ZoneManager {
         zone.setCapturingFactionId(null);
         zone.setCaptureProgress(0);
         zone.setHoldSeconds(zone.holdSeconds() + 1);
+        Faction holder = plugin.getFactionManager().getFaction(zone.ownerFactionId());
+        if (holder != null) {
+            plugin.getMissionManager().progress(holder, com.bixbite.mission.MissionType.HOLD_ZONE, 1);
+        }
         int interval = Math.max(1, plugin.getConfig().getInt("zones.reward-interval-seconds", 60));
         if (zone.holdSeconds() % interval != 0) {
             return;

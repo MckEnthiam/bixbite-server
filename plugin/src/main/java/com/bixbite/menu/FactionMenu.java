@@ -184,6 +184,21 @@ public final class FactionMenu extends Menu {
             ));
         }
 
+        // 7c. Slot 32 : Missions de la semaine
+        if (faction != null) {
+            long done = BixbitePlugin.getInstance().getMissionManager().missionsOf(faction).stream().filter(com.bixbite.mission.Mission::done).count();
+            int total = BixbitePlugin.getInstance().getMissionManager().missionsOf(faction).size();
+            set(32, new Button(
+                    Items.named(Material.WRITABLE_BOOK,
+                            Component.text("Missions de la semaine", NamedTextColor.GOLD),
+                            Component.text(done + " / " + total + " accomplies", NamedTextColor.GRAY),
+                            Component.text("Raccourci : /f missions", NamedTextColor.DARK_GRAY),
+                            Component.empty(),
+                            Component.text("▶ Cliquez pour voir", NamedTextColor.YELLOW)),
+                    event -> new MissionsMenu(player, faction, () -> open(player)).open(player)
+            ));
+        }
+
         // 8. Slot 31 : Quitter la faction
         if (faction != null && !faction.isBaseFaction()) {
             boolean isLastMember = faction.memberCount() <= 1;

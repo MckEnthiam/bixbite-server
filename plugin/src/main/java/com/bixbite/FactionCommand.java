@@ -19,7 +19,7 @@ import java.util.Locale;
 /** /f : ouvre le menu des factions ; raccourcis texte pour le territoire. */
 public final class FactionCommand implements CommandExecutor, TabCompleter {
 
-    private static final List<String> SUBCOMMANDS = List.of("claim", "unclaim", "carte", "coffre");
+    private static final List<String> SUBCOMMANDS = List.of("claim", "unclaim", "carte", "coffre", "missions");
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
@@ -38,7 +38,13 @@ public final class FactionCommand implements CommandExecutor, TabCompleter {
             case "unclaim", "abandonner" -> report(player, plugin.getClaimManager().unclaim(player, ChunkPos.of(player.getLocation())));
             case "carte", "map", "territoire" -> new TerritoryMenu(player, () -> new FactionMenu(player).open(player)).open(player);
             case "coffre", "chest" -> plugin.getChestManager().openFor(player);
-            default -> player.sendMessage(Component.text("Usage : /f [claim | unclaim | carte | coffre]", NamedTextColor.RED));
+            case "missions", "mission" -> {
+                var faction = plugin.getFactionManager().getFactionOf(player.getUniqueId());
+                if (faction != null) {
+                    new com.bixbite.menu.MissionsMenu(player, faction, () -> new FactionMenu(player).open(player)).open(player);
+                }
+            }
+            default -> player.sendMessage(Component.text("Usage : /f [claim | unclaim | carte | coffre | missions]", NamedTextColor.RED));
         }
         return true;
     }

@@ -117,6 +117,7 @@ public final class AirdropManager implements Listener {
         }
         opened.add(location);
         Player player = event.getPlayer();
+        plugin.getMissionManager().progress(player.getUniqueId(), com.bixbite.mission.MissionType.OPEN_AIRDROP, 1);
         int points = plugin.getConfig().getInt("airdrops.open-points", 25);
         if (points > 0) {
             plugin.getPointsManager().award(player, points, PointsReason.AIRDROP);

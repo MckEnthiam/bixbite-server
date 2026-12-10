@@ -31,6 +31,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.event.AirdropManager airdropManager;
     private com.bixbite.title.TitleManager titleManager;
     private com.bixbite.event.WorldBossManager worldBossManager;
+    private com.bixbite.mission.MissionManager missionManager;
     private static final int CONFIG_VERSION = 4;
 
     public static BixbitePlugin getInstance() {
@@ -79,6 +80,8 @@ public final class BixbitePlugin extends JavaPlugin {
         this.chestManager.load();
         this.bountyManager = new com.bixbite.bounty.BountyManager(this);
         this.bountyManager.load();
+        this.missionManager = new com.bixbite.mission.MissionManager(this);
+        this.missionManager.load();
 
         // Sauvegarde initiale synchrone pour garantir la création des fichiers JSON dès le premier run
         jsonStorage.saveSynchronously(factionManager.createSnapshot(weekManager.getState()));
@@ -102,6 +105,7 @@ public final class BixbitePlugin extends JavaPlugin {
         this.airdropManager.start();
         this.worldBossManager = new com.bixbite.event.WorldBossManager(this);
         this.worldBossManager.start();
+        this.missionManager.start();
 
         // 7. Événements et listeners
         this.pointsListener = new com.bixbite.listener.PointsListener(this);
@@ -116,6 +120,7 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(this.bountyManager, this);
         getServer().getPluginManager().registerEvents(this.airdropManager, this);
         getServer().getPluginManager().registerEvents(this.worldBossManager, this);
+        getServer().getPluginManager().registerEvents(new com.bixbite.mission.MissionListener(this), this);
 
         // 8. Commandes
         PluginCommand fCmd = getCommand("f");
@@ -220,6 +225,10 @@ public final class BixbitePlugin extends JavaPlugin {
         }
         if (worldBossManager != null) {
             worldBossManager.stop();
+        }
+        if (missionManager != null) {
+            missionManager.stop();
+            missionManager.saveSync();
         }
         if (zoneManager != null) {
             zoneManager.stop();
@@ -336,5 +345,9 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.event.WorldBossManager getWorldBossManager() {
         return worldBossManager;
+    }
+
+    public com.bixbite.mission.MissionManager getMissionManager() {
+        return missionManager;
     }
 }

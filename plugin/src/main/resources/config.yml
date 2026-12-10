@@ -326,6 +326,19 @@ boss:
   experience: 500
 
 # ==============================================================================
+# Missions de faction (phase 7) : tirées au hasard chaque semaine de jeu
+# ==============================================================================
+missions:
+  per-week: 3
+  # Objectif et récompense (Bixbite versés au trésor) de chaque type
+  types:
+    MINE_ORES: {target: 200, reward: 60}
+    KILL_MOBS: {target: 150, reward: 50}
+    KILL_PLAYERS: {target: 10, reward: 80}
+    HOLD_ZONE: {target: 600, reward: 80}
+    OPEN_AIRDROP: {target: 2, reward: 60}
+
+# ==============================================================================
 # Titres de chat (phase 7) : /titres
 # ==============================================================================
 titles:
