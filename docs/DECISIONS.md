@@ -382,3 +382,14 @@ Ce document consigne les choix de conception, règles de design et formules math
 - `/prime` (alias `/primes`, `/bounty`) : les 10 plus fortes primes.
 - **Récupération** : à la mort de la cible tuée par un autre joueur, le tueur reçoit la prime en Bixbite physiques (`Currency.giveOrDrop` : ce qui ne rentre pas tombe au sol). N'importe quel tueur, même de la même faction : la prime a été payée, aucun Bixbite n'est créé, il n'y a donc rien à exploiter (et aucune règle anti-farm, conformément aux décisions fixées).
 - Persistance : `bounties.json` (UUID -> montant). Admin : `/bixbite bounty clear <joueur>` (prime retirée, non remboursée).
+
+---
+
+## 17. Phase 7e - Largages
+
+- Toutes les `airdrops.interval-minutes` (10), s'il y a au moins `min-players` (2) joueurs en ligne, un coffre apparaît à la surface, à moins de `radius` (500) blocs du spawn du monde `airdrops.world`, dans la bordure du monde, jamais dans un territoire, une zone à capturer ou sur un liquide (20 essais, sinon avertissement console). Coordonnées annoncées dans le chat avec un son.
+- Contenu : table `airdrops.loot` (matériau, min, max, chance) + entre `bixbite-min` et `bixbite-max` Bixbite physiques.
+- Le premier joueur qui ouvre le coffre gagne `open-points` (25) points via `award()` (raison `AIRDROP`), annoncé à tous.
+- Après `despawn-minutes` (5), le coffre est vidé et retiré. Les largages actifs ne sont pas persistés : un coffre encore là à l'arrêt du serveur reste un coffre normal.
+- Admin : `/bixbite airdrop` lance un largage immédiatement. `/bixbite reload` relance la minuterie avec le nouvel intervalle.
+- Matériaux de base uniquement : visibles par tous les clients.

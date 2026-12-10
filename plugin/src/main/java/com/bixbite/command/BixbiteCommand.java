@@ -63,6 +63,12 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "zone" -> handleZone(sender, args);
             case "level" -> handleLevel(sender, args);
             case "bounty" -> handleBounty(sender, args);
+            case "airdrop" -> {
+                org.bukkit.Location drop = com.bixbite.BixbitePlugin.getInstance().getAirdropManager().spawnDrop();
+                sender.sendMessage(drop != null
+                        ? Component.text("Largage lancé en " + drop.getBlockX() + " " + drop.getBlockY() + " " + drop.getBlockZ() + ".", NamedTextColor.GREEN)
+                        : Component.text("Aucun emplacement valide trouvé (voir la console).", NamedTextColor.RED));
+            }
             default -> sendHelp(sender);
         }
         return true;
@@ -88,6 +94,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite zone create <nom> <rayon> | delete|reset <nom> | list", NamedTextColor.RED)
                 .append(Component.text(" : Zones à capturer (centrées sur vous)", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite airdrop", NamedTextColor.RED)
+                .append(Component.text(" : Lance un largage immédiatement", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite bounty clear <joueur>", NamedTextColor.RED)
                 .append(Component.text(" : Retire la prime d'un joueur", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite level set <faction> <niveau>", NamedTextColor.RED)
@@ -108,6 +116,12 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             plugin.getWeekManager().start();
         }
         plugin.getSidebarManager().start(); // valide le layout et reconstruit les sidebars en ligne
+        if (plugin.getAirdropManager() != null) {
+            plugin.getAirdropManager().start(); // nouvel intervalle de largage
+        }
+        if (plugin.getSaveScheduler() != null) {
+            plugin.getSaveScheduler().start();
+        }
         sender.sendMessage(Component.text("Configuration, cycle hebdomadaire, barèmes et sidebars rechargés avec succès.", NamedTextColor.GREEN));
     }
 
@@ -583,7 +597,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "zone", "level", "bounty")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "zone", "level", "bounty", "airdrop")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }

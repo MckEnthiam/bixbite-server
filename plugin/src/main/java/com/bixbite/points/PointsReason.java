@@ -8,7 +8,8 @@ public enum PointsReason {
     DEATH("Mort"),
     COMMAND("Commande administrateur"),
     ZONE_CAPTURE("Capture de zone"),
-    ZONE_HOLD("Zone tenue");
+    ZONE_HOLD("Zone tenue"),
+    AIRDROP("Largage trouvé");
 
     private final String description;
 
