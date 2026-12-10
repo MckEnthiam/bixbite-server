@@ -7,7 +7,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -93,7 +92,7 @@ public final class FlashEventManager {
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.showTitle(Title.title(title, subtitle, Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(3), Duration.ofMillis(700))));
             player.sendMessage(Component.text("Événement : ", NamedTextColor.GOLD).append(title).append(Component.text(" » ", NamedTextColor.DARK_GRAY)).append(subtitle));
-            player.playSound(player.getLocation(), Sound.EVENT_RAID_HORN, 0.5f, 1.2f);
+            com.bixbite.cosmetic.PackSounds.FANFARE.play(player, 0.7f, 1f);
         }
         return chosen;
     }

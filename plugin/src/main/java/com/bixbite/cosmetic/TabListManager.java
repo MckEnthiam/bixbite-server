@@ -41,13 +41,15 @@ public final class TabListManager {
         if (!plugin.getConfig().getBoolean("tablist.enabled", true)) {
             return;
         }
-        Component header = header();
+        Component header = header(false);
+        Component packHeader = header(true);
         for (Player player : Bukkit.getOnlinePlayers()) {
-            player.sendPlayerListHeaderAndFooter(header, footer(player));
+            boolean pack = Glyphs.enabled(player);
+            player.sendPlayerListHeaderAndFooter(pack ? packHeader : header, footer(player, pack));
         }
     }
 
-    private Component header() {
+    private Component header(boolean pack) {
         Component week = Component.empty();
         if (plugin.getWeekManager() != null) {
             week = Component.text("Semaine " + plugin.getWeekManager().getState().weekNumber(), NamedTextColor.GOLD)
@@ -58,7 +60,7 @@ public final class TabListManager {
             }
         }
         Component lines = Component.text()
-                .append(Component.text("B I X B I T E", NamedTextColor.DARK_RED, TextDecoration.BOLD))
+                .append(pack ? Glyphs.icon(Glyphs.LOGO) : Component.text("B I X B I T E", NamedTextColor.DARK_RED, TextDecoration.BOLD))
                 .append(Component.newline())
                 .append(week)
                 .build();
@@ -70,15 +72,21 @@ public final class TabListManager {
         return Component.newline().append(lines).append(Component.newline());
     }
 
-    private Component footer(Player player) {
+    private Component footer(Player player, boolean pack) {
         Faction faction = plugin.getFactionManager().getFactionOf(player.getUniqueId());
         Component line = Component.empty();
         if (faction != null) {
             int rank = plugin.getRankingService().factionRank(faction.id(), RankingService.Mode.WEEKLY);
+            Component rankPart = pack && rank <= 3
+                    ? Component.text("  ").append(Glyphs.medal(rank)).append(Component.text("  "))
+                    : Component.text("  #" + rank + "  ", NamedTextColor.GRAY);
+            Component money = pack
+                    ? Component.text("  ").append(Glyphs.icon(Glyphs.GEM)).append(Component.text(" " + faction.bixbiteBalance(), NamedTextColor.RED))
+                    : Component.text("  " + faction.bixbiteBalance() + " Bixbite", NamedTextColor.RED);
             line = Component.text(faction.displayName(), faction.parseColor())
-                    .append(Component.text("  #" + rank + "  ", NamedTextColor.GRAY))
+                    .append(rankPart)
                     .append(Component.text(faction.weeklyPoints() + " pts", NamedTextColor.WHITE))
-                    .append(Component.text("  " + faction.bixbiteBalance() + " Bixbite", NamedTextColor.RED));
+                    .append(money);
         }
         return Component.newline().append(line).append(Component.newline())
                 .append(Component.text(Bukkit.getOnlinePlayers().size() + " en ligne", NamedTextColor.DARK_GRAY))

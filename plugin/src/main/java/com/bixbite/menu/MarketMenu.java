@@ -84,7 +84,7 @@ public final class MarketMenu extends Menu {
         player.sendMessage(Component.text("Acheté : " + offer.amount() + " x ", NamedTextColor.GREEN)
                 .append(name(offer.material()))
                 .append(Component.text(" (-" + offer.price() + " Bixbite)", NamedTextColor.GREEN)));
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.7f, 1f);
+        com.bixbite.cosmetic.PackSounds.COIN.play(player, 0.8f, 1f);
         plugin.getSidebarManager().update(player);
         open(player);
     }

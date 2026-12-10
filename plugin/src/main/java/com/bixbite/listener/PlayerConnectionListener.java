@@ -24,6 +24,7 @@ public final class PlayerConnectionListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        plugin.getCurrency().refreshModels(event.getPlayer());
         Player player = event.getPlayer();
         FactionManager fm = plugin.getFactionManager();
 

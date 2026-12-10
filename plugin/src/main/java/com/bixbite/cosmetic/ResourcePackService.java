@@ -34,6 +34,8 @@ public final class ResourcePackService implements Listener {
     private volatile String url = "";
     private volatile byte[] hash;
     private PackHttpServer httpServer;
+    /** Joueurs dont le client a confirmé le chargement du pack (icônes et sons autorisés pour eux). */
+    private final java.util.Set<UUID> loaded = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private int embeddedPort = -1;
 
     public ResourcePackService(BixbitePlugin plugin) {
@@ -140,6 +142,10 @@ public final class ResourcePackService implements Listener {
         return plugin.getConfig().getBoolean("resource-pack.required", true);
     }
 
+    public boolean hasPack(UUID playerId) {
+        return loaded.contains(playerId);
+    }
+
     public boolean isAvailable() {
         return hash != null;
     }
@@ -159,7 +165,24 @@ public final class ResourcePackService implements Listener {
     }
 
     @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        loaded.remove(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
     public void onStatus(PlayerResourcePackStatusEvent event) {
+        Player player = event.getPlayer();
+        switch (event.getStatus()) {
+            case SUCCESSFULLY_LOADED -> {
+                loaded.add(player.getUniqueId());
+                welcome(player);
+                return;
+            }
+            case DECLINED, FAILED_DOWNLOAD, FAILED_RELOAD, INVALID_URL, DISCARDED -> loaded.remove(player.getUniqueId());
+            default -> {
+                return;
+            }
+        }
         if (event.getStatus() == PlayerResourcePackStatusEvent.Status.DECLINED) {
             if (required()) {
                 // Les clients 1.17+ se déconnectent d'eux-mêmes ; les plus anciens n'ont pas cette option.
@@ -175,6 +198,15 @@ public final class ResourcePackService implements Listener {
         } else if (event.getStatus() == PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD) {
             event.getPlayer().sendMessage(Component.text("Le pack n'a pas pu être téléchargé.", NamedTextColor.GRAY));
         }
+    }
+
+    /** Écran d'accueil avec le logo du pack, une fois celui-ci chargé. */
+    private void welcome(Player player) {
+        player.showTitle(net.kyori.adventure.title.Title.title(
+                Glyphs.icon(Glyphs.LOGO),
+                Component.text("Bienvenue, " + player.getName(), NamedTextColor.GOLD),
+                net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(400), java.time.Duration.ofMillis(2500), java.time.Duration.ofMillis(800))));
+        PackSounds.FANFARE.play(player, 0.6f, 1.0f);
     }
 
     /** Thread asynchrone : télécharge et renvoie le SHA-1, ou null. */

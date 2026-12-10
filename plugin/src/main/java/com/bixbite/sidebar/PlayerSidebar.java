@@ -71,9 +71,12 @@ public final class PlayerSidebar {
         Map<String, String> placeholders = placeholderContext.resolvePlaceholders();
 
         // 1. Mise à jour du titre si changé
-        String renderedTitle = placeholderContext.apply(titleTemplate, placeholders);
+        boolean pack = com.bixbite.cosmetic.Glyphs.enabled(player);
+        String renderedTitle = (pack ? "pack:" : "") + placeholderContext.apply(titleTemplate, placeholders);
         if (!renderedTitle.equals(lastTitle)) {
-            objective.displayName(MiniMessage.miniMessage().deserialize(renderedTitle));
+            objective.displayName(pack
+                    ? com.bixbite.cosmetic.Glyphs.icon(com.bixbite.cosmetic.Glyphs.LOGO_SMALL)
+                    : MiniMessage.miniMessage().deserialize(renderedTitle));
             lastTitle = renderedTitle;
         }
 

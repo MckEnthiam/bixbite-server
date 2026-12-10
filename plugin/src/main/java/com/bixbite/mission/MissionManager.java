@@ -7,7 +7,6 @@ import com.google.gson.reflect.TypeToken;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -115,7 +114,7 @@ public final class MissionManager {
             Player member = Bukkit.getPlayer(memberId);
             if (member != null) {
                 member.sendMessage(message);
-                member.playSound(member.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.4f);
+                com.bixbite.cosmetic.PackSounds.COIN.play(member, 0.8f, 1f);
                 plugin.getSidebarManager().update(member);
             }
         }

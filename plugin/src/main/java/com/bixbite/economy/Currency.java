@@ -47,6 +47,8 @@ public final class Currency {
 
             // Tag PDC persistant
             meta.getPersistentDataContainer().set(currencyKey, PersistentDataType.STRING, CURRENCY_TAG_VALUE);
+            // Modèle « gemme rouge » du resource pack ; sans pack, l'objet reste une émeraude normale
+            meta.setCustomModelData(MODEL_DATA);
 
             // Modèle optionnel pour pack de ressources futur
             String itemModel = plugin.getConfig().getString("currency.item-model", "");
@@ -65,6 +67,22 @@ public final class Currency {
     /**
      * Vérifie si un item est de la monnaie Bixbite.
      */
+    /** Valeur de custom_model_data de la monnaie (pack : website/tools/pack_visuals.py, CURRENCY_MODEL_DATA). */
+    public static final int MODEL_DATA = 1;
+
+    /** Ajoute le modèle aux Bixbite créés avant son introduction, pour qu'ils s'empilent avec les nouveaux. */
+    public void refreshModels(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (isBixbite(item)) {
+                ItemMeta meta = item.getItemMeta();
+                if (!meta.hasCustomModelData() || meta.getCustomModelData() != MODEL_DATA) {
+                    meta.setCustomModelData(MODEL_DATA);
+                    item.setItemMeta(meta);
+                }
+            }
+        }
+    }
+
     public boolean isBixbite(ItemStack item) {
         if (item == null || item.getType() != Material.EMERALD || !item.hasItemMeta()) {
             return false;

@@ -46,7 +46,12 @@ public final class ChatListener implements Listener {
                     ? Component.text("[" + title.displayName() + "] ", NamedTextColor.GOLD)
                     : Component.empty();
 
+            Component roleIcon = faction != null && com.bixbite.cosmetic.Glyphs.enabled(viewer)
+                    ? com.bixbite.cosmetic.Glyphs.role(fm.getRoleOf(source.getUniqueId())).append(Component.space())
+                    : Component.empty();
+
             return Component.empty()
+                    .append(roleIcon)
                     .append(tag)
                     .append(titleTag)
                     .append(sourceDisplayName.color(NamedTextColor.WHITE))
