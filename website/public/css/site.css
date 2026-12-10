@@ -7,6 +7,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 100px;
   overflow-x: clip;
+  /* pas de rebond élastique en haut et en bas (Firefox, Safari, Chrome) */
+  overscroll-behavior: none;
 }
 
 /* vignette fixe : elle reste calée sur l'écran pendant le défilement */
@@ -27,6 +29,7 @@ body {
   font: 17px/1.5 Georgia, "Times New Roman", serif;
   min-height: 100vh;
   min-height: 100dvh;
+  overscroll-behavior: none;
   display: flex;
   flex-direction: column;
 }
