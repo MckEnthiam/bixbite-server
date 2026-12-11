@@ -212,6 +212,19 @@ public final class FactionMenu extends Menu {
             ));
         }
 
+        // 7d. Slot 33 : Emblème (icône devant le nom des membres, avec le pack)
+        if (faction != null) {
+            set(33, new Button(
+                    Items.named(com.bixbite.cosmetic.Emblem.of(faction).icon(),
+                            Component.text("Emblème : " + com.bixbite.cosmetic.Emblem.of(faction).label(), faction.parseColor()),
+                            Component.text("Affiché devant le nom des membres", NamedTextColor.GRAY),
+                            Component.text("Raccourci : /f embleme", NamedTextColor.DARK_GRAY),
+                            Component.empty(),
+                            Component.text("▶ Cliquez pour voir", NamedTextColor.YELLOW)),
+                    event -> new EmblemMenu(player, faction, () -> open(player)).open(player)
+            ));
+        }
+
         // 8. Slot 31 : Quitter la faction
         if (faction != null && !faction.isBaseFaction()) {
             boolean isLastMember = faction.memberCount() <= 1;

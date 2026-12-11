@@ -20,10 +20,13 @@ base-factions:
     display-name: "Aurore"
     color: "GOLD"
     icon: "SUNFLOWER"
+    # Emblème affiché devant le nom (avec le pack) : soleil, lune, crane, arbre, flamme, vague, etoile, ancre, eclair, bouclier, oeil, tour
+    emblem: soleil
   noone:
     display-name: "Noone"
     color: "DARK_GRAY"
     icon: "OBSIDIAN"
+    emblem: lune
 
 # Matériaux basiques proposés pour l'icône lors de la création d'une faction
 creation-icons:
@@ -318,6 +321,8 @@ boss:
   name: "Le Gardien Rouge"
   health: 300
   damage-multiplier: 2.0
+  # Taille (1.0 = normale), visible sur les clients 1.20.5+
+  scale: 1.5
   # Retrait automatique s'il n'est pas vaincu à temps
   lifetime-minutes: 10
   # Points partagés au prorata des dégâts, Bixbite pour le coup final, XP lâchée
@@ -370,6 +375,12 @@ market:
 # ==============================================================================
 tablist:
   enabled: true
+
+# Téléportation (/tpa, /tpahere, /spawn, /f home)
+tp:
+  # Délai sans bouger ni prendre de dégâts avant la téléportation (0 = immédiat)
+  warmup-seconds: 3
+  request-timeout-seconds: 60
 
 # Contours en particules (bords de territoire, cercles des zones), visibles par chaque joueur autour de lui
 borders:

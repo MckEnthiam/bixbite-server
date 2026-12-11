@@ -33,6 +33,16 @@ commands:
     aliases: [market, shop]
   pack:
     description: Proposer à nouveau le resource pack Bixbite
+  tpa:
+    description: Demander à se téléporter à un joueur
+  tpahere:
+    description: Demander à un joueur de venir à vous
+  tpaccept:
+    description: Accepter une demande de téléportation
+  tpdeny:
+    description: Refuser une demande de téléportation
+  spawn:
+    description: Retour au spawn
   contours:
     description: Choisir le style des contours de territoire
     aliases: [borders]

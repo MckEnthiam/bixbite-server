@@ -81,6 +81,7 @@ public final class WorldBossManager implements Listener {
     private void tick() {
         if (isAlive()) {
             updateBar();
+            BossLook.aura(boss);
             if (System.currentTimeMillis() >= despawnAt) {
                 broadcast(Component.text("Le boss mondial s'est retiré, personne ne l'a vaincu.", NamedTextColor.GRAY));
                 removeBoss();
@@ -135,7 +136,7 @@ public final class WorldBossManager implements Listener {
         broadcast(Component.text("Boss mondial ! ", NamedTextColor.DARK_RED, TextDecoration.BOLD)
                 .append(Component.text(bossName() + " est apparu en x " + location.getBlockX() + ", z " + location.getBlockZ()
                         + " (" + world.getName() + ").", NamedTextColor.RED).decoration(TextDecoration.BOLD, false)));
-        Bukkit.getOnlinePlayers().forEach(p -> p.playSound(p.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.6f, 1.0f));
+        Bukkit.getOnlinePlayers().forEach(p -> com.bixbite.cosmetic.PackSounds.BOSS_ROAR.play(p, 0.8f, 1.0f));
         return location;
     }
 
@@ -230,11 +231,12 @@ public final class WorldBossManager implements Listener {
         living.setCustomNameVisible(true);
         living.setRemoveWhenFarAway(false);
         living.setPersistent(false);
+        BossLook.scale(living, plugin.getConfig().getDouble("boss.scale", 1.5));
         EntityEquipment equipment = living.getEquipment();
         if (equipment != null) {
-            equipment.setHelmet(new ItemStack(Material.NETHERITE_HELMET));
+            equipment.setHelmet(BossLook.mask());
             equipment.setChestplate(new ItemStack(Material.NETHERITE_CHESTPLATE));
-            equipment.setItemInMainHand(new ItemStack(Material.NETHERITE_SWORD));
+            equipment.setItemInMainHand(BossLook.blade());
             equipment.setHelmetDropChance(0f);
             equipment.setChestplateDropChance(0f);
             equipment.setItemInMainHandDropChance(0f);

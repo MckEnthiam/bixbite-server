@@ -24,6 +24,10 @@ public final class Faction {
     private long createdAtMillis = System.currentTimeMillis();
     // Niveau de faction (phase 7). Absent des anciens JSON : Gson met 0, lu comme niveau 1 par level().
     private int level;
+    // Emblème choisi (nom de com.bixbite.cosmetic.Emblem) ; null = défaut (config ou tiré de l'id), aussi la valeur Gson si absent
+    private String emblem;
+    // Point de téléportation /f home : "monde;x;y;z;yaw;pitch" ; null = aucun, aussi la valeur Gson si absent
+    private String home;
     private final Map<UUID, FactionMember> members = new HashMap<>();
 
     public Faction(String id, String displayName, String color, String icon, boolean isBaseFaction) {
@@ -178,12 +182,30 @@ public final class Faction {
     }
 
     /** Crée une copie profonde pour les snapshots asynchrones. */
+    public String emblem() {
+        return emblem;
+    }
+
+    public void setEmblem(String emblem) {
+        this.emblem = emblem;
+    }
+
+    public String home() {
+        return home;
+    }
+
+    public void setHome(String home) {
+        this.home = home;
+    }
+
     public Faction copy() {
         Faction copy = new Faction(id, displayName, color, icon, isBaseFaction, createdAtMillis);
         copy.setBixbiteBalance(bixbiteBalance);
         copy.setWeeklyPoints(weeklyPoints);
         copy.setTotalPoints(totalPoints);
         copy.level = level;
+        copy.emblem = emblem;
+        copy.home = home;
         for (FactionMember member : members.values()) {
             copy.addOrUpdateMember(member.copy());
         }

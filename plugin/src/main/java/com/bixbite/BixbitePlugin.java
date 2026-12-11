@@ -34,6 +34,8 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.mission.MissionManager missionManager;
     private com.bixbite.cosmetic.ResourcePackService resourcePackService;
     private com.bixbite.cosmetic.TabListManager tabListManager;
+    private com.bixbite.cosmetic.NameTagManager nameTagManager;
+    private com.bixbite.teleport.TeleportManager teleportManager;
     private com.bixbite.cosmetic.border.BorderRenderer borderRenderer;
     private com.bixbite.event.FlashEventManager flashEventManager;
     private static final int CONFIG_VERSION = 4;
@@ -114,6 +116,17 @@ public final class BixbitePlugin extends JavaPlugin {
         this.flashEventManager.start();
         this.tabListManager = new com.bixbite.cosmetic.TabListManager(this);
         this.tabListManager.start();
+        this.nameTagManager = new com.bixbite.cosmetic.NameTagManager(this);
+        this.nameTagManager.start();
+        this.teleportManager = new com.bixbite.teleport.TeleportManager(this);
+        com.bixbite.teleport.TeleportCommand teleportCommand = new com.bixbite.teleport.TeleportCommand();
+        for (String name : java.util.List.of("tpa", "tpahere", "tpaccept", "tpdeny", "spawn")) {
+            PluginCommand cmd = getCommand(name);
+            if (cmd != null) {
+                cmd.setExecutor(teleportCommand);
+                cmd.setTabCompleter(teleportCommand);
+            }
+        }
         this.borderRenderer = new com.bixbite.cosmetic.border.BorderRenderer(this);
         this.borderRenderer.start();
         this.resourcePackService = new com.bixbite.cosmetic.ResourcePackService(this);
@@ -300,6 +313,9 @@ public final class BixbitePlugin extends JavaPlugin {
         if (tabListManager != null) {
             tabListManager.stop();
         }
+        if (nameTagManager != null) {
+            nameTagManager.stop();
+        }
         if (borderRenderer != null) {
             borderRenderer.stop();
         }
@@ -433,6 +449,10 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.cosmetic.border.BorderRenderer getBorderRenderer() {
         return borderRenderer;
+    }
+
+    public com.bixbite.teleport.TeleportManager getTeleportManager() {
+        return teleportManager;
     }
 
     public com.bixbite.cosmetic.ResourcePackService getResourcePackService() {

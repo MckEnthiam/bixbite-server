@@ -48,6 +48,13 @@ public final class Glyphs {
         });
     }
 
+    /** Emblème de la faction, teinté de sa couleur, avec son nom au survol. */
+    public static Component emblem(com.bixbite.model.Faction faction) {
+        return Component.text(String.valueOf(Emblem.of(faction).glyph()), faction.parseColor())
+                .shadowColor(ShadowColor.none())
+                .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(Component.text(faction.displayName(), faction.parseColor())));
+    }
+
     /** Médaille pour les rangs 1 à 3, sinon rien. */
     public static Component medal(int rank) {
         return rank >= 1 && rank <= 3 ? icon((char) (MEDAL_1 + rank - 1)) : Component.empty();
