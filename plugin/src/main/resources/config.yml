@@ -374,6 +374,9 @@ tablist:
 # Contours en particules (bords de territoire, cercles des zones), visibles par chaque joueur autour de lui
 borders:
   enabled: true
+  # sol : ligne de béton coloré sur le sol (blocs factices, propres à chaque joueur)
+  # particules : rideau de particules ondulant
+  style: particules
 
 # ==============================================================================
 # Resource pack esthétique (gemme rouge, menus en parchemin), envoyé à la connexion
