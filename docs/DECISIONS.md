@@ -552,6 +552,6 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 
 ## 35. Contours « Aura »
 
-- Style `aura` (pack) : mur lumineux à la couleur de la faction, opaque et brillant au sol, qui s'estompe vers le haut (2,2 blocs), texture animée de reflets qui montent.
+- Style `aura` (pack) : mur lumineux à la couleur de la faction, opaque et brillant au sol, qui s'estompe vers le haut puis s'arrête net vers 1,6 bloc, avant que la transparence ne vire aux tons sombres (couleur toujours pleine, seule l'opacité varie, de ~240 à ~125), reflets qui montent.
 - Rendu : un `ItemDisplay` par segment de bord (1 bloc pour les claims, corde du cercle pour les zones), non persistant, invisible par défaut et montré au seul joueur concerné (`showEntity`), luminosité maximale. Objet `bixbite:aura_wall` (composant item_model) = plan vertical double face, teinté par la 1re couleur du custom_model_data. Orientation portée par `BorderPoint.angle`, largeur par `BorderPoint.width`.
 - Repli sans pack : particules. Limite assumée : les entités d'affichage et le composant item_model n'existent que sur les clients récents (1.21.4+) ; un client ancien avec ce style ne voit rien, il choisit un autre style.

@@ -378,19 +378,18 @@ AURA_FRAMES = 8
 
 
 def aura_texture():
-    """Panneau blanc (teinté par la couleur de la faction) : opaque et brillant en bas, transparent en haut,
-    liseré lumineux au sol, reflets qui montent (8 images)."""
+    """Panneau blanc (teinté par la couleur de la faction) : brillant au sol, s'estompe vers le haut puis s'arrête net
+    avant les tons sombres (couleur toujours pleine, seule l'opacité varie) ; reflets qui montent (8 images)."""
+    top = 4                                         # lignes du haut laissées vides : fin du mur
     frames = []
     for f in range(AURA_FRAMES):
         img = np.zeros((16, 16, 4))
-        for y in range(16):
-            h = (15 - y) / 15                      # 0 en bas, 1 en haut
-            alpha = 235 * (1 - h) ** 1.7
-            shimmer = 0.85 + 0.15 * np.sin(2 * np.pi * (h * 2 - f / AURA_FRAMES))
-            img[y, :, :3] = 255 * shimmer
-            img[y, :, 3] = alpha
+        for y in range(top, 16):
+            h = (15 - y) / (15 - top)               # 0 au sol, 1 au sommet du mur
+            shimmer = 0.5 + 0.5 * np.sin(2 * np.pi * (h * 2 - f / AURA_FRAMES))
+            img[y, :, :3] = 255
+            img[y, :, 3] = 235 - 120 * h + 15 * shimmer   # de ~240 au sol à ~125 au sommet
         img[15, :, 3] = 255
-        img[14, :, 3] = max(img[14, 0, 3], 230)
         frames.append(img)
     return Image.fromarray(np.vstack(frames).clip(0, 255).astype(np.uint8), "RGBA")
 
