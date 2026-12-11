@@ -11,6 +11,7 @@ public enum BorderStyle {
     VERRE("Verre teinté", Material.ORANGE_STAINED_GLASS, "Mur de verre qui s'ouvre devant vous"),
     RUNES("Dalles runiques", Material.CHISELED_DEEPSLATE, "Runes lumineuses gravées dans le sol (pack)"),
     ESPRITS("Esprits", Material.SOUL_LANTERN, "Runes flottantes qui s'élèvent (pack)"),
+    AURA("Aura", Material.LIME_STAINED_GLASS_PANE, "Mur lumineux qui s'estompe vers le haut (pack)"),
     AUCUN("Aucun", Material.BARRIER, "Pas de contours");
 
     private final String label;

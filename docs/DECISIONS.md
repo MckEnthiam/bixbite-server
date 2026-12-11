@@ -549,3 +549,9 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 - Deux styles de contours du pack (repli automatique sans pack : runes -> sol, esprits -> particules) :
   - `runes` : dalles de pierre gravées d'une rune lumineuse à la teinte de la faction, pulsantes, 4 runes tirées au hasard par bloc. Blocs factices = variantes des blocs de commande en chaîne (12) et répétitifs (4), jamais présents en survie, que le pack redessine (une variante par teinte, ordre de DyePalette). Effet de bord assumé : un bloc de commande posé par un OP apparaît comme une dalle runique avec le pack.
   - `esprits` : la particule « âme de sculk » (rare en jeu) est redessinée en rune rouge qui s'élève et s'efface, au-dessus d'un liseré à la couleur de la faction.
+
+## 35. Contours « Aura »
+
+- Style `aura` (pack) : mur lumineux à la couleur de la faction, opaque et brillant au sol, qui s'estompe vers le haut (2,2 blocs), texture animée de reflets qui montent.
+- Rendu : un `ItemDisplay` par segment de bord (1 bloc pour les claims, corde du cercle pour les zones), non persistant, invisible par défaut et montré au seul joueur concerné (`showEntity`), luminosité maximale. Objet `bixbite:aura_wall` (composant item_model) = plan vertical double face, teinté par la 1re couleur du custom_model_data. Orientation portée par `BorderPoint.angle`, largeur par `BorderPoint.width`.
+- Repli sans pack : particules. Limite assumée : les entités d'affichage et le composant item_model n'existent que sur les clients récents (1.21.4+) ; un client ancien avec ce style ne voit rien, il choisit un autre style.

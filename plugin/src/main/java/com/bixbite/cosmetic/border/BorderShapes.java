@@ -48,16 +48,16 @@ final class BorderShapes {
                 int z0 = pos.z() << 4;
                 for (int i = 0; i < 16; i++) {
                     if (!same(owner, claims.ownerAt(pos.offset(0, -1)))) {
-                        add(out, loc, x0 + i, z0, x0 + i + 0.5, z0, color);
+                        add(out, loc, x0 + i, z0, x0 + i + 0.5, z0, color, 0, 1);
                     }
                     if (!same(owner, claims.ownerAt(pos.offset(0, 1)))) {
-                        add(out, loc, x0 + i, z0 + 15, x0 + i + 0.5, z0 + 16, color);
+                        add(out, loc, x0 + i, z0 + 15, x0 + i + 0.5, z0 + 16, color, 0, 1);
                     }
                     if (!same(owner, claims.ownerAt(pos.offset(-1, 0)))) {
-                        add(out, loc, x0, z0 + i, x0, z0 + i + 0.5, color);
+                        add(out, loc, x0, z0 + i, x0, z0 + i + 0.5, color, Math.PI / 2, 1);
                     }
                     if (!same(owner, claims.ownerAt(pos.offset(1, 0)))) {
-                        add(out, loc, x0 + 15, z0 + i, x0 + 16, z0 + i + 0.5, color);
+                        add(out, loc, x0 + 15, z0 + i, x0 + 16, z0 + i + 0.5, color, Math.PI / 2, 1);
                     }
                 }
             }
@@ -80,16 +80,18 @@ final class BorderShapes {
                 double angle = 2 * Math.PI * i / count;
                 double px = zone.centerX() + 0.5 + Math.cos(angle) * zone.radius();
                 double pz = zone.centerZ() + 0.5 + Math.sin(angle) * zone.radius();
-                add(out, loc, (int) Math.floor(px), (int) Math.floor(pz), px, pz, color);
+                add(out, loc, (int) Math.floor(px), (int) Math.floor(pz), px, pz, color,
+                        -(angle + Math.PI / 2), 2 * Math.PI * zone.radius() / count + 0.05);
             }
         }
     }
 
-    private static void add(List<BorderPoint> out, Location loc, int bx, int bz, double px, double pz, Color color) {
+    private static void add(List<BorderPoint> out, Location loc, int bx, int bz, double px, double pz, Color color,
+                            double angle, double width) {
         double dx = px - loc.getX();
         double dz = pz - loc.getZ();
         if (dx * dx + dz * dz <= VIEW * VIEW) {
-            out.add(new BorderPoint(bx, bz, px, pz, color));
+            out.add(new BorderPoint(bx, bz, px, pz, color, angle, width));
         }
     }
 

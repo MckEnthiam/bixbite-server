@@ -25,6 +25,7 @@ public final class BorderRenderer implements Listener {
     private final GlassStyle glass = new GlassStyle();
     private final RuneStyle runes = new RuneStyle();
     private final SpiritStyle spirits = new SpiritStyle();
+    private AuraStyle aura;
     private final FakeBlocks fakeBlocks = new FakeBlocks();
     private BukkitTask task;
     private long tick;
@@ -52,6 +53,9 @@ public final class BorderRenderer implements Listener {
         }
         HandlerList.unregisterAll(this);
         fakeBlocks.clearAll();
+        if (aura != null) {
+            aura.clearAll();
+        }
     }
 
     public boolean isEnabled() {
@@ -85,6 +89,7 @@ public final class BorderRenderer implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         pausedUntil.remove(event.getPlayer().getUniqueId());
         fakeBlocks.forget(event.getPlayer().getUniqueId());
+        aura().clear(event.getPlayer());
     }
 
     private void tick() {
@@ -104,17 +109,35 @@ public final class BorderRenderer implements Listener {
         }
     }
 
+    private AuraStyle aura() {
+        if (aura == null) {
+            aura = new AuraStyle(plugin);
+        }
+        return aura;
+    }
+
     private void draw(Player player, BorderStyle style) {
+        if (!com.bixbite.cosmetic.Glyphs.enabled(player)) {
+            // styles du pack : repli sur leur équivalent sans pack
+            style = switch (style) {
+                case RUNES -> BorderStyle.SOL;
+                case ESPRITS, AURA -> BorderStyle.PARTICULES;
+                default -> style;
+            };
+        }
+        if (style != BorderStyle.AURA) {
+            aura().clear(player);
+        }
         if (style == BorderStyle.AUCUN) {
             fakeBlocks.clear(player);
             return;
         }
-        if (!com.bixbite.cosmetic.Glyphs.enabled(player)) {
-            // styles du pack : repli sur leur équivalent sans pack
-            style = style == BorderStyle.RUNES ? BorderStyle.SOL : style == BorderStyle.ESPRITS ? BorderStyle.PARTICULES : style;
-        }
         List<BorderPoint> points = shapes.around(player.getLocation());
         switch (style) {
+            case AURA -> {
+                fakeBlocks.clear(player);
+                aura().show(player, points);
+            }
             case RUNES -> fakeBlocks.show(player, runes.blocks(player, points));
             case ESPRITS -> {
                 fakeBlocks.clear(player);
