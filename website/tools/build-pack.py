@@ -26,6 +26,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pack_visuals  # noqa: E402
 import title_font  # noqa: E402
+import identity_visuals  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "pack"
@@ -174,6 +175,8 @@ def build():
     files.update(pack_visuals.font(icon_png))
     files.update(pack_visuals.sounds())
     files.update(title_font.files())
+    identity_visuals.emblem_files(files)
+    identity_visuals.boss_files(files)
     OUT.mkdir(parents=True, exist_ok=True)
     target = OUT / "bixbite-pack.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -195,6 +198,12 @@ def build():
     sample[:, :, 1] *= 0.67
     sample[:, :, 2] *= 0.0
     Image.fromarray(sample.clip(0, 255).astype(np.uint8), "RGBA").save(preview / "font.png", optimize=True)
+    emblems = Image.new("RGBA", (len(identity_visuals.EMBLEMS) * 10 - 2, 8))
+    for i, rows in enumerate(identity_visuals.EMBLEMS.values()):
+        emblems.paste(identity_visuals.emblem_image(rows), (i * 10, 0))
+    emblems.save(preview / "emblems.png", optimize=True)
+    identity_visuals.blade().save(preview / "blade.png", optimize=True)
+    identity_visuals.mask_front().save(preview / "mask.png", optimize=True)
     (preview / "sun.png").write_bytes(files["assets/minecraft/textures/environment/sun.png"])
     sha1 = hashlib.sha1(target.read_bytes()).hexdigest()
     print("écrit", target.relative_to(ROOT), target.stat().st_size, "octets, sha1", sha1)
