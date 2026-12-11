@@ -39,6 +39,11 @@ public final class TeleportWarmup implements Listener {
     /** Destination calculée à la fin du délai (le joueur visité a pu bouger) ; null = annulé. */
     public void start(Player player, Supplier<Location> destination, String label) {
         cancel(player, null);
+        com.bixbite.pvp.CombatTagManager combat = plugin.getCombatTagManager();
+        if (combat != null && combat.isTagged(player)) {
+            player.sendMessage(Component.text("Pas de téléportation en combat (encore " + combat.secondsLeft(player) + " s).", NamedTextColor.RED));
+            return;
+        }
         int seconds = Math.max(0, plugin.getConfig().getInt("tp.warmup-seconds", 3));
         if (seconds == 0) {
             teleport(player, destination, label);

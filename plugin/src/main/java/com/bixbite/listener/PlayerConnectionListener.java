@@ -51,6 +51,9 @@ public final class PlayerConnectionListener implements Listener {
             }
         }
 
+        // 2b. Kit de départ et guide à la toute première connexion
+        com.bixbite.welcome.StarterKit.giveIfNew(plugin, player);
+
         // 3. Mise à jour du nom dans le tab
         plugin.updatePlayerTabList(player);
 

@@ -19,7 +19,7 @@ import java.util.Locale;
 /** /f : ouvre le menu des factions ; raccourcis texte pour le territoire. */
 public final class FactionCommand implements CommandExecutor, TabCompleter {
 
-    private static final List<String> SUBCOMMANDS = List.of("claim", "unclaim", "carte", "coffre", "missions", "home", "sethome", "embleme");
+    private static final List<String> SUBCOMMANDS = List.of("claim", "unclaim", "carte", "coffre", "missions", "home", "sethome", "embleme", "allie", "ennemi", "neutre", "relations");
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
@@ -44,6 +44,10 @@ public final class FactionCommand implements CommandExecutor, TabCompleter {
                     new com.bixbite.menu.MissionsMenu(player, faction, () -> new FactionMenu(player).open(player)).open(player);
                 }
             }
+            case "allie", "allier", "ally" -> plugin.getRelationService().declare(player, args.length >= 2 ? args[1] : null, com.bixbite.relation.RelationService.ALLY);
+            case "ennemi", "enemy" -> plugin.getRelationService().declare(player, args.length >= 2 ? args[1] : null, com.bixbite.relation.RelationService.ENEMY);
+            case "neutre", "neutral" -> plugin.getRelationService().declare(player, args.length >= 2 ? args[1] : null, null);
+            case "relations", "relation" -> plugin.getRelationService().list(player);
             case "home" -> com.bixbite.teleport.FactionHome.go(player);
             case "sethome" -> com.bixbite.teleport.FactionHome.set(player);
             case "embleme", "emblème", "emblem" -> {
@@ -52,7 +56,7 @@ public final class FactionCommand implements CommandExecutor, TabCompleter {
                     new com.bixbite.menu.EmblemMenu(player, faction, () -> new FactionMenu(player).open(player)).open(player);
                 }
             }
-            default -> player.sendMessage(Component.text("Usage : /f [claim | unclaim | carte | coffre | missions | home | sethome | embleme]", NamedTextColor.RED));
+            default -> player.sendMessage(Component.text("Usage : /f [claim | unclaim | carte | coffre | missions | home | sethome | embleme | allie | ennemi | neutre | relations]", NamedTextColor.RED));
         }
         return true;
     }
@@ -65,6 +69,11 @@ public final class FactionCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                       @NotNull String label, @NotNull String[] args) {
+        if (args.length == 2 && List.of("allie", "ennemi", "neutre").contains(args[0].toLowerCase(Locale.ROOT))) {
+            String start = args[1].toLowerCase(Locale.ROOT);
+            return BixbitePlugin.getInstance().getFactionManager().allFactions().values().stream()
+                    .filter(f -> !f.isBaseFaction()).map(com.bixbite.model.Faction::id).filter(id -> id.startsWith(start)).toList();
+        }
         if (args.length != 1) {
             return List.of();
         }

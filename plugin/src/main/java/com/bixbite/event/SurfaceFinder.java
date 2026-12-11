@@ -10,7 +10,7 @@ import org.bukkit.block.Block;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Cherche un emplacement en surface autour du spawn, hors territoire, zone, liquide et bordure. */
-final class SurfaceFinder {
+public final class SurfaceFinder {
 
     private static final int ATTEMPTS = 20;
 
@@ -18,7 +18,7 @@ final class SurfaceFinder {
     }
 
     /** Monde configuré, ou le premier monde chargé. */
-    static World world(BixbitePlugin plugin, String path) {
+    public static World world(BixbitePlugin plugin, String path) {
         World world = Bukkit.getWorld(plugin.getConfig().getString(path, "world"));
         if (world == null && !Bukkit.getWorlds().isEmpty()) {
             world = Bukkit.getWorlds().get(0);
@@ -27,7 +27,7 @@ final class SurfaceFinder {
     }
 
     /** Bloc d'air posé sur un sol solide, ou null après plusieurs essais infructueux. */
-    static Block randomSurface(BixbitePlugin plugin, World world, int radius) {
+    public static Block randomSurface(BixbitePlugin plugin, World world, int radius) {
         Location spawn = world.getSpawnLocation();
         ThreadLocalRandom random = ThreadLocalRandom.current();
         int r = Math.max(16, radius);

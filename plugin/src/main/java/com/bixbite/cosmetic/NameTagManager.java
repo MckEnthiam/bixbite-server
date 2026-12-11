@@ -16,7 +16,8 @@ import java.util.Set;
 /**
  * Noms au-dessus des têtes (et dans le Tab) : couleur de la faction pour tous ; emblème de faction et icône de
  * rôle devant le nom pour les joueurs dont le pack est chargé. Une équipe par joueur affiché, sur le scoreboard
- * de chaque spectateur (celui de sa sidebar). Le scoreboard principal (sidebar masquée) reçoit la version sans icône.
+ * de chaque spectateur (celui de sa sidebar). Couleur verte pour un allié du spectateur, rouge pour un ennemi.
+ * Le scoreboard principal (sidebar masquée, partagé) reçoit la version sans icône ni relation.
  */
 public final class NameTagManager {
 
@@ -51,8 +52,9 @@ public final class NameTagManager {
                 continue;
             }
             Set<String> wanted = new HashSet<>();
+            Faction viewerFaction = board == main ? null : plugin.getFactionManager().getFactionOf(viewer.getUniqueId());
             for (Player target : Bukkit.getOnlinePlayers()) {
-                wanted.add(apply(board, target, icons));
+                wanted.add(apply(board, target, icons, viewerFaction));
             }
             for (Team team : Set.copyOf(board.getTeams())) {
                 if (team.getName().startsWith(PREFIX) && !wanted.contains(team.getName())) {
@@ -62,7 +64,7 @@ public final class NameTagManager {
         }
     }
 
-    private String apply(Scoreboard board, Player target, boolean icons) {
+    private String apply(Scoreboard board, Player target, boolean icons, Faction viewerFaction) {
         String name = PREFIX + target.getUniqueId().toString().replace("-", "").substring(0, 12);
         Team team = board.getTeam(name);
         if (team == null) {
@@ -73,6 +75,11 @@ public final class NameTagManager {
         }
         Faction faction = plugin.getFactionManager().getFactionOf(target.getUniqueId());
         NamedTextColor color = faction != null ? NamedTextColor.nearestTo(faction.parseColor()) : NamedTextColor.WHITE;
+        // Vu par un joueur d'une autre faction : vert pour un allié, rouge pour un ennemi
+        com.bixbite.relation.Relation relation = plugin.getRelationService().between(viewerFaction, faction);
+        if (relation == com.bixbite.relation.Relation.ALLY || relation == com.bixbite.relation.Relation.ENEMY) {
+            color = relation.color();
+        }
         Component prefix = Component.empty();
         if (icons && faction != null) {
             prefix = Glyphs.emblem(faction).append(Component.space())

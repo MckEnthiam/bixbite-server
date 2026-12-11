@@ -376,11 +376,28 @@ market:
 tablist:
   enabled: true
 
-# Téléportation (/tpa, /tpahere, /spawn, /f home)
+# Téléportation (/tpa, /tpahere, /spawn, /rtp, /f home)
 tp:
   # Délai sans bouger ni prendre de dégâts avant la téléportation (0 = immédiat)
   warmup-seconds: 3
   request-timeout-seconds: 60
+
+# /rtp : rayon autour du spawn du monde principal (hors territoires et zones)
+rtp:
+  radius: 1500
+
+# Combat entre joueurs
+pvp:
+  # Dégâts entre membres d'une même faction / entre factions alliées
+  friendly-fire: false
+  ally-damage: false
+combat:
+  # Durée du marquage « en combat » ; se déconnecter pendant ce temps tue le joueur
+  tag-seconds: 15
+
+# Kit de départ (outils en pierre, pain, torches, guide) à la première connexion
+kit:
+  enabled: true
 
 # Contours en particules (bords de territoire, cercles des zones), visibles par chaque joueur autour de lui
 borders:

@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Locale;
 
-/** /tpa, /tpahere, /tpaccept, /tpdeny, /spawn. */
+/** /tpa, /tpahere, /tpaccept, /tpdeny, /spawn, /rtp. */
 public final class TeleportCommand implements CommandExecutor, TabCompleter {
 
     @Override
@@ -35,6 +35,17 @@ public final class TeleportCommand implements CommandExecutor, TabCompleter {
             }
             case "tpaccept" -> tp.accept(player);
             case "tpdeny" -> tp.deny(player);
+            case "rtp" -> {
+                org.bukkit.World world = Bukkit.getWorlds().getFirst();
+                org.bukkit.block.Block spot = com.bixbite.event.SurfaceFinder.randomSurface(BixbitePlugin.getInstance(), world,
+                        BixbitePlugin.getInstance().getConfig().getInt("rtp.radius", 1500));
+                if (spot == null) {
+                    player.sendMessage(Component.text("Aucun lieu libre trouvé, réessayez.", NamedTextColor.RED));
+                } else {
+                    org.bukkit.Location target = spot.getLocation().add(0.5, 1, 0.5);
+                    tp.warmup().start(player, () -> target, "x " + target.getBlockX() + ", z " + target.getBlockZ());
+                }
+            }
             case "spawn" -> tp.warmup().start(player, () -> Bukkit.getWorlds().getFirst().getSpawnLocation().add(0.5, 0, 0.5), "spawn");
             default -> {
                 return false;

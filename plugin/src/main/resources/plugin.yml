@@ -43,6 +43,17 @@ commands:
     description: Refuser une demande de téléportation
   spawn:
     description: Retour au spawn
+  rtp:
+    description: Téléportation à un endroit libre au hasard
+    aliases: [wild]
+  msg:
+    description: Message privé
+    aliases: [tell, w, m, whisper]
+  r:
+    description: Répondre au dernier message privé
+    aliases: [reply]
+  guide:
+    description: Ouvre le guide du serveur
   contours:
     description: Choisir le style des contours de territoire
     aliases: [borders]

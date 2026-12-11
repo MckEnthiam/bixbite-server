@@ -28,6 +28,8 @@ public final class Faction {
     private String emblem;
     // Point de téléportation /f home : "monde;x;y;z;yaw;pitch" ; null = aucun, aussi la valeur Gson si absent
     private String home;
+    // Souhaits de relation envers d'autres factions (id -> ALLY | ENEMY) ; null = aucun, aussi la valeur Gson si absent
+    private Map<String, String> relations;
     private final Map<UUID, FactionMember> members = new HashMap<>();
 
     public Faction(String id, String displayName, String color, String icon, boolean isBaseFaction) {
@@ -190,6 +192,28 @@ public final class Faction {
         this.emblem = emblem;
     }
 
+    /** Souhait de cette faction envers une autre : "ALLY", "ENEMY" ou null (neutre). */
+    public synchronized String relationWish(String factionId) {
+        return relations != null ? relations.get(factionId) : null;
+    }
+
+    public synchronized void setRelationWish(String factionId, String wish) {
+        if (wish == null) {
+            if (relations != null) {
+                relations.remove(factionId);
+            }
+            return;
+        }
+        if (relations == null) {
+            relations = new HashMap<>();
+        }
+        relations.put(factionId, wish);
+    }
+
+    public synchronized java.util.Set<String> relationTargets() {
+        return relations != null ? java.util.Set.copyOf(relations.keySet()) : java.util.Set.of();
+    }
+
     public String home() {
         return home;
     }
@@ -206,6 +230,7 @@ public final class Faction {
         copy.level = level;
         copy.emblem = emblem;
         copy.home = home;
+        copy.relations = relations != null ? new HashMap<>(relations) : null;
         for (FactionMember member : members.values()) {
             copy.addOrUpdateMember(member.copy());
         }

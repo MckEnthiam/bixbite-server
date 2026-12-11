@@ -513,3 +513,14 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 
 - `ServerListService` (`PaperServerListPingEvent`, `server-list.enabled`, vrai par défaut) : icône 64x64 embarquée dans le jar (`server-icon.png`, gemme sur halo pourpre, générée par `build-pack.py`), MOTD de deux lignes centrées au pixel près (largeur 270 px de la police par défaut) : identité « »» BIXBITE » Faction Survie (1.8 - 26.3) », puis l'actualité (boss en vie, sinon événement éclair, sinon faction en tête de la semaine). Le survol du compteur de joueurs montre la semaine, le temps restant, le podium et le nombre de joueurs.
 - Le ping arrive hors du thread principal : MOTD et infobulle sont préparés chaque seconde sur le thread principal (champs volatils), l'événement ne fait que les lire. Ni server.properties ni server-icon.png du serveur ne sont modifiés.
+
+## 31. Relations, tir allié, combat log, /rtp, kit de départ, messages privés
+
+- Relations (`relation/RelationService`, champ nullable `Faction.relations` : id -> ALLY | ENEMY, souhait de chaque faction). Alliance = les deux factions la souhaitent (`/f allie <faction>` propose ou accepte) ; ennemi = l'une des deux le déclare (`/f ennemi`, annonce à tout le serveur) ; l'hostilité l'emporte ; `/f neutre` retire son souhait ; `/f relations` liste. Factions personnalisées seulement, chef et officiers.
+- Noms au-dessus des têtes et dans le Tab : vert pour un allié du spectateur, rouge pour un ennemi (couleur de relation, pas une couleur de faction : RED reste interdit comme couleur de faction), couleur de faction sinon.
+- Tir allié (`pvp/FriendlyFireListener`) : aucun dégât entre membres d'une même faction (factions de base comprises) ni entre alliés, coups directs, projectiles et TNT allumée ; `pvp.friendly-fire` et `pvp.ally-damage` (faux par défaut).
+- Combat log (`pvp/CombatTagManager`, en mémoire) : un coup entre joueurs marque les deux « en combat » `combat.tag-seconds` (15), compte à rebours dans l'actionbar ; se déconnecter en combat tue le joueur (il lâche son stuff, annonce) ; aucune téléportation en combat (vérifié dans `TeleportWarmup`). Mécanique PvP voulue, pas un cooldown de farm.
+- `/rtp` (alias `/wild`) : surface libre au hasard dans `rtp.radius` (1500) autour du spawn du monde principal, hors territoires et zones (`SurfaceFinder`, rendu public), avec le délai de téléportation.
+- Kit de départ (`welcome/StarterKit`, `kit.enabled`) à la première connexion : outils en pierre, 16 pains, 16 torches, livre « Guide Bixbite » (`welcome/GuideBook`, aussi ouvert par `/guide`).
+- Messages privés (`chat/PrivateMessageCommand`) : `/msg` (alias tell, w, m, whisper) et `/r`, format « Moi → [emblème] Pseudo : message » à la couleur de la faction, emblème pour les lecteurs avec pack, son de cloche. Dernier interlocuteur en mémoire.
+- Sidebar inchangée (déjà à 15 lignes) : l'état de combat passe par l'actionbar.

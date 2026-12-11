@@ -37,6 +37,8 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.cosmetic.NameTagManager nameTagManager;
     private com.bixbite.cosmetic.ServerListService serverListService;
     private com.bixbite.teleport.TeleportManager teleportManager;
+    private com.bixbite.relation.RelationService relationService;
+    private com.bixbite.pvp.CombatTagManager combatTagManager;
     private com.bixbite.cosmetic.border.BorderRenderer borderRenderer;
     private com.bixbite.event.FlashEventManager flashEventManager;
     private static final int CONFIG_VERSION = 4;
@@ -121,9 +123,31 @@ public final class BixbitePlugin extends JavaPlugin {
         this.nameTagManager.start();
         this.serverListService = new com.bixbite.cosmetic.ServerListService(this);
         this.serverListService.start();
+        this.relationService = new com.bixbite.relation.RelationService(this);
+        getServer().getPluginManager().registerEvents(new com.bixbite.pvp.FriendlyFireListener(this), this);
+        this.combatTagManager = new com.bixbite.pvp.CombatTagManager(this);
+        getServer().getPluginManager().registerEvents(combatTagManager, this);
+        this.combatTagManager.start();
+        com.bixbite.chat.PrivateMessageCommand privateMessages = new com.bixbite.chat.PrivateMessageCommand();
+        for (String name : java.util.List.of("msg", "r")) {
+            PluginCommand cmd = getCommand(name);
+            if (cmd != null) {
+                cmd.setExecutor(privateMessages);
+                cmd.setTabCompleter(privateMessages);
+            }
+        }
+        PluginCommand guideCmd = getCommand("guide");
+        if (guideCmd != null) {
+            guideCmd.setExecutor((sender, command, label, args) -> {
+                if (sender instanceof org.bukkit.entity.Player p) {
+                    p.openBook(com.bixbite.welcome.GuideBook.book());
+                }
+                return true;
+            });
+        }
         this.teleportManager = new com.bixbite.teleport.TeleportManager(this);
         com.bixbite.teleport.TeleportCommand teleportCommand = new com.bixbite.teleport.TeleportCommand();
-        for (String name : java.util.List.of("tpa", "tpahere", "tpaccept", "tpdeny", "spawn")) {
+        for (String name : java.util.List.of("tpa", "tpahere", "tpaccept", "tpdeny", "spawn", "rtp")) {
             PluginCommand cmd = getCommand(name);
             if (cmd != null) {
                 cmd.setExecutor(teleportCommand);
@@ -319,6 +343,9 @@ public final class BixbitePlugin extends JavaPlugin {
         if (nameTagManager != null) {
             nameTagManager.stop();
         }
+        if (combatTagManager != null) {
+            combatTagManager.stop();
+        }
         if (serverListService != null) {
             serverListService.stop();
         }
@@ -455,6 +482,14 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.cosmetic.border.BorderRenderer getBorderRenderer() {
         return borderRenderer;
+    }
+
+    public com.bixbite.relation.RelationService getRelationService() {
+        return relationService;
+    }
+
+    public com.bixbite.pvp.CombatTagManager getCombatTagManager() {
+        return combatTagManager;
     }
 
     public com.bixbite.teleport.TeleportManager getTeleportManager() {
