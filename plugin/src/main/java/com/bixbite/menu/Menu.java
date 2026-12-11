@@ -59,15 +59,22 @@ public abstract class Menu implements InventoryHolder {
             styled = pack;
             inventory = Bukkit.createInventory(this, inventory.getSize(), pack ? com.bixbite.cosmetic.TitleFont.whole(title) : title);
         }
+        boolean fromMenu = player.getOpenInventory().getTopInventory().getHolder() instanceof Menu;
         buttons.clear();
         inventory.clear();
         build();
         player.openInventory(inventory);
+        if (!fromMenu) {
+            com.bixbite.cosmetic.PackSounds.OPEN.play(player, 0.5f, 1f);
+        }
     }
 
     final void handleClick(InventoryClickEvent event) {
         Button button = buttons.get(event.getRawSlot());
         if (button != null) {
+            if (button.onClick() != Button.NONE && event.getWhoClicked() instanceof Player player) {
+                com.bixbite.cosmetic.PackSounds.CLICK.play(player, 0.5f, 1f);
+            }
             button.onClick().accept(event);
         }
     }

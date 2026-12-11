@@ -31,8 +31,7 @@ import java.util.UUID;
  */
 final class AuraStyle {
 
-    private static final NamespacedKey MODEL = NamespacedKey.fromString("bixbite:aura_wall");
-    private static final float HEIGHT = 1.125f; // 1 bloc + 2 px
+    private static final float HEIGHT = AuraWall.HEIGHT;
 
     private final Plugin plugin;
     private final Map<UUID, Map<String, ItemDisplay>> shown = new HashMap<>();
@@ -82,7 +81,7 @@ final class AuraStyle {
         return location.getWorld().spawn(location, ItemDisplay.class, display -> {
             display.setPersistent(false);
             display.setVisibleByDefault(false);
-            display.setItemStack(item(point.color()));
+            display.setItemStack(AuraWall.item(point.color()));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             display.setBrightness(new Display.Brightness(15, 15));
             display.setViewRange(0.5f);
@@ -91,16 +90,5 @@ final class AuraStyle {
                     new Vector3f((float) point.width(), HEIGHT, 1f), new Quaternionf()));
             viewer.showEntity(plugin, display);
         });
-    }
-
-    private static ItemStack item(Color color) {
-        ItemStack item = new ItemStack(Material.PAPER);
-        ItemMeta meta = item.getItemMeta();
-        meta.setItemModel(MODEL);
-        CustomModelDataComponent data = meta.getCustomModelDataComponent();
-        data.setColors(List.of(color));
-        meta.setCustomModelDataComponent(data);
-        item.setItemMeta(meta);
-        return item;
     }
 }

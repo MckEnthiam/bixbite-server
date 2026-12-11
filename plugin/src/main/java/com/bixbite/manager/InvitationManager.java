@@ -29,6 +29,10 @@ public final class InvitationManager {
             list.removeIf(inv -> inv.factionId().equalsIgnoreCase(lowerId));
             list.add(new Invitation(lowerId, targetPlayerId, inviterId, System.currentTimeMillis() + EXPIRATION_MILLIS));
         }
+        org.bukkit.entity.Player target = org.bukkit.Bukkit.getPlayer(targetPlayerId);
+        if (target != null) {
+            com.bixbite.cosmetic.PackSounds.PING.play(target, 1f, 1f);
+        }
     }
 
     /** Récupère toutes les invitations valides pour un joueur. */

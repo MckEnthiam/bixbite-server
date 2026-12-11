@@ -1,0 +1,243 @@
+package com.bixbite.castle;
+
+import com.bixbite.BixbitePlugin;
+import com.bixbite.cosmetic.PackSounds;
+import com.bixbite.cosmetic.TitleFont;
+import com.bixbite.lobby.SurvivalGate;
+import com.bixbite.model.Faction;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
+import org.bukkit.Difficulty;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Monde castle (worlds.castle, « bixbite_castle ») et châteaux des factions : un château par faction (Aurore et Noone
+ * comprises), construit à la création de la faction (ou au démarrage s'il manque), effacé à sa dissolution.
+ * Entrée par le bloc castle posé en survie, sortie par la station « Sortie » de la cour.
+ */
+public final class CastleManager {
+
+    private final BixbitePlugin plugin;
+    private final CastleItem items;
+    private final CastleAura aura;
+    /** Références aux factions connues : leur château et leur bloc restent lisibles après leur suppression. */
+    private final Map<String, Faction> known = new HashMap<>();
+    /** D'où vient chaque joueur entré au château (retour par la sortie). */
+    private final Map<UUID, Location> entries = new HashMap<>();
+    private World world;
+
+    public CastleManager(BixbitePlugin plugin) {
+        this.plugin = plugin;
+        this.items = new CastleItem(plugin);
+        this.aura = new CastleAura(plugin, this);
+    }
+
+    public void load() {
+        String name = plugin.getConfig().getString("worlds.castle", "bixbite_castle");
+        world = Bukkit.getWorld(name);
+        if (world == null) {
+            world = new WorldCreator(name).generator(new CastleTerrain()).createWorld();
+        }
+        if (world == null) {
+            plugin.getLogger().severe("Impossible de créer le monde castle " + name + ".");
+            return;
+        }
+        World survival = SurvivalGate.survivalWorld();
+        world.setDifficulty(survival != null ? survival.getDifficulty() : Difficulty.NORMAL);
+        world.setPVP(true);
+        for (Faction faction : plugin.getFactionManager().allFactions().values()) {
+            known.put(faction.id(), faction);
+            if (faction.castleSlot() == null) {
+                build(faction);
+            }
+        }
+        plugin.getFactionManager().addCreationListener(faction -> {
+            known.put(faction.id(), faction);
+            build(faction);
+        });
+        plugin.getFactionManager().addRemovalListener(this::onRemoved);
+        Bukkit.getPluginManager().registerEvents(new CastleListener(plugin, this), plugin);
+        aura.start();
+    }
+
+    public void stop() {
+        aura.stop();
+    }
+
+    // ------------------------------------------------------------------ châteaux
+
+    /** Construit (ou reconstruit) le château de la faction, en lui attribuant un emplacement si besoin. */
+    public void build(Faction faction) {
+        if (world == null) {
+            return;
+        }
+        if (faction.castleSlot() == null) {
+            faction.setCastleSlot(freeSlot());
+            plugin.getSaveScheduler().markDirty();
+        }
+        long start = System.currentTimeMillis();
+        builder(faction).build(faction);
+        plugin.getLogger().info("Château de " + faction.displayName() + " construit (emplacement " + faction.castleSlot()
+                + ", " + (System.currentTimeMillis() - start) + " ms).");
+    }
+
+    private int freeSlot() {
+        Set<Integer> used = new HashSet<>();
+        for (Faction faction : known.values()) {
+            if (faction.castleSlot() != null) {
+                used.add(faction.castleSlot());
+            }
+        }
+        int slot = 0;
+        while (used.contains(slot)) {
+            slot++;
+        }
+        return slot;
+    }
+
+    private CastleBuilder builder(Faction faction) {
+        int spacing = Math.max(500, plugin.getConfig().getInt("castle.spacing", 4000));
+        int slot = faction.castleSlot();
+        return new CastleBuilder(world, CastlePlots.centerX(slot, spacing), CastlePlots.centerZ(slot, spacing));
+    }
+
+    private void onRemoved(String factionId) {
+        Faction faction = known.remove(factionId);
+        if (faction == null) {
+            return;
+        }
+        Block placed = parse(faction.castleBlock());
+        if (placed != null && placed.getType() == Material.LODESTONE) {
+            placed.setType(Material.AIR);
+        }
+        aura.forget(factionId);
+        if (faction.castleSlot() != null && world != null) {
+            builder(faction).erase();
+            plugin.getLogger().info("Château de " + faction.displayName() + " effacé, emplacement " + faction.castleSlot() + " libéré.");
+        }
+    }
+
+    // ------------------------------------------------------------------ entrée et sortie
+
+    void enter(Player player, Faction owner, Block from) {
+        if (world == null) {
+            return;
+        }
+        if (owner.castleSlot() == null) {
+            build(owner);
+        }
+        com.bixbite.pvp.CombatTagManager combat = plugin.getCombatTagManager();
+        if (combat != null && combat.isTagged(player)) {
+            player.sendMessage(Component.text("Impossible d'entrer au château en combat (encore " + combat.secondsLeft(player) + " s).", NamedTextColor.RED));
+            PackSounds.DENY.play(player, 0.8f, 1f);
+            return;
+        }
+        entries.put(player.getUniqueId(), from.getLocation().add(0.5, 1, 0.5).setDirection(player.getLocation().getDirection()));
+        plugin.getTeleportManager().warmup().now(player, builder(owner).spawn(), "château de " + owner.displayName());
+        PackSounds.GONG.play(player, 1f, 1f);
+        TitleFont.showTitle(player, Title.title(Component.text("Château de " + owner.displayName(), owner.parseColor()),
+                Component.text(isMember(player, owner) ? "Bienvenue chez vous" : "Vous êtes en territoire ennemi", NamedTextColor.GRAY),
+                Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(700))));
+    }
+
+    void exit(Player player) {
+        Location back = entries.remove(player.getUniqueId());
+        if (back == null || back.getWorld() == null) {
+            World survival = SurvivalGate.survivalWorld();
+            back = survival != null ? survival.getSpawnLocation() : null;
+        }
+        if (back != null) {
+            plugin.getTeleportManager().warmup().now(player, back, "monde survie");
+            PackSounds.PORTAL.play(player, 0.8f, 1.2f);
+        }
+    }
+
+    /** Vrai si ce bloc est la station « Sortie » d'un château. */
+    boolean isExit(Block block) {
+        if (block.getType() != Material.CRYING_OBSIDIAN || !block.getWorld().equals(world)) {
+            return false;
+        }
+        for (Faction faction : known.values()) {
+            if (faction.castleSlot() != null && builder(faction).exitStation().getBlock().equals(block)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isMember(Player player, Faction faction) {
+        Faction own = plugin.getFactionManager().getFactionOf(player.getUniqueId());
+        return own != null && own.id().equals(faction.id());
+    }
+
+    // ------------------------------------------------------------------ bloc castle
+
+    CastleItem items() {
+        return items;
+    }
+
+    CastleAura aura() {
+        return aura;
+    }
+
+    Iterable<Faction> factions() {
+        return known.values();
+    }
+
+    /** Faction dont le bloc castle posé est ce bloc, ou null. */
+    public Faction ownerOfPlaced(Block block) {
+        if (block.getType() != Material.LODESTONE) {
+            return null;
+        }
+        String key = format(block);
+        for (Faction faction : known.values()) {
+            if (key.equals(faction.castleBlock())) {
+                return faction;
+            }
+        }
+        return null;
+    }
+
+    /** Vrai si l'objet est un bloc castle (valide ou non) : la protection des territoires le laisse passer. */
+    public boolean isCastleItem(org.bukkit.inventory.ItemStack item) {
+        return items.read(item) != null;
+    }
+
+    public boolean isCastleWorld(World other) {
+        return world != null && world.equals(other);
+    }
+
+    static String format(Block block) {
+        return block.getWorld().getName() + ";" + block.getX() + ";" + block.getY() + ";" + block.getZ();
+    }
+
+    static Block parse(String value) {
+        if (value == null) {
+            return null;
+        }
+        String[] p = value.split(";");
+        World w = p.length == 4 ? Bukkit.getWorld(p[0]) : null;
+        if (w == null) {
+            return null;
+        }
+        try {
+            return w.getBlockAt(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+}

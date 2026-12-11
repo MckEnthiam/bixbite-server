@@ -4,7 +4,7 @@ import org.bukkit.Color;
 import org.bukkit.Material;
 
 /** Teinte de bloc (béton, verre teinté) la plus proche d'une couleur de faction. */
-final class DyePalette {
+public final class DyePalette {
 
     private static final String[] NAMES = {"WHITE", "ORANGE", "MAGENTA", "LIGHT_BLUE", "YELLOW", "LIME", "PINK", "GRAY",
             "LIGHT_GRAY", "CYAN", "PURPLE", "BLUE", "BROWN", "GREEN", "RED", "BLACK"};
@@ -14,12 +14,12 @@ final class DyePalette {
     private DyePalette() {
     }
 
-    static Material material(Color color, String suffix) {
+    public static Material material(Color color, String suffix) {
         return Material.valueOf(NAMES[index(color)] + suffix);
     }
 
     /** Indice de la teinte la plus proche (ordre de NAMES, partagé avec le pack). */
-    static int index(Color color) {
+    public static int index(Color color) {
         int best = 0;
         long bestDistance = Long.MAX_VALUE;
         for (int i = 0; i < RGB.length; i++) {

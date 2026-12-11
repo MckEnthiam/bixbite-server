@@ -62,6 +62,9 @@ public final class TerritoryProtectionListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
+        if (plugin.getCastleManager() != null && plugin.getCastleManager().ownerOfPlaced(event.getBlock()) != null) {
+            return; // le bloc castle se mine partout (raids)
+        }
         if (!allowed(event.getPlayer(), event.getBlock().getLocation())) {
             event.setCancelled(true);
         }
@@ -69,6 +72,9 @@ public final class TerritoryProtectionListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
+        if (plugin.getCastleManager() != null && plugin.getCastleManager().isCastleItem(event.getItemInHand())) {
+            return; // le bloc castle se pose partout en survie, territoire ennemi compris
+        }
         if (!allowed(event.getPlayer(), event.getBlock().getLocation())) {
             event.setCancelled(true);
         }
@@ -79,6 +85,9 @@ public final class TerritoryProtectionListener implements Listener {
         Block block = event.getClickedBlock();
         if (block == null) {
             return;
+        }
+        if (plugin.getCastleManager() != null && plugin.getCastleManager().ownerOfPlaced(block) != null) {
+            return; // entrée au château par le bloc castle
         }
         if (event.getAction() == Action.PHYSICAL) {
             // plaques de pression, piétinement des cultures : refus silencieux
@@ -230,6 +239,7 @@ public final class TerritoryProtectionListener implements Listener {
         if (last == null || now - last >= DENY_MESSAGE_INTERVAL_MS) {
             lastDenyMessage.put(player.getUniqueId(), now);
             player.sendActionBar(denyMessage(location));
+            com.bixbite.cosmetic.PackSounds.DENY.play(player, 0.6f, 1f);
         }
         return false;
     }

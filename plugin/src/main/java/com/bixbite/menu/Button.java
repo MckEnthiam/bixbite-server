@@ -8,8 +8,11 @@ import java.util.function.Consumer;
 /** Un bouton de menu : un item + une action au clic. */
 public record Button(ItemStack item, Consumer<InventoryClickEvent> onClick) {
 
+    /** Action vide des boutons décoratifs (pas de son au clic). */
+    static final Consumer<InventoryClickEvent> NONE = event -> { };
+
     /** Bouton décoratif, sans action. */
     public static Button decoration(ItemStack item) {
-        return new Button(item, event -> { });
+        return new Button(item, NONE);
     }
 }

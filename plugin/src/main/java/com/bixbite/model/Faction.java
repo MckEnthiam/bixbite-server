@@ -30,6 +30,14 @@ public final class Faction {
     private String home;
     // Souhaits de relation envers d'autres factions (id -> ALLY | ENEMY) ; null = aucun, aussi la valeur Gson si absent
     private Map<String, String> relations;
+    // Château (monde castle) : emplacement n° castleSlot ; null = pas encore construit, aussi la valeur Gson si absent
+    private Integer castleSlot;
+    // Bloc castle valide : jeton de l'objet en circulation ; null = aucun bloc (aussi absent du JSON)
+    private Long castleToken;
+    // Bloc castle posé : "monde;x;y;z" ; null = pas posé
+    private String castleBlock;
+    // Vrai si l'objet du bloc castle a été détruit (lave, disparition...) ; null = non
+    private Boolean castleDestroyed;
     private final Map<UUID, FactionMember> members = new HashMap<>();
 
     public Faction(String id, String displayName, String color, String icon, boolean isBaseFaction) {
@@ -222,6 +230,38 @@ public final class Faction {
         this.home = home;
     }
 
+    public Integer castleSlot() {
+        return castleSlot;
+    }
+
+    public void setCastleSlot(Integer castleSlot) {
+        this.castleSlot = castleSlot;
+    }
+
+    public Long castleToken() {
+        return castleToken;
+    }
+
+    public void setCastleToken(Long castleToken) {
+        this.castleToken = castleToken;
+    }
+
+    public String castleBlock() {
+        return castleBlock;
+    }
+
+    public void setCastleBlock(String castleBlock) {
+        this.castleBlock = castleBlock;
+    }
+
+    public boolean isCastleDestroyed() {
+        return Boolean.TRUE.equals(castleDestroyed);
+    }
+
+    public void setCastleDestroyed(boolean destroyed) {
+        this.castleDestroyed = destroyed ? Boolean.TRUE : null;
+    }
+
     public Faction copy() {
         Faction copy = new Faction(id, displayName, color, icon, isBaseFaction, createdAtMillis);
         copy.setBixbiteBalance(bixbiteBalance);
@@ -231,6 +271,10 @@ public final class Faction {
         copy.emblem = emblem;
         copy.home = home;
         copy.relations = relations != null ? new HashMap<>(relations) : null;
+        copy.castleSlot = castleSlot;
+        copy.castleToken = castleToken;
+        copy.castleBlock = castleBlock;
+        copy.castleDestroyed = castleDestroyed;
         for (FactionMember member : members.values()) {
             copy.addOrUpdateMember(member.copy());
         }

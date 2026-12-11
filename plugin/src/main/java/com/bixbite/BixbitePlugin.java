@@ -40,6 +40,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.lobby.LobbyWorld lobbyWorld;
     private com.bixbite.lobby.LobbyAmbience lobbyAmbience;
     private com.bixbite.skin.SkinService skinService;
+    private com.bixbite.castle.CastleManager castleManager;
     private com.bixbite.relation.RelationService relationService;
     private com.bixbite.pvp.CombatTagManager combatTagManager;
     private com.bixbite.cosmetic.border.BorderRenderer borderRenderer;
@@ -154,6 +155,15 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new com.bixbite.lobby.LobbyListener(this, lobbyWorld), this);
         this.lobbyAmbience = new com.bixbite.lobby.LobbyAmbience(this, lobbyWorld);
         this.lobbyAmbience.start();
+        this.castleManager = new com.bixbite.castle.CastleManager(this);
+        this.castleManager.load();
+        PluginCommand cblockCmd = getCommand("cblock");
+        if (cblockCmd != null) {
+            com.bixbite.castle.CastleCommand cblock = new com.bixbite.castle.CastleCommand(this, castleManager);
+            cblockCmd.setExecutor(cblock);
+            cblockCmd.setTabCompleter(cblock);
+        }
+        getServer().getPluginManager().registerEvents(new com.bixbite.cosmetic.SfxListener(), this);
         this.skinService = new com.bixbite.skin.SkinService(this);
         getServer().getPluginManager().registerEvents(skinService, this);
         PluginCommand skinCmd = getCommand("skin");
@@ -383,6 +393,9 @@ public final class BixbitePlugin extends JavaPlugin {
         if (lobbyAmbience != null) {
             lobbyAmbience.stop();
         }
+        if (castleManager != null) {
+            castleManager.stop();
+        }
         if (serverListService != null) {
             serverListService.stop();
         }
@@ -527,6 +540,10 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.pvp.CombatTagManager getCombatTagManager() {
         return combatTagManager;
+    }
+
+    public com.bixbite.castle.CastleManager getCastleManager() {
+        return castleManager;
     }
 
     public com.bixbite.skin.SkinService getSkinService() {

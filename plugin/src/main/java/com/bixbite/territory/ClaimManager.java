@@ -246,6 +246,10 @@ public final class ClaimManager {
                 && plugin.getLobbyWorld().world().getName().equalsIgnoreCase(world)) {
             return true; // le lobby n'a jamais de territoire
         }
+        org.bukkit.World w = org.bukkit.Bukkit.getWorld(world);
+        if (w != null && plugin.getCastleManager() != null && plugin.getCastleManager().isCastleWorld(w)) {
+            return true; // monde castle : châteaux ouverts aux raids, pas de territoire
+        }
         List<String> disabled = plugin.getConfig().getStringList("territory.disabled-worlds");
         return disabled.stream().anyMatch(name -> name.equalsIgnoreCase(world));
     }

@@ -380,6 +380,11 @@ tablist:
 worlds:
   lobby: "bixbite_lobby"
   survival: "world"
+  castle: bixbite_castle
+
+# Châteaux de faction (monde worlds.castle) : distance entre deux châteaux, en blocs
+castle:
+  spacing: 4000
 
 # Téléportation (/tpa, /tpahere, /spawn, /rtp, /hub, /f home)
 tp:

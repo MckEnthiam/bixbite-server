@@ -34,6 +34,7 @@ public final class FactionManager {
 
     // Abonnés prévenus quand une faction disparaît (territoire, coffre...) pour purger leurs données
     private final List<java.util.function.Consumer<String>> removalListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final List<java.util.function.Consumer<Faction>> creationListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public FactionManager(Logger logger) {
         this.logger = logger;
@@ -206,6 +207,13 @@ public final class FactionManager {
         }
 
         logger.info("Nouvelle faction créée : " + displayName + " par " + creatorId);
+        for (java.util.function.Consumer<Faction> listener : creationListeners) {
+            try {
+                listener.accept(faction);
+            } catch (RuntimeException e) {
+                logger.log(java.util.logging.Level.WARNING, "Erreur après la création de la faction " + lowerId, e);
+            }
+        }
         return faction;
     }
 
@@ -290,6 +298,11 @@ public final class FactionManager {
 
     public synchronized StorageSnapshot createSnapshot(com.bixbite.model.WeekState weekState) {
         return new StorageSnapshot(factions, players, history, weekState);
+    }
+
+    /** Abonne un module aux créations de faction (appelé sur le thread de la création, le thread principal). */
+    public void addCreationListener(java.util.function.Consumer<Faction> listener) {
+        creationListeners.add(Objects.requireNonNull(listener, "listener"));
     }
 
     /** Abonne un module aux suppressions de faction (reçoit l'identifiant de la faction supprimée). */
