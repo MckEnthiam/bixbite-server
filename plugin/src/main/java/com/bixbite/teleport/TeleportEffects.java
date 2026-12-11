@@ -14,7 +14,7 @@ import org.bukkit.entity.Player;
  * tourbillon qui s'enroule autour du joueur pendant le délai, puis rayon de lumière façon balise
  * à l'endroit quitté, et éclat à l'arrivée.
  */
-final class TeleportEffects {
+public final class TeleportEffects {
 
     private static final Particle.DustTransition SWIRL = new Particle.DustTransition(Color.fromRGB(0xD81E3A), Color.fromRGB(0xFFE0E6), 1.2f);
     private static final Particle.DustOptions CORE = new Particle.DustOptions(Color.fromRGB(0xFF3050), 2.2f);
@@ -49,7 +49,7 @@ final class TeleportEffects {
     }
 
     /** Rayon de lumière à l'endroit quitté pendant 1,5 s (forcé : visible de loin). */
-    static void beam(Location from) {
+    public static void beam(Location from) {
         Location base = from.clone();
         World world = base.getWorld();
         world.playSound(base, Sound.BLOCK_BEACON_ACTIVATE, 1.2f, 1.4f);
@@ -78,7 +78,7 @@ final class TeleportEffects {
     }
 
     /** Éclat à l'arrivée. */
-    static void arrive(Player player) {
+    public static void arrive(Player player) {
         Location at = player.getLocation();
         World world = at.getWorld();
         world.spawnParticle(Particle.REVERSE_PORTAL, at.getX(), at.getY() + 1, at.getZ(), 60, 0.3, 0.8, 0.3, 0.08);

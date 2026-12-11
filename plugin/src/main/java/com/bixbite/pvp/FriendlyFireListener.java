@@ -21,6 +21,9 @@ public final class FriendlyFireListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent event) {
+        if (com.bixbite.lucky.LuckyWorld.isLucky(event.getEntity().getWorld())) {
+            return; // mini-jeu Lucky Island : hors économie et règles de survie
+        }
         if (!(event.getEntity() instanceof Player victim)) {
             return;
         }

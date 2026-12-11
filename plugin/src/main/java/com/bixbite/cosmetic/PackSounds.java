@@ -18,7 +18,8 @@ public enum PackSounds {
     GONG("bixbite:gong", Sound.BLOCK_BELL_USE),
     ALARM("bixbite:alarm", Sound.EVENT_RAID_HORN),
     PORTAL("bixbite:portal", Sound.BLOCK_END_PORTAL_FRAME_FILL),
-    DICE("bixbite:dice", Sound.BLOCK_STONE_HIT);
+    DICE("bixbite:dice", Sound.BLOCK_STONE_HIT),
+    LUCKY("bixbite:lucky", Sound.ENTITY_PLAYER_LEVELUP);
 
     private final String key;
     private final Sound fallback;

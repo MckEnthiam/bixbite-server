@@ -22,7 +22,9 @@ public final class PlayerData {
     private String skinValue;
     private String skinSignature;
     private String lobbyStash; // inventaire de survie (base64) mis de côté pendant le lobby ; null = rien
-    private String survivalLocation; // "monde;x;y;z;yaw;pitch", dernière position en survie ; null = jamais allé (aussi absent du JSON)
+    private String survivalLocation;
+    private Integer luckyWins;   // Lucky Island 1v1 ; null = 0 (aussi absent du JSON)
+    private Integer luckyLosses; // "monde;x;y;z;yaw;pitch", dernière position en survie ; null = jamais allé (aussi absent du JSON)
 
     public PlayerData(UUID uuid, String lastKnownName, long firstJoinedMillis) {
         this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis, false, false);
@@ -168,6 +170,22 @@ public final class PlayerData {
         this.lobbyStash = lobbyStash;
     }
 
+    public int luckyWins() {
+        return luckyWins != null ? luckyWins : 0;
+    }
+
+    public int luckyLosses() {
+        return luckyLosses != null ? luckyLosses : 0;
+    }
+
+    public void addLuckyResult(boolean won) {
+        if (won) {
+            luckyWins = luckyWins() + 1;
+        } else {
+            luckyLosses = luckyLosses() + 1;
+        }
+    }
+
     public String survivalLocation() {
         return survivalLocation;
     }
@@ -190,6 +208,8 @@ public final class PlayerData {
         copy.activeTitle = activeTitle;
         copy.borderStyle = borderStyle;
         copy.survivalLocation = survivalLocation;
+        copy.luckyWins = luckyWins;
+        copy.luckyLosses = luckyLosses;
         copy.skinName = skinName;
         copy.skinValue = skinValue;
         copy.skinSignature = skinSignature;

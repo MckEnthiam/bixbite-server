@@ -8,7 +8,8 @@ enum LobbyStation {
     GUIDE(-9, 3, Material.LECTERN, "Guide", "guide"),
     CLASSEMENTS(0, 10, Material.CARTOGRAPHY_TABLE, "Classements", "top"),
     TITRES(9, 3, Material.ENCHANTING_TABLE, "Titres", "titres"),
-    CONTOURS(9, -3, Material.LOOM, "Contours", "contours");
+    CONTOURS(9, -3, Material.LOOM, "Contours", "contours"),
+    LUCKY(-6, 9, Material.SPONGE, "Lucky Island", "lucky");
 
     private final int x;
     private final int z;

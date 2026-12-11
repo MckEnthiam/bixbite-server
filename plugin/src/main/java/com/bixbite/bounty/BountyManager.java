@@ -91,6 +91,9 @@ public final class BountyManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(PlayerDeathEvent event) {
+        if (com.bixbite.lucky.LuckyWorld.isLucky(event.getEntity().getWorld())) {
+            return; // mini-jeu Lucky Island : hors économie et règles de survie
+        }
         Player victim = event.getPlayer();
         Player killer = victim.getKiller();
         if (killer == null || killer.getUniqueId().equals(victim.getUniqueId())) {

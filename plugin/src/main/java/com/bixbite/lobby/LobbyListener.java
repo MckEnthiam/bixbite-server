@@ -45,7 +45,9 @@ public final class LobbyListener implements Listener {
         Player player = event.getPlayer();
         if (inLobby(player)) {
             hotbar.enter(player);
-        } else if (lobby.isLobby(event.getFrom())) {
+        } else if (com.bixbite.lucky.LuckyWorld.isLucky(player.getWorld())) {
+            hotbar.stashForMinigame(player); // Lucky Island : inventaire de jeu, la survie reste de côté
+        } else if (lobby.isLobby(event.getFrom()) || com.bixbite.lucky.LuckyWorld.isLucky(event.getFrom())) {
             hotbar.leave(player);
         }
     }

@@ -247,6 +247,9 @@ public final class ClaimManager {
                 && plugin.getLobbyWorld().world().getName().equalsIgnoreCase(world)) {
             return true; // le lobby n'a jamais de territoire
         }
+        if (com.bixbite.lucky.LuckyWorld.isLucky(org.bukkit.Bukkit.getWorld(world))) {
+            return true; // mini-jeu Lucky Island
+        }
         org.bukkit.World w = org.bukkit.Bukkit.getWorld(world);
         if (w != null && plugin.getCastleManager() != null && plugin.getCastleManager().isCastleWorld(w)) {
             return true; // monde castle : châteaux ouverts aux raids, pas de territoire

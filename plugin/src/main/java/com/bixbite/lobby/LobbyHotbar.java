@@ -27,7 +27,8 @@ public final class LobbyHotbar {
         FACTIONS(2, Material.RED_BANNER, "Ma faction", NamedTextColor.GOLD),
         SETTINGS(4, Material.COMPARATOR, "Réglages", NamedTextColor.GOLD),
         RANKINGS(6, Material.GOLD_INGOT, "Classements", NamedTextColor.GOLD),
-        GUIDE(8, Material.BOOK, "Guide", NamedTextColor.GOLD);
+        GUIDE(8, Material.BOOK, "Guide", NamedTextColor.GOLD),
+        LUCKY(1, Material.SPONGE, "Lucky Island 1v1", NamedTextColor.YELLOW);
 
         final int slot;
         final Material material;
@@ -58,10 +59,22 @@ public final class LobbyHotbar {
                     .map(item -> item == null || isLobbyItem(item) ? ItemStack.empty() : item).toArray(ItemStack[]::new);
             data.setLobbyStash(Base64.getEncoder().encodeToString(ItemStack.serializeItemsAsBytes(contents)));
             saveNow();
-            player.getInventory().clear();
         }
-        // déjà mis de côté (reconnexion au lobby) : l'inventaire ne contient que la barre, on la repose
+        // déjà mis de côté (reconnexion, retour du mini-jeu) : ce qu'il porte n'est pas de la survie
+        player.getInventory().clear();
         give(player);
+    }
+
+    /** Entrée dans un mini-jeu (Lucky Island) : met la survie de côté si besoin, puis vide l'inventaire. */
+    void stashForMinigame(Player player) {
+        PlayerData data = data(player);
+        if (data.lobbyStash() == null) {
+            ItemStack[] contents = Arrays.stream(player.getInventory().getContents())
+                    .map(item -> item == null || isLobbyItem(item) ? ItemStack.empty() : item).toArray(ItemStack[]::new);
+            data.setLobbyStash(Base64.getEncoder().encodeToString(ItemStack.serializeItemsAsBytes(contents)));
+            saveNow();
+        }
+        player.getInventory().clear();
     }
 
     /** Sortie du lobby : retire la barre et rend l'inventaire de survie. */
@@ -127,6 +140,7 @@ public final class LobbyHotbar {
             case SETTINGS -> new com.bixbite.menu.SettingsMenu(player).open(player);
             case RANKINGS -> player.performCommand("top");
             case GUIDE -> player.performCommand("guide");
+            case LUCKY -> player.performCommand("lucky");
         }
     }
 

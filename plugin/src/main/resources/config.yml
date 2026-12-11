@@ -383,6 +383,12 @@ worlds:
   lobby: "bixbite_lobby"
   survival: "world"
   castle: bixbite_castle
+  lucky: bixbite_lucky
+
+# Lucky Island 1v1 : mort subite (lueur, foudre) puis égalité, en secondes de combat
+lucky:
+  sudden-death-seconds: 300
+  max-seconds: 480
 
 # Connexion (/register, /login) : session = reconnexion sans mot de passe depuis la même IP (0 = désactivé)
 auth:

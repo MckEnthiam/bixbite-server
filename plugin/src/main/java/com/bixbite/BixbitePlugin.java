@@ -41,6 +41,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.lobby.LobbyAmbience lobbyAmbience;
     private com.bixbite.skin.SkinService skinService;
     private com.bixbite.castle.CastleManager castleManager;
+    private com.bixbite.lucky.LuckyMode luckyMode;
     private com.bixbite.spawn.SpawnPoint spawnPoint;
     private com.bixbite.auth.AuthManager authManager;
     private com.bixbite.relation.RelationService relationService;
@@ -178,6 +179,8 @@ public final class BixbitePlugin extends JavaPlugin {
             cblockCmd.setExecutor(cblock);
             cblockCmd.setTabCompleter(cblock);
         }
+        this.luckyMode = new com.bixbite.lucky.LuckyMode(this);
+        this.luckyMode.load();
         getServer().getPluginManager().registerEvents(new com.bixbite.cosmetic.SfxListener(), this);
         this.skinService = new com.bixbite.skin.SkinService(this);
         getServer().getPluginManager().registerEvents(skinService, this);
@@ -407,6 +410,9 @@ public final class BixbitePlugin extends JavaPlugin {
         }
         if (lobbyAmbience != null) {
             lobbyAmbience.stop();
+        }
+        if (luckyMode != null) {
+            luckyMode.stop();
         }
         if (castleManager != null) {
             castleManager.stop();

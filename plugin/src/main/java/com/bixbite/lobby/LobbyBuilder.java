@@ -21,7 +21,7 @@ import java.util.Random;
  */
 final class LobbyBuilder {
 
-    static final int VERSION = 2; // 2 : reconstruction après un bloc cassé en créatif
+    static final int VERSION = 3; // 3 : station Lucky Island
     static final int FLOOR = 100;
     static final int RADIUS = 16;
     static final int PORTAL_Z = -11;

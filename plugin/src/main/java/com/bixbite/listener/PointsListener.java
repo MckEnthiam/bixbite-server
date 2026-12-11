@@ -41,6 +41,9 @@ public final class PointsListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
+        if (com.bixbite.lucky.LuckyWorld.isLucky(event.getBlock().getWorld())) {
+            return; // mini-jeu Lucky Island : hors économie et règles de survie
+        }
         Player player = event.getPlayer();
         if (player.getGameMode() != GameMode.SURVIVAL) {
             return;
@@ -55,6 +58,9 @@ public final class PointsListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onEntityDeath(EntityDeathEvent event) {
+        if (com.bixbite.lucky.LuckyWorld.isLucky(event.getEntity().getWorld())) {
+            return; // mini-jeu Lucky Island : hors économie et règles de survie
+        }
         LivingEntity entity = event.getEntity();
         if (entity instanceof Player) {
             return; // Traité dans onPlayerDeath
@@ -76,6 +82,9 @@ public final class PointsListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerDeath(PlayerDeathEvent event) {
+        if (com.bixbite.lucky.LuckyWorld.isLucky(event.getEntity().getWorld())) {
+            return; // mini-jeu Lucky Island : hors économie et règles de survie
+        }
         Player victim = event.getPlayer();
         PointsManager pm = plugin.getPointsManager();
         FactionManager fm = plugin.getFactionManager();
