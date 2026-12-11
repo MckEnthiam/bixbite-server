@@ -114,7 +114,11 @@ public final class TerritoryMenu extends Menu {
             if (own) {
                 confirmUnclaim(pos);
             } else if (owner == null && !reserved) {
-                report(claims.claim(player, pos));
+                com.bixbite.territory.ClaimResult result = claims.claim(player, pos);
+                report(result);
+                if (result == com.bixbite.territory.ClaimResult.CLAIMED) {
+                    com.bixbite.territory.ClaimAnimation.play(player, pos, claims.ownerAt(pos));
+                }
                 open(player);
             }
         });

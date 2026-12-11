@@ -524,3 +524,8 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 - Kit de départ (`welcome/StarterKit`, `kit.enabled`) à la première connexion : outils en pierre, 16 pains, 16 torches, livre « Guide Bixbite » (`welcome/GuideBook`, aussi ouvert par `/guide`).
 - Messages privés (`chat/PrivateMessageCommand`) : `/msg` (alias tell, w, m, whisper) et `/r`, format « Moi → [emblème] Pseudo : message » à la couleur de la faction, emblème pour les lecteurs avec pack, son de cloche. Dernier interlocuteur en mémoire.
 - Sidebar inchangée (déjà à 15 lignes) : l'état de combat passe par l'actionbar.
+
+## 32. Animations de téléportation et de revendication
+
+- Téléportation (`teleport/TeleportEffects`, visible par tous, particules vanilla) : pendant le délai, tourbillon de trois brins rouges qui s'enroulent, se resserrent et accélèrent (plus portail et runes) ; au départ, rayon de lumière façon balise de 40 blocs à l'endroit quitté pendant 1,5 s (particules forcées, visibles de loin), anneau au sol et son de balise ; à l'arrivée, éclat et carillon. Le délai tourne désormais toutes les 2 ticks pour l'animation.
+- Revendication (`territory/ClaimAnimation`, /f claim, carte /f, `/bixbite territory claim`) : carré de particules à la couleur de la faction qui part du bloc du joueur (centre du chunk s'il n'y est pas) et s'agrandit en 1,8 s jusqu'aux bords du chunk en suivant le relief, notes montantes, puis colonnes aux quatre coins et son de validation. Les contours habituels du joueur sont suspendus pendant l'animation (`BorderRenderer.pause`).

@@ -500,6 +500,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                     return;
                 }
                 claims.forceClaim(pos, target);
+                com.bixbite.territory.ClaimAnimation.play(player, pos, target);
                 sender.sendMessage(Component.text("Chunk " + pos.blockRange() + " donné à " + target.displayName() + ".", NamedTextColor.GREEN));
             }
             case "info" -> {

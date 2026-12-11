@@ -49,17 +49,22 @@ public final class TeleportWarmup implements Listener {
             teleport(player, destination, label);
             return;
         }
-        int[] left = {seconds};
+        int total = seconds * 20;
+        int[] elapsed = {0};
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (left[0] <= 0) {
+            if (elapsed[0] >= total) {
                 pending.remove(player.getUniqueId()).task().cancel();
                 teleport(player, destination, label);
                 return;
             }
-            player.sendActionBar(Component.text("Téléportation dans " + left[0] + " s, ne bougez pas", NamedTextColor.GOLD));
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.6f, 1.2f + 0.2f * (seconds - left[0]));
-            left[0]--;
-        }, 0L, 20L);
+            TeleportEffects.swirl(player, elapsed[0], (double) elapsed[0] / total);
+            if (elapsed[0] % 20 == 0) {
+                int left = (total - elapsed[0]) / 20;
+                player.sendActionBar(Component.text("Téléportation dans " + left + " s, ne bougez pas", NamedTextColor.GOLD));
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.6f, 1.2f + 0.2f * (seconds - left));
+            }
+            elapsed[0] += 2;
+        }, 0L, 2L);
         pending.put(player.getUniqueId(), new Pending(task, player.getLocation()));
     }
 
@@ -69,8 +74,9 @@ public final class TeleportWarmup implements Listener {
             player.sendMessage(Component.text("Téléportation annulée : destination introuvable.", NamedTextColor.RED));
             return;
         }
+        TeleportEffects.beam(player.getLocation());
         player.teleport(target);
-        player.playSound(target, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1f);
+        TeleportEffects.arrive(player);
         player.sendActionBar(Component.text("Téléporté : " + label, NamedTextColor.GREEN));
     }
 

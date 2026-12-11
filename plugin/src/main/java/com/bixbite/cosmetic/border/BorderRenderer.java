@@ -26,6 +26,8 @@ public final class BorderRenderer implements Listener {
     private final FakeBlocks fakeBlocks = new FakeBlocks();
     private BukkitTask task;
     private long tick;
+    /** Joueurs dont les contours sont suspendus (animation de revendication) : fin, en ticks de ce rendu. */
+    private final java.util.Map<java.util.UUID, Long> pausedUntil = new java.util.HashMap<>();
 
     public BorderRenderer(BixbitePlugin plugin) {
         this.plugin = plugin;
@@ -72,8 +74,14 @@ public final class BorderRenderer implements Listener {
         draw(player, style);
     }
 
+    /** Suspend les contours de ce joueur pendant ticks (le rendu tourne toutes les 5 ticks). */
+    public void pause(java.util.UUID playerId, long ticks) {
+        pausedUntil.put(playerId, tick + ticks / 5 + 1);
+    }
+
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        pausedUntil.remove(event.getPlayer().getUniqueId());
         fakeBlocks.forget(event.getPlayer().getUniqueId());
     }
 
@@ -83,6 +91,13 @@ public final class BorderRenderer implements Listener {
             return;
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
+            Long until = pausedUntil.get(player.getUniqueId());
+            if (until != null) {
+                if (until > tick) {
+                    continue;
+                }
+                pausedUntil.remove(player.getUniqueId());
+            }
             draw(player, styleOf(player));
         }
     }

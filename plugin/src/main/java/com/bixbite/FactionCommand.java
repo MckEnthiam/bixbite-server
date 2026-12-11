@@ -34,7 +34,14 @@ public final class FactionCommand implements CommandExecutor, TabCompleter {
         }
         BixbitePlugin plugin = BixbitePlugin.getInstance();
         switch (args[0].toLowerCase(Locale.ROOT)) {
-            case "claim", "revendiquer" -> report(player, plugin.getClaimManager().claim(player, ChunkPos.of(player.getLocation())));
+            case "claim", "revendiquer" -> {
+                ChunkPos pos = ChunkPos.of(player.getLocation());
+                ClaimResult result = plugin.getClaimManager().claim(player, pos);
+                report(player, result);
+                if (result == ClaimResult.CLAIMED) {
+                    com.bixbite.territory.ClaimAnimation.play(player, pos, plugin.getFactionManager().getFactionOf(player.getUniqueId()));
+                }
+            }
             case "unclaim", "abandonner" -> report(player, plugin.getClaimManager().unclaim(player, ChunkPos.of(player.getLocation())));
             case "carte", "map", "territoire" -> new TerritoryMenu(player, () -> new FactionMenu(player).open(player)).open(player);
             case "coffre", "chest" -> plugin.getChestManager().openFor(player);
