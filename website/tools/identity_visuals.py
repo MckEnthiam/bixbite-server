@@ -235,3 +235,37 @@ def boss_files(files):
     sounds["boss_roar"] = {"sounds": ["bixbite:boss_roar"]}
     files["assets/bixbite/sounds.json"] = json.dumps(sounds, indent=2).encode()
     files["assets/bixbite/sounds/boss_roar.ogg"] = ogg(roar())
+
+
+# --------------------------------------------------------------------------- portail : flammes pourpres animées
+
+PORTAL_FRAMES = 32
+
+
+def portal_texture():
+    """Texture animée du portail du Nether (lobby, et portails de la survie) : voile pourpre ondulant qui monte,
+    étincelles roses. Motif périodique sur 16 px pour se raccorder d'un bloc à l'autre, boucle sur 32 images."""
+    out = np.zeros((16 * PORTAL_FRAMES, 16, 4))
+    rng = np.random.default_rng(5)
+    yy, xx = np.mgrid[0:16, 0:16] / 16.0
+    for f in range(PORTAL_FRAMES):
+        p = f / PORTAL_FRAMES
+        v = (0.55 * np.sin(2 * np.pi * (xx + 0.3 * np.sin(2 * np.pi * (yy + p))))
+             + 0.45 * np.sin(2 * np.pi * (2 * yy + 2 * p + 0.25 * np.sin(2 * np.pi * xx))))
+        t = (v + 1) / 2
+        r = 70 + 185 * t ** 1.2
+        g = 6 + 40 * t ** 3
+        b = 22 + 60 * t ** 2
+        a = 150 + 90 * t
+        frame = np.stack([r, g, b, a], -1)
+        for _ in range(3):
+            x, y = rng.integers(0, 16, 2)
+            frame[y, x] = (255, 170, 190, 255)
+        out[f * 16:(f + 1) * 16] = frame
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def portal_files(files):
+    files["assets/minecraft/textures/block/nether_portal.png"] = png(portal_texture())
+    files["assets/minecraft/textures/block/nether_portal.png.mcmeta"] = json.dumps(
+        {"animation": {"frametime": 2, "interpolate": True}}, indent=2).encode()
