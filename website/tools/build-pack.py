@@ -29,6 +29,7 @@ import title_font  # noqa: E402
 import identity_visuals  # noqa: E402
 import castle_visuals  # noqa: E402
 import vibrant  # noqa: E402
+import spawn_visuals  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "pack"
@@ -204,6 +205,7 @@ def build():
     identity_visuals.aura_files(files)
     castle_visuals.tower_files(files)
     castle_visuals.sfx_files(files)
+    spawn_visuals.dice_files(files)
     print(f"vibrant : {vibrant.vibrant_files(files)} textures vanilla ravivées")
     OUT.mkdir(parents=True, exist_ok=True)
     target = OUT / "bixbite-pack.zip"
