@@ -18,7 +18,6 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -159,13 +158,6 @@ final class LuckyMatches implements Listener {
         LuckyMatch match = of(event.getPlayer());
         if (match != null && !match.ended()) {
             match.eliminate(event.getPlayer());
-        }
-    }
-
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        if (LuckyWorld.isLucky(event.getPlayer().getWorld())) {
-            Bukkit.getScheduler().runTask(plugin, () -> lobby.enter(event.getPlayer()));
         }
     }
 

@@ -38,6 +38,9 @@ public final class Faction {
     private String castleBlock;
     // Vrai si l'objet du bloc castle a été détruit (lave, disparition...) ; null = non
     private Boolean castleDestroyed;
+    // Niveau du château (0 à 3) et XP de château gagnée en fin de semaine ; null = 0 (aussi absent du JSON)
+    private Integer castleLevel;
+    private Integer castleXp;
     private final Map<UUID, FactionMember> members = new HashMap<>();
 
     public Faction(String id, String displayName, String color, String icon, boolean isBaseFaction) {
@@ -262,6 +265,22 @@ public final class Faction {
         this.castleDestroyed = destroyed ? Boolean.TRUE : null;
     }
 
+    public int castleLevel() {
+        return castleLevel != null ? castleLevel : 0;
+    }
+
+    public void setCastleLevel(int level) {
+        this.castleLevel = level > 0 ? level : null;
+    }
+
+    public int castleXp() {
+        return castleXp != null ? castleXp : 0;
+    }
+
+    public void setCastleXp(int xp) {
+        this.castleXp = xp > 0 ? xp : null;
+    }
+
     public Faction copy() {
         Faction copy = new Faction(id, displayName, color, icon, isBaseFaction, createdAtMillis);
         copy.setBixbiteBalance(bixbiteBalance);
@@ -275,6 +294,8 @@ public final class Faction {
         copy.castleToken = castleToken;
         copy.castleBlock = castleBlock;
         copy.castleDestroyed = castleDestroyed;
+        copy.castleLevel = castleLevel;
+        copy.castleXp = castleXp;
         for (FactionMember member : members.values()) {
             copy.addOrUpdateMember(member.copy());
         }

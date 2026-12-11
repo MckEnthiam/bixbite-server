@@ -206,6 +206,7 @@ def build():
     identity_visuals.aura_files(files)
     castle_visuals.tower_files(files)
     castle_visuals.sfx_files(files)
+    castle_visuals.exit_files(files)
     spawn_visuals.dice_files(files)
     print(f"vibrant : {vibrant.vibrant_files(files)} textures vanilla ravivées")
     lucky_visuals.lucky_files(files)  # après vibrant : remplace l'éponge

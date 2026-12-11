@@ -35,6 +35,7 @@ public final class CastleManager {
     private final CastleItem items;
     private final CastleAura aura;
     private final CastleMap map;
+    private final CastleExitPortal portal;
     /** Références aux factions connues : leur château et leur bloc restent lisibles après leur suppression. */
     private final Map<String, Faction> known = new HashMap<>();
     /** D'où vient chaque joueur entré au château (retour par la sortie). */
@@ -46,6 +47,7 @@ public final class CastleManager {
         this.items = new CastleItem(plugin);
         this.aura = new CastleAura(plugin, this);
         this.map = new CastleMap(plugin, this);
+        this.portal = new CastleExitPortal(plugin, this);
     }
 
     public void load() {
@@ -63,8 +65,13 @@ public final class CastleManager {
         world.setPVP(true);
         for (Faction faction : plugin.getFactionManager().allFactions().values()) {
             known.put(faction.id(), faction);
-            if (faction.castleSlot() == null) {
-                build(faction);
+        }
+        for (Faction faction : known.values()) {
+            String built = faction.castleSlot() != null ? marker(faction.castleSlot()) : null;
+            if (faction.castleSlot() == null || built == null) {
+                build(faction); // nouvelle faction ou monde castle régénéré
+            } else if (!built.equals(expected(faction))) {
+                rebuild(faction, builtLevel(built)); // nouveau niveau ou nouvelle version des modèles
             }
         }
         plugin.getFactionManager().addCreationListener(faction -> {
@@ -75,11 +82,13 @@ public final class CastleManager {
         Bukkit.getPluginManager().registerEvents(new CastleListener(plugin, this), plugin);
         aura.start();
         map.start();
+        portal.start();
     }
 
     public void stop() {
         aura.stop();
         map.stop();
+        portal.stop();
     }
 
     public CastleMap map() {
@@ -103,9 +112,127 @@ public final class CastleManager {
             plugin.getSaveScheduler().markDirty();
         }
         long start = System.currentTimeMillis();
-        builder(faction).build(faction);
-        plugin.getLogger().info("Château de " + faction.displayName() + " construit (emplacement " + faction.castleSlot()
-                + ", " + (System.currentTimeMillis() - start) + " ms).");
+        builder(faction).build(faction, null);
+        setMarker(faction);
+        plugin.getLogger().info("Château de " + faction.displayName() + " construit (niveau " + faction.castleLevel()
+                + ", emplacement " + faction.castleSlot() + ", " + (System.currentTimeMillis() - start) + " ms).");
+    }
+
+    /**
+     * Remplace le château construit au niveau fromLevel par le modèle du niveau actuel : contenu des contenants
+     * remis dans des coffres de récupération, joueurs présents ramenés à l'arrivée.
+     */
+    public void rebuild(Faction faction, int fromLevel) {
+        if (world == null || faction.castleSlot() == null) {
+            build(faction);
+            return;
+        }
+        long start = System.currentTimeMillis();
+        CastleBuilder old = builder(faction, fromLevel);
+        java.util.List<org.bukkit.inventory.ItemStack> items = old.collect();
+        CastleBuilder next = builder(faction);
+        if (old.model.flat() > next.model.flat() || old.model.ground() != next.model.ground()) {
+            old.erase();
+        }
+        next.build(faction, items);
+        setMarker(faction);
+        for (Player player : world.getPlayers()) {
+            if (old.contains(player.getLocation()) || next.contains(player.getLocation())) {
+                player.teleport(next.spawn());
+            }
+        }
+        plugin.getLogger().info("Château de " + faction.displayName() + " passé du niveau " + fromLevel + " au niveau "
+                + faction.castleLevel() + " (" + items.size() + " piles récupérées, " + (System.currentTimeMillis() - start) + " ms).");
+    }
+
+    /** Change le niveau du château (fin de semaine, commande admin) et le reconstruit. */
+    public void setLevel(Faction faction, int level) {
+        int target = Math.max(0, Math.min(CastleModel.MAX_LEVEL, level));
+        int from = faction.castleLevel();
+        faction.setCastleLevel(target);
+        plugin.getSaveScheduler().markDirty();
+        if (target != from) {
+            rebuild(faction, from);
+            announceLevel(faction);
+        }
+    }
+
+    public static int maxLevel() {
+        return CastleModel.MAX_LEVEL;
+    }
+
+    /**
+     * XP de château de fin de semaine, proportionnelle aux points de la semaine (castle.points-per-xp points = 1 XP).
+     * 100 XP = un niveau ; les reconstructions sont étalées pour ne pas tout faire dans le même tick.
+     */
+    public int awardWeeklyXp(Faction faction, long points, int order) {
+        int perXp = Math.max(1, plugin.getConfig().getInt("castle.points-per-xp", 20));
+        int gain = (int) Math.min(Integer.MAX_VALUE, Math.max(0, points) / perXp);
+        if (gain <= 0 || faction.castleLevel() >= CastleModel.MAX_LEVEL) {
+            return 0;
+        }
+        int xp = faction.castleXp() + gain;
+        int level = faction.castleLevel();
+        while (xp >= 100 && level < CastleModel.MAX_LEVEL) {
+            xp -= 100;
+            level++;
+        }
+        faction.setCastleXp(level >= CastleModel.MAX_LEVEL ? 0 : xp);
+        plugin.getSaveScheduler().markDirty();
+        Component line = Component.text("Château : +" + gain + " XP", NamedTextColor.GOLD)
+                .append(Component.text(level >= CastleModel.MAX_LEVEL ? " (niveau maximum)" : " (" + faction.castleXp() + " / 100)", NamedTextColor.GRAY));
+        for (java.util.UUID id : faction.members().keySet()) {
+            Player member = Bukkit.getPlayer(id);
+            if (member != null) {
+                member.sendMessage(line);
+            }
+        }
+        int target = level;
+        if (target != faction.castleLevel()) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> setLevel(faction, target), 40L + order * 40L);
+        } else if (world != null && faction.castleSlot() != null) {
+            builder(faction).holograms(faction);
+        }
+        return gain;
+    }
+
+    private void announceLevel(Faction faction) {
+        Component title = Component.text("Château niveau " + faction.castleLevel(), faction.parseColor());
+        for (java.util.UUID id : faction.members().keySet()) {
+            Player member = Bukkit.getPlayer(id);
+            if (member != null) {
+                TitleFont.showTitle(member, Title.title(title, Component.text("Votre château s'agrandit", NamedTextColor.GRAY),
+                        Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(3), Duration.ofMillis(700))));
+                PackSounds.FANFARE.play(member, 1f, 1f);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ marqueur « château construit » (PDC du monde)
+
+    private org.bukkit.NamespacedKey markerKey(int slot) {
+        return new org.bukkit.NamespacedKey(plugin, "castle_slot_" + slot);
+    }
+
+    private String marker(int slot) {
+        return world.getPersistentDataContainer().get(markerKey(slot), org.bukkit.persistence.PersistentDataType.STRING);
+    }
+
+    private String expected(Faction faction) {
+        return faction.id() + ":" + faction.castleLevel() + ":" + CastleBuilder.VERSION;
+    }
+
+    private static int builtLevel(String marker) {
+        String[] p = marker.split(":");
+        try {
+            return p.length == 3 ? Integer.parseInt(p[1]) : 0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private void setMarker(Faction faction) {
+        world.getPersistentDataContainer().set(markerKey(faction.castleSlot()), org.bukkit.persistence.PersistentDataType.STRING, expected(faction));
     }
 
     private int freeSlot() {
@@ -123,9 +250,13 @@ public final class CastleManager {
     }
 
     private CastleBuilder builder(Faction faction) {
+        return builder(faction, faction.castleLevel());
+    }
+
+    private CastleBuilder builder(Faction faction, int level) {
         int spacing = Math.max(500, plugin.getConfig().getInt("castle.spacing", 4000));
         int slot = faction.castleSlot();
-        return new CastleBuilder(world, CastlePlots.centerX(slot, spacing), CastlePlots.centerZ(slot, spacing));
+        return new CastleBuilder(world, CastlePlots.centerX(slot, spacing), CastlePlots.centerZ(slot, spacing), level);
     }
 
     private void onRemoved(String factionId) {
@@ -140,6 +271,7 @@ public final class CastleManager {
         aura.forget(factionId);
         if (faction.castleSlot() != null && world != null) {
             builder(faction).erase();
+            world.getPersistentDataContainer().remove(markerKey(faction.castleSlot()));
             plugin.getLogger().info("Château de " + faction.displayName() + " effacé, emplacement " + faction.castleSlot() + " libéré.");
         }
     }
@@ -190,6 +322,19 @@ public final class CastleManager {
             }
         }
         return false;
+    }
+
+    /** Stations « Sortie » de tous les châteaux construits. */
+    java.util.List<Location> exitStations() {
+        java.util.List<Location> out = new java.util.ArrayList<>();
+        if (world != null) {
+            for (Faction faction : known.values()) {
+                if (faction.castleSlot() != null) {
+                    out.add(builder(faction).exitStation());
+                }
+            }
+        }
+        return out;
     }
 
     private boolean isMember(Player player, Faction faction) {

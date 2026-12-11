@@ -215,3 +215,61 @@ def sfx_files(files):
         sounds[name] = {"sounds": [f"bixbite:{name}"]}
         files[f"assets/bixbite/sounds/{name}.ogg"] = ogg(synth())
     files["assets/bixbite/sounds.json"] = json.dumps(sounds, indent=2).encode()
+
+
+# --------------------------------------------------------------------------- arche de sortie des châteaux
+
+EXIT_MODEL_DATA = 1
+
+
+def exit_portal_frames(n=16):
+    """Voile de portail animé : spirale rouge et rose qui tourne, cœur clair."""
+    frames = []
+    for k in range(n):
+        img = np.zeros((16, 16, 4))
+        for y in range(16):
+            for x in range(16):
+                dx, dy = (x - 7.5) / 8, (y - 7.5) / 8
+                r = np.hypot(dx, dy)
+                a = np.arctan2(dy, dx)
+                swirl = 0.5 + 0.5 * np.sin(a * 3 + r * 9 - k * 2 * np.pi / n)
+                glow = max(0.0, 1 - r)
+                img[y, x] = (140 + 115 * swirl, 15 + 45 * swirl * glow + 150 * glow ** 3, 20 + 35 * swirl + 60 * glow ** 3, 210 + 45 * glow)
+        frames.append(img)
+    return Image.fromarray(np.concatenate(frames, 0).clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def exit_model():
+    s = "#stone"
+    e = [
+        _faces([-5, 0, 4], [0, 2, 12], s), _faces([16, 0, 4], [21, 2, 12], s),          # socles
+        _faces([-4, 2, 5], [-1, 18, 11], s), _faces([17, 2, 5], [20, 18, 11], s),       # piliers
+        _faces([-5, 18, 4.5], [21, 21, 11.5], s),                                        # linteau
+        _faces([-2, 21, 5], [18, 23, 11], s),
+        _faces([5, 23, 5.5], [11, 26, 10.5], s),                                         # clé de voûte
+        _faces([-1, 0, 7.5], [17, 18, 8.5], "#portal", emissive=True),                   # voile
+        _faces([-3, 5, 4.6], [-2, 15, 5], "#glow", emissive=True),                      # runes des piliers
+        _faces([18, 5, 4.6], [19, 15, 5], "#glow", emissive=True),
+        _faces([7, 24, 5.1], [9, 25.5, 5.5], "#glow", emissive=True),
+    ]
+    return {
+        "textures": {"stone": "bixbite:block/tower_stone", "portal": "bixbite:block/exit_portal",
+                     "glow": "bixbite:block/tower_eye", "particle": "bixbite:block/tower_stone"},
+        "elements": e,
+    }
+
+
+def exit_files(files):
+    files["assets/bixbite/models/item/castle_exit.json"] = json.dumps(exit_model(), indent=2).encode()
+    files["assets/bixbite/textures/block/exit_portal.png"] = png(exit_portal_frames())
+    files["assets/bixbite/textures/block/exit_portal.png.mcmeta"] = json.dumps(
+        {"animation": {"frametime": 2, "interpolate": True}}, indent=2).encode()
+    files["assets/minecraft/models/item/crying_obsidian.json"] = json.dumps({
+        "parent": "minecraft:block/crying_obsidian",
+        "overrides": [{"predicate": {"custom_model_data": EXIT_MODEL_DATA}, "model": "bixbite:item/castle_exit"}],
+    }, indent=2).encode()
+    files["assets/minecraft/items/crying_obsidian.json"] = json.dumps({"model": {
+        "type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0,
+        "entries": [{"threshold": EXIT_MODEL_DATA, "model": {"type": "minecraft:model", "model": "bixbite:item/castle_exit"}}],
+        "fallback": {"type": "minecraft:model", "model": "minecraft:block/crying_obsidian"},
+    }}, indent=2).encode()

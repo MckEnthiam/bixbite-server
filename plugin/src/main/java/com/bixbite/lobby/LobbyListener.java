@@ -26,7 +26,7 @@ import org.bukkit.inventory.EquipmentSlot;
 /**
  * Règles du lobby : rien ne se casse ni ne se pose (sauf bypass en créatif), aucun dégât, pas de faim,
  * chute dans le vide = retour au point d'arrivée, portail = passage vers la survie, stations cliquables.
- * Hors du lobby : mémorise la dernière position en survie, envoie les nouveaux joueurs au lobby.
+ * Hors du lobby : mémorise la dernière position dans le monde survie ; à chaque connexion, le joueur arrive au hub.
  */
 public final class LobbyListener implements Listener {
 
@@ -78,8 +78,13 @@ public final class LobbyListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if (!player.hasPlayedBefore() && lobby.world() != null) {
-            Bukkit.getScheduler().runTask(plugin, () -> player.teleport(lobby.spawn()));
+        if (lobby.world() != null && !inLobby(player)) {
+            // à chaque connexion : le hub ; la position en survie est mémorisée par onTeleport
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline() && !inLobby(player)) {
+                    player.teleport(lobby.spawn());
+                }
+            });
         } else if (inLobby(player)) {
             hotbar.enter(player); // met de côté ce qu'il porte s'il n'y a rien de côté, puis pose la barre
         }
@@ -87,7 +92,9 @@ public final class LobbyListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
-        if (event.getTo() != null && lobby.isLobby(event.getTo().getWorld()) && !lobby.isLobby(event.getFrom().getWorld())) {
+        // seule une position du monde survie est mémorisée (pas Lucky Island, ni le monde castle)
+        if (event.getTo() != null && lobby.isLobby(event.getTo().getWorld())
+                && event.getFrom().getWorld() != null && event.getFrom().getWorld().equals(SurvivalGate.survivalWorld())) {
             plugin.getFactionManager().getOrCreatePlayerData(event.getPlayer().getUniqueId(), event.getPlayer().getName())
                     .setSurvivalLocation(SurvivalGate.format(event.getFrom()));
             plugin.getSaveScheduler().markDirty();

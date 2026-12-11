@@ -399,10 +399,14 @@ auth:
 # Spawn survie : demi-côté de la zone protégée autour du kiosque, en blocs
 spawn:
   protection-radius: 24
+  # hauteur de l'île flottante du spawn au-dessus du sol (sauter = Chute lente jusqu'au sol)
+  island-height: 70
 
 # Châteaux de faction (monde worlds.castle) : distance entre deux châteaux, en blocs
 castle:
   spacing: 4000
+  # XP de château en fin de semaine : 1 XP pour ce nombre de points de la faction ; 100 XP = un niveau (0 à 3)
+  points-per-xp: 20
 
 # Téléportation (/tpa, /tpahere, /spawn, /rtp, /hub, /f home)
 tp:

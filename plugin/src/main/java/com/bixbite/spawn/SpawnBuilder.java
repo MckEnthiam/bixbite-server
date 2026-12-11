@@ -18,13 +18,14 @@ import org.bukkit.entity.Entity;
 /**
  * Kiosque du spawn survie (inspiré de la référence fournie) : esplanade d'herbe, socle en quartz à quatre escaliers,
  * piliers d'angle en briques de quartz, colonnes d'andésite à lanternes, ceinture d'arches, dôme en gradins de
- * quartz couronné d'azalées fleuries, plancher en bois et socle du dé géant au centre. Centre (cx, g, cz), g = sol.
+ * quartz couronné d'azalées fleuries, plancher en bois et socle du dé géant au centre, posé sur une île flottante
+ * haut dans le ciel (le dé est le moyen normal d'en descendre). Centre (cx, g, cz), g = dessus de l'île.
  */
 final class SpawnBuilder {
 
-    static final int VERSION = 1;
+    static final int VERSION = 2;
     static final String TAG = "bixbite_spawn";
-    private static final int CLEAR = 18;
+    private static final int CLEAR = 30;
 
     private final World world;
     private final int cx;
@@ -86,25 +87,91 @@ final class SpawnBuilder {
         hologram(0.5, g + 3.1, 10.5, Component.text("Spawn du monde survie", NamedTextColor.GRAY));
     }
 
-    /** Esplanade d'herbe aplanie au niveau g, dégagée au-dessus. */
+    /**
+     * Île flottante : dessus d'herbe au niveau g (bord irrégulier), dessous en cône de terre puis de roche veinée de
+     * minerais, racines et lianes qui pendent, lichen lumineux ; quelques îlots satellites.
+     */
     private void ground() {
-        for (int x = -CLEAR; x <= CLEAR; x++) {
-            for (int z = -CLEAR; z <= CLEAR; z++) {
-                for (int y = g - 4; y <= g + 30; y++) {
-                    Material m = y < g - 1 ? Material.DIRT : y < g ? Material.DIRT : y == g ? Material.GRASS_BLOCK : Material.AIR;
-                    if (y < g - 1 && !world.getBlockAt(cx + x, y, cz + z).getType().isAir()
-                            && !world.getBlockAt(cx + x, y, cz + z).isLiquid()) {
-                        continue; // garde le sous-sol naturel
-                    }
-                    set(x, y, z, m);
-                }
-            }
+        java.util.Random random = new java.util.Random(cx * 31L + cz);
+        island(0, 0, ISLAND, ISLAND + 6, random, true);
+        int[][] satellites = {{-25, -8, 4}, {23, 5, 3}, {-6, -26, 3}, {12, -22, 2}};
+        for (int[] s : satellites) {
+            island(s[0], s[1], s[2], s[2] * 2 + 2, random, false);
         }
         // allée vers le kiosque
         for (int z = 8; z <= 14; z++) {
             for (int x = -1; x <= 1; x++) {
                 set(x, g, z, Material.SMOOTH_QUARTZ);
             }
+        }
+    }
+
+    private void island(int ox, int oz, int radius, int depthMax, java.util.Random random, boolean main) {
+        int top = main ? g : g - 3 - random.nextInt(4);
+        for (int x = -radius - 2; x <= radius + 2; x++) {
+            for (int z = -radius - 2; z <= radius + 2; z++) {
+                double angle = Math.atan2(z, x);
+                double edge = radius + Math.sin(angle * 3 + ox) * 0.9 + Math.cos(angle * 5 + oz) * 0.6;
+                double d = Math.hypot(x, z);
+                if (d > edge) {
+                    continue;
+                }
+                double t = 1 - d / edge;
+                int depth = 2 + (int) Math.round(Math.pow(t, 0.8) * depthMax + random.nextDouble() * 2);
+                int bx = ox + x;
+                int bz = oz + z;
+                for (int k = 0; k <= depth; k++) {
+                    Material m;
+                    if (k == 0) {
+                        m = Material.GRASS_BLOCK;
+                    } else if (k <= 3) {
+                        m = Material.DIRT;
+                    } else if (random.nextDouble() < 0.04) {
+                        m = ORES[random.nextInt(ORES.length)];
+                    } else {
+                        int band = (top - k) % 7;
+                        m = band == 0 ? Material.ANDESITE : band == 3 ? Material.TUFF : k > depth - 2 ? Material.COBBLESTONE : Material.STONE;
+                    }
+                    set(bx, top - k, bz, m);
+                }
+                // sous l'île : racines, lianes, lichen
+                int under = top - depth - 1;
+                double r = random.nextDouble();
+                if (r < 0.10) {
+                    hanging(bx, under, bz, Material.HANGING_ROOTS, 1);
+                } else if (r < 0.16) {
+                    int length = 2 + random.nextInt(5);
+                    for (int k = 0; k < length; k++) {
+                        set(bx, under - k, bz, k == length - 1 ? Material.CAVE_VINES : Material.CAVE_VINES_PLANT);
+                    }
+                } else if (r < 0.20) {
+                    BlockData lichen = Material.GLOW_LICHEN.createBlockData();
+                    if (lichen instanceof org.bukkit.block.data.MultipleFacing facing) {
+                        facing.setFace(BlockFace.UP, true);
+                    }
+                    world.getBlockAt(cx + bx, under, cz + bz).setBlockData(lichen, false);
+                }
+                // dessus : herbes et fleurs hors du kiosque et de l'allée
+                boolean kiosk = Math.abs(bx) <= 8 && Math.abs(bz) <= 8 || Math.abs(bx) <= 2 && bz >= 8 && bz <= 15;
+                if (!kiosk && d < edge - 1) {
+                    double f = random.nextDouble();
+                    Material plant = f < 0.22 ? Material.SHORT_GRASS : f < 0.26 ? Material.POPPY : f < 0.30 ? Material.DANDELION
+                            : f < 0.32 ? Material.AZURE_BLUET : f < 0.335 ? Material.FLOWERING_AZALEA : null;
+                    if (plant != null) {
+                        set(bx, top + 1, bz, plant);
+                    }
+                }
+            }
+        }
+    }
+
+    private static final int ISLAND = 18;
+    private static final Material[] ORES = {Material.COAL_ORE, Material.COAL_ORE, Material.IRON_ORE, Material.COPPER_ORE,
+            Material.GOLD_ORE, Material.LAPIS_ORE};
+
+    private void hanging(int x, int y, int z, Material material, int length) {
+        for (int k = 0; k < length; k++) {
+            set(x, y - k, z, material);
         }
     }
 

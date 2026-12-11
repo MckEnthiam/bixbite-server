@@ -29,11 +29,13 @@ public final class SpawnPoint {
             return;
         }
         NamespacedKey versionKey = new NamespacedKey(plugin, "spawn_version");
-        NamespacedKey centerKey = new NamespacedKey(plugin, "spawn_center");
+        NamespacedKey centerKey = new NamespacedKey(plugin, "spawn_island"); // centre de l'île flottante (version 2)
         int[] center = world.getPersistentDataContainer().get(centerKey, PersistentDataType.INTEGER_ARRAY);
         if (center == null || center.length != 3) {
             Location spawn = world.getSpawnLocation();
-            int g = Math.max(world.getSeaLevel(), world.getHighestBlockYAt(spawn.getBlockX(), spawn.getBlockZ(), HeightMap.MOTION_BLOCKING_NO_LEAVES));
+            int ground = Math.max(world.getSeaLevel(), world.getHighestBlockYAt(spawn.getBlockX(), spawn.getBlockZ(), HeightMap.MOTION_BLOCKING_NO_LEAVES));
+            int height = plugin.getConfig().getInt("spawn.island-height", 70);
+            int g = Math.min(world.getMaxHeight() - 40, Math.max(ground + height, world.getSeaLevel() + height));
             center = new int[]{spawn.getBlockX(), g, spawn.getBlockZ() - 11};
             world.getPersistentDataContainer().set(centerKey, PersistentDataType.INTEGER_ARRAY, center);
         }
@@ -48,6 +50,7 @@ public final class SpawnPoint {
         dice = new SpawnDice(plugin, builder);
         dice.start();
         org.bukkit.Bukkit.getPluginManager().registerEvents(new SpawnProtection(plugin, this), plugin);
+        org.bukkit.Bukkit.getPluginManager().registerEvents(new SpawnFall(this), plugin);
     }
 
     public void rebuild() {
@@ -88,6 +91,13 @@ public final class SpawnPoint {
 
     private int radius() {
         return Math.max(8, plugin.getConfig().getInt("spawn.protection-radius", 24));
+    }
+
+    /** Vrai si ce lieu est sous l'île ou autour (colonne de 40 blocs), plus bas que son dessus. */
+    boolean belowIsland(Location location) {
+        return builder != null && location.getWorld() != null && location.getWorld().equals(builder.world())
+                && Math.abs(location.getBlockX() - builder.centerX()) <= 40 && Math.abs(location.getBlockZ() - builder.centerZ()) <= 40
+                && location.getY() < builder.arrival().getY() - 3;
     }
 
     /** Arrivée devant le kiosque, ou null si le spawn n'est pas construit. */

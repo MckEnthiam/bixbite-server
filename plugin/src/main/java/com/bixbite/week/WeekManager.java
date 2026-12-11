@@ -212,6 +212,9 @@ public final class WeekManager {
                     + " rang=" + rank + " points=" + points + " multiplicateur=" + multiplier
                     + " gain=" + gain + " nouveauSolde=" + faction.bixbiteBalance());
 
+            if (plugin.getCastleManager() != null) {
+                plugin.getCastleManager().awardWeeklyXp(faction, points, rank);
+            }
             factionPodium.add(new WeekRecord.FactionPodiumEntry(
                     rank, faction.id(), faction.displayName(), faction.color(), points, faction.activeMemberCount(plugin.getConfig().getLong("week.active-min-points", 1L)), gain
             ));

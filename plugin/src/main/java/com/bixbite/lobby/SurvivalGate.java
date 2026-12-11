@@ -14,7 +14,7 @@ import org.bukkit.entity.Player;
 import java.util.Locale;
 
 /**
- * Passage lobby -> survie par le portail : dernière position en survie si elle existe, sinon un endroit libre au
+ * Passage lobby -> survie par le portail : dernière position dans le monde survie (jamais Lucky Island ni castle), sinon un endroit libre au
  * hasard (rayon rtp.radius autour du spawn du monde survie). La position est mémorisée quand on quitte la survie
  * pour le lobby (PlayerData.survivalLocation).
  */
@@ -26,7 +26,7 @@ public final class SurvivalGate {
     public static void send(Player player) {
         BixbitePlugin plugin = BixbitePlugin.getInstance();
         PlayerData data = plugin.getFactionManager().getOrCreatePlayerData(player.getUniqueId(), player.getName());
-        Location target = parse(data.survivalLocation());
+        Location target = safe(parse(data.survivalLocation()));
         if (target == null && plugin.getSpawnPoint() != null && plugin.getSpawnPoint().arrival() != null) {
             // première entrée en survie : le kiosque du spawn, où le dé géant envoie au hasard
             target = plugin.getSpawnPoint().arrival();
@@ -52,13 +52,35 @@ public final class SurvivalGate {
                 l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch());
     }
 
+    /**
+     * Position sûre près de la position mémorisée : si elle est prise dans un bloc ou au-dessus du vide (monde
+     * régénéré depuis), le joueur arrive sur le plus haut bloc de la même colonne.
+     */
+    private static Location safe(Location target) {
+        if (target == null) {
+            return null;
+        }
+        Block feet = target.getBlock();
+        boolean stuck = feet.getType().isSolid() || feet.getRelative(0, 1, 0).getType().isSolid();
+        boolean ground = false;
+        for (int k = 1; k <= 6 && !ground; k++) {
+            Block below = feet.getRelative(0, -k, 0);
+            ground = below.getType().isSolid() || below.isLiquid();
+        }
+        if (!stuck && ground) {
+            return target;
+        }
+        Block top = target.getWorld().getHighestBlockAt(target.getBlockX(), target.getBlockZ());
+        return new Location(target.getWorld(), top.getX() + 0.5, top.getY() + 1, top.getZ() + 0.5, target.getYaw(), target.getPitch());
+    }
+
     static Location parse(String value) {
         if (value == null) {
             return null;
         }
         String[] p = value.split(";");
         World world = p.length == 6 ? Bukkit.getWorld(p[0]) : null;
-        if (world == null) {
+        if (world == null || !world.equals(survivalWorld())) {
             return null;
         }
         try {

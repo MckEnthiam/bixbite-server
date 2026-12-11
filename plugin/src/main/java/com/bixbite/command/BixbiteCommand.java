@@ -103,6 +103,30 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(Component.text("Château de " + target.displayName() + " reconstruit.", NamedTextColor.GREEN));
                 }
             }
+            case "castlelevel" -> {
+                com.bixbite.model.Faction target = args.length >= 2
+                        ? com.bixbite.BixbitePlugin.getInstance().getFactionManager().getFaction(args[1]) : null;
+                int max = com.bixbite.castle.CastleManager.maxLevel();
+                if (target == null) {
+                    sender.sendMessage(Component.text("Usage : /bixbite castlelevel <idFaction> [niveau 0-" + max + "]", NamedTextColor.RED));
+                } else {
+                    int level = target.castleLevel() + 1;
+                    if (args.length >= 3) {
+                        try {
+                            level = Integer.parseInt(args[2]);
+                        } catch (NumberFormatException e) {
+                            level = -1;
+                        }
+                    }
+                    if (level < 0 || level > max) {
+                        sender.sendMessage(Component.text("Niveau de château entre 0 et " + max + ".", NamedTextColor.RED));
+                    } else {
+                        target.setCastleXp(0);
+                        com.bixbite.BixbitePlugin.getInstance().getCastleManager().setLevel(target, level);
+                        sender.sendMessage(Component.text("Château de " + target.displayName() + " : niveau " + target.castleLevel() + ".", NamedTextColor.GREEN));
+                    }
+                }
+            }
             case "lobby" -> {
                 com.bixbite.BixbitePlugin.getInstance().getLobbyWorld().rebuild();
                 sender.sendMessage(Component.text("Lobby reconstruit.", NamedTextColor.GREEN));
@@ -162,6 +186,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite castle <idFaction>", NamedTextColor.RED)
                 .append(Component.text(" : Reconstruit le château d'une faction", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite castlelevel <idFaction> [niveau]", NamedTextColor.RED)
+                .append(Component.text(" : Monte (ou fixe) le niveau du château d'une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite reset confirm", NamedTextColor.RED)
                 .append(Component.text(" : Remise à zéro des données au prochain démarrage", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite unregister <pseudo>", NamedTextColor.RED)
@@ -697,7 +723,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "lobby", "spawn", "reset", "unregister", "castle", "castlemap", "zone", "level", "bounty", "airdrop", "boss", "event")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "lobby", "spawn", "reset", "unregister", "castle", "castlelevel", "castlemap", "zone", "level", "bounty", "airdrop", "boss", "event")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }
