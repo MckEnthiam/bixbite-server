@@ -199,6 +199,7 @@ def build():
     identity_visuals.portal_files(files)
     identity_visuals.rune_files(files)
     identity_visuals.spirit_files(files)
+    identity_visuals.aura_files(files)
     OUT.mkdir(parents=True, exist_ok=True)
     target = OUT / "bixbite-pack.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:

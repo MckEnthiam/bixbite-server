@@ -370,3 +370,40 @@ def spirit_files(files):
         files[f"assets/bixbite/textures/particle/spirit_{i}.png"] = png(sprite)
         names.append(f"bixbite:spirit_{i}")
     files["assets/minecraft/particles/sculk_soul.json"] = json.dumps({"textures": names}, indent=2).encode()
+
+
+# --------------------------------------------------------------------------- aura : mur lumineux en dégradé
+
+AURA_FRAMES = 8
+
+
+def aura_texture():
+    """Panneau blanc (teinté par la couleur de la faction) : opaque et brillant en bas, transparent en haut,
+    liseré lumineux au sol, reflets qui montent (8 images)."""
+    frames = []
+    for f in range(AURA_FRAMES):
+        img = np.zeros((16, 16, 4))
+        for y in range(16):
+            h = (15 - y) / 15                      # 0 en bas, 1 en haut
+            alpha = 235 * (1 - h) ** 1.7
+            shimmer = 0.85 + 0.15 * np.sin(2 * np.pi * (h * 2 - f / AURA_FRAMES))
+            img[y, :, :3] = 255 * shimmer
+            img[y, :, 3] = alpha
+        img[15, :, 3] = 255
+        img[14, :, 3] = max(img[14, 0, 3], 230)
+        frames.append(img)
+    return Image.fromarray(np.vstack(frames).clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def aura_files(files):
+    """Objet bixbite:aura_wall (composant item_model) : plan vertical double face, teinte = 1re couleur du custom_model_data."""
+    files["assets/bixbite/items/aura_wall.json"] = json.dumps({"model": {
+        "type": "minecraft:model", "model": "bixbite:item/aura_wall",
+        "tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 0xFFFFFF}]}}, indent=2).encode()
+    face = {"uv": [0, 0, 16, 16], "texture": "#wall", "tintindex": 0}
+    files["assets/bixbite/models/item/aura_wall.json"] = json.dumps({
+        "textures": {"wall": "bixbite:item/aura_wall", "particle": "bixbite:item/aura_wall"},
+        "elements": [{"from": [0, 0, 8], "to": [16, 16, 8], "shade": False, "faces": {"north": face, "south": face}}],
+    }, indent=2).encode()
+    files["assets/bixbite/textures/item/aura_wall.png"] = png(aura_texture())
+    files["assets/bixbite/textures/item/aura_wall.png.mcmeta"] = json.dumps({"animation": {"frametime": 3, "interpolate": True}}).encode()
