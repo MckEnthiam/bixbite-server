@@ -6,12 +6,12 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TNTPrimed;
 
 /** Retrouve le joueur responsable d'un coup (direct, projectile, TNT allumée). */
-final class PvpDamage {
+public final class PvpDamage {
 
     private PvpDamage() {
     }
 
-    static Player attacker(Entity damager) {
+    public static Player attacker(Entity damager) {
         if (damager instanceof Player player) {
             return player;
         }

@@ -70,6 +70,9 @@ public final class CastleMap implements Listener {
 
     @EventHandler
     public void onUse(PlayerInteractEvent event) {
+        if (com.bixbite.auth.AuthManager.locked(event.getPlayer())) {
+            return;
+        }
         if (event.getHand() != EquipmentSlot.HAND || !isMap(event.getItem())
                 || (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK)) {
             return;

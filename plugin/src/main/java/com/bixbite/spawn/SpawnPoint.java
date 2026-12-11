@@ -47,6 +47,7 @@ public final class SpawnPoint {
         }
         dice = new SpawnDice(plugin, builder);
         dice.start();
+        org.bukkit.Bukkit.getPluginManager().registerEvents(new SpawnProtection(plugin, this), plugin);
     }
 
     public void rebuild() {
@@ -62,6 +63,31 @@ public final class SpawnPoint {
         if (dice != null) {
             dice.stop();
         }
+    }
+
+    /** Vrai si ce lieu est dans la zone protégée du spawn (carré de spawn.protection-radius autour du kiosque). */
+    public boolean isProtected(org.bukkit.Location location) {
+        if (builder == null || location.getWorld() == null || !location.getWorld().equals(builder.world())) {
+            return false;
+        }
+        int r = radius();
+        return Math.abs(location.getBlockX() - builder.centerX()) <= r && Math.abs(location.getBlockZ() - builder.centerZ()) <= r;
+    }
+
+    /** Vrai si ce chunk touche la zone protégée (revendication interdite). */
+    public boolean touchesChunk(String world, int chunkX, int chunkZ) {
+        if (builder == null || !builder.world().getName().equals(world)) {
+            return false;
+        }
+        int r = radius();
+        int minX = chunkX << 4;
+        int minZ = chunkZ << 4;
+        return minX <= builder.centerX() + r && minX + 15 >= builder.centerX() - r
+                && minZ <= builder.centerZ() + r && minZ + 15 >= builder.centerZ() - r;
+    }
+
+    private int radius() {
+        return Math.max(8, plugin.getConfig().getInt("spawn.protection-radius", 24));
     }
 
     /** Arrivée devant le kiosque, ou null si le spawn n'est pas construit. */

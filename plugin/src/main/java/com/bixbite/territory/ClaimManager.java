@@ -89,7 +89,8 @@ public final class ClaimManager {
     }
 
     public boolean isReserved(ChunkPos pos) {
-        return reservedChunks.test(pos);
+        com.bixbite.spawn.SpawnPoint spawn = plugin.getSpawnPoint();
+        return reservedChunks.test(pos) || (spawn != null && spawn.touchesChunk(pos.world(), pos.x(), pos.z()));
     }
 
     public int countFor(String factionId) {

@@ -384,6 +384,16 @@ worlds:
   survival: "world"
   castle: bixbite_castle
 
+# Connexion (/register, /login) : session = reconnexion sans mot de passe depuis la même IP (0 = désactivé)
+auth:
+  session-minutes: 15
+  timeout-seconds: 90
+  max-attempts: 5
+
+# Spawn survie : demi-côté de la zone protégée autour du kiosque, en blocs
+spawn:
+  protection-radius: 24
+
 # Châteaux de faction (monde worlds.castle) : distance entre deux châteaux, en blocs
 castle:
   spacing: 4000

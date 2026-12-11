@@ -43,6 +43,15 @@ commands:
     description: Refuser une demande de téléportation
   spawn:
     description: Spawn du monde survie
+  register:
+    description: Créer son mot de passe
+    aliases: [reg]
+  login:
+    description: Se connecter
+    aliases: [l, log]
+  changepassword:
+    description: Changer de mot de passe
+    aliases: [changemdp]
   cblock:
     description: Bloc castle de la faction (get, revoque)
     aliases: [castleblock]

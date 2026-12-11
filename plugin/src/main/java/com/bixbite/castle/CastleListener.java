@@ -123,6 +123,9 @@ final class CastleListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {
+        if (com.bixbite.auth.AuthManager.locked(event.getPlayer())) {
+            return;
+        }
         Block block = event.getClickedBlock();
         if (block == null || event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND) {
             return;

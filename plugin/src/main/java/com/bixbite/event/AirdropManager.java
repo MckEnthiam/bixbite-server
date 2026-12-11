@@ -108,6 +108,9 @@ public final class AirdropManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onOpen(PlayerInteractEvent event) {
+        if (com.bixbite.auth.AuthManager.locked(event.getPlayer())) {
+            return;
+        }
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) {
             return;
         }

@@ -42,6 +42,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.skin.SkinService skinService;
     private com.bixbite.castle.CastleManager castleManager;
     private com.bixbite.spawn.SpawnPoint spawnPoint;
+    private com.bixbite.auth.AuthManager authManager;
     private com.bixbite.relation.RelationService relationService;
     private com.bixbite.pvp.CombatTagManager combatTagManager;
     private com.bixbite.cosmetic.border.BorderRenderer borderRenderer;
@@ -66,6 +67,7 @@ public final class BixbitePlugin extends JavaPlugin {
         }
 
         // 2. Initialisation du stockage et des gestionnaires
+        com.bixbite.storage.DataReset.applyIfPending(this);
         this.jsonStorage = new JsonStorage(this);
         this.factionManager = new FactionManager(getLogger());
         this.invitationManager = new com.bixbite.manager.InvitationManager();
@@ -156,6 +158,16 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new com.bixbite.lobby.LobbyListener(this, lobbyWorld), this);
         this.lobbyAmbience = new com.bixbite.lobby.LobbyAmbience(this, lobbyWorld);
         this.lobbyAmbience.start();
+        this.authManager = new com.bixbite.auth.AuthManager(this);
+        this.authManager.load();
+        getServer().getPluginManager().registerEvents(authManager, this);
+        com.bixbite.auth.AuthCommand authCommand = new com.bixbite.auth.AuthCommand(authManager);
+        for (String name : new String[]{"register", "login", "changepassword"}) {
+            PluginCommand cmd = getCommand(name);
+            if (cmd != null) {
+                cmd.setExecutor(authCommand);
+            }
+        }
         this.spawnPoint = new com.bixbite.spawn.SpawnPoint(this);
         this.spawnPoint.load();
         this.castleManager = new com.bixbite.castle.CastleManager(this);
@@ -402,6 +414,9 @@ public final class BixbitePlugin extends JavaPlugin {
         if (spawnPoint != null) {
             spawnPoint.stop();
         }
+        if (authManager != null) {
+            authManager.saveSync();
+        }
         if (serverListService != null) {
             serverListService.stop();
         }
@@ -546,6 +561,10 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.pvp.CombatTagManager getCombatTagManager() {
         return combatTagManager;
+    }
+
+    public com.bixbite.auth.AuthManager getAuthManager() {
+        return authManager;
     }
 
     public com.bixbite.spawn.SpawnPoint getSpawnPoint() {

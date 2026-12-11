@@ -124,6 +124,9 @@ public final class LobbyListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     public void onInteract(PlayerInteractEvent event) {
+        if (com.bixbite.auth.AuthManager.locked(event.getPlayer())) {
+            return;
+        }
         if (!inLobby(event.getPlayer())) {
             return;
         }

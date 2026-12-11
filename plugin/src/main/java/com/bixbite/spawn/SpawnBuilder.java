@@ -38,6 +38,18 @@ final class SpawnBuilder {
         this.cz = cz;
     }
 
+    World world() {
+        return world;
+    }
+
+    int centerX() {
+        return cx;
+    }
+
+    int centerZ() {
+        return cz;
+    }
+
     /** Point d'arrivée : devant le kiosque, face à lui (le kiosque est au nord). */
     Location arrival() {
         return new Location(world, cx + 0.5, g + 1, cz + 11.5, 180f, 0f);

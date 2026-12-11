@@ -134,6 +134,9 @@ final class SpawnDice implements Listener {
 
     @EventHandler
     public void onEntityClick(PlayerInteractEntityEvent event) {
+        if (com.bixbite.auth.AuthManager.locked(event.getPlayer())) {
+            return;
+        }
         if (hitbox != null && event.getRightClicked().equals(hitbox)) {
             event.setCancelled(true);
             roll(event.getPlayer());
@@ -142,6 +145,9 @@ final class SpawnDice implements Listener {
 
     @EventHandler
     public void onPedestalClick(PlayerInteractEvent event) {
+        if (com.bixbite.auth.AuthManager.locked(event.getPlayer())) {
+            return;
+        }
         Block block = event.getClickedBlock();
         if (block != null && event.getAction() == Action.RIGHT_CLICK_BLOCK && event.getHand() == EquipmentSlot.HAND
                 && block.equals(builder.pedestal())) {
