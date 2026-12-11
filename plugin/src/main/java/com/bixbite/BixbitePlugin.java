@@ -35,6 +35,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.cosmetic.ResourcePackService resourcePackService;
     private com.bixbite.cosmetic.TabListManager tabListManager;
     private com.bixbite.cosmetic.NameTagManager nameTagManager;
+    private com.bixbite.cosmetic.ServerListService serverListService;
     private com.bixbite.teleport.TeleportManager teleportManager;
     private com.bixbite.cosmetic.border.BorderRenderer borderRenderer;
     private com.bixbite.event.FlashEventManager flashEventManager;
@@ -118,6 +119,8 @@ public final class BixbitePlugin extends JavaPlugin {
         this.tabListManager.start();
         this.nameTagManager = new com.bixbite.cosmetic.NameTagManager(this);
         this.nameTagManager.start();
+        this.serverListService = new com.bixbite.cosmetic.ServerListService(this);
+        this.serverListService.start();
         this.teleportManager = new com.bixbite.teleport.TeleportManager(this);
         com.bixbite.teleport.TeleportCommand teleportCommand = new com.bixbite.teleport.TeleportCommand();
         for (String name : java.util.List.of("tpa", "tpahere", "tpaccept", "tpdeny", "spawn")) {
@@ -315,6 +318,9 @@ public final class BixbitePlugin extends JavaPlugin {
         }
         if (nameTagManager != null) {
             nameTagManager.stop();
+        }
+        if (serverListService != null) {
+            serverListService.stop();
         }
         if (borderRenderer != null) {
             borderRenderer.stop();

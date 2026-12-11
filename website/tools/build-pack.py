@@ -154,6 +154,25 @@ def pack_icon():
     return leather
 
 
+def server_icon():
+    """Icône 64x64 de la liste des serveurs (envoyée par le plugin) : gemme pixel sur halo pourpre, fond transparent."""
+    gem = np.array(sprite(assets.ICONS["gem"], 3).crop((0, 0, 64, 64))).astype(float)
+    alpha = gem[:, :, 3] > 0
+    ys, xs = np.nonzero(alpha)
+    yy, xx = np.mgrid[0:64, 0:64]
+    cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+    d = np.hypot(yy - 32, xx - 32)
+    glow = np.clip(1 - d / 32, 0, 1) ** 1.6
+    out = np.zeros((64, 64, 4))
+    out[:, :, 0], out[:, :, 1], out[:, :, 2], out[:, :, 3] = 200, 20, 40, glow * 150
+    shifted = np.zeros_like(gem)
+    dy, dx = int(round(32 - cy)), int(round(32 - cx))
+    shifted[max(0, dy):64 + min(0, dy), max(0, dx):64 + min(0, dx)] = gem[max(0, -dy):64 - max(0, dy), max(0, -dx):64 - max(0, dx)]
+    mask = shifted[:, :, 3] > 0
+    out[mask] = shifted[mask]
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
+
+
 # --------------------------------------------------------------------------- zip déterministe
 
 def png_bytes(im):
@@ -205,6 +224,7 @@ def build():
     identity_visuals.blade().save(preview / "blade.png", optimize=True)
     identity_visuals.mask_front().save(preview / "mask.png", optimize=True)
     (preview / "sun.png").write_bytes(files["assets/minecraft/textures/environment/sun.png"])
+    server_icon().save(ROOT.parent / "plugin" / "src" / "main" / "resources" / "server-icon.png", optimize=True)
     sha1 = hashlib.sha1(target.read_bytes()).hexdigest()
     print("écrit", target.relative_to(ROOT), target.stat().st_size, "octets, sha1", sha1)
     return files

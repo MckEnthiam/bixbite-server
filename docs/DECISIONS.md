@@ -508,3 +508,8 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 - Noms au-dessus des têtes et dans le Tab (`NameTagManager`, chaque seconde) : une équipe par joueur sur le scoreboard de chaque spectateur ; couleur de faction (couleur nommée la plus proche) pour tous ; emblème puis icône de rôle devant le nom pour les spectateurs avec pack. Le scoreboard principal (sidebar masquée) reçoit la version sans icône.
 - Chat, lecteurs avec pack : emblème (nom de la faction au survol), rôle, titre, pseudo à la couleur de la faction. Sans pack : format texte inchangé.
 - Boss : masque de crâne cornu (os, custom_model_data 1) et grande lame dentelée (épée en netherite, custom_model_data 1) dessinés dans le pack, taille `boss.scale` (1.5, clients 1.20.5+), aura (flammes d'âme, brume rouge, fumée) et rugissement `bixbite:boss_roar` à l'apparition et au hasard près de lui (repli vanilla : apparition du Wither).
+
+## 30. Présentation dans la liste des serveurs
+
+- `ServerListService` (`PaperServerListPingEvent`, `server-list.enabled`, vrai par défaut) : icône 64x64 embarquée dans le jar (`server-icon.png`, gemme sur halo pourpre, générée par `build-pack.py`), MOTD de deux lignes centrées au pixel près (largeur 270 px de la police par défaut) : identité « »» BIXBITE » Faction Survie (1.8 - 26.3) », puis l'actualité (boss en vie, sinon événement éclair, sinon faction en tête de la semaine). Le survol du compteur de joueurs montre la semaine, le temps restant, le podium et le nombre de joueurs.
+- Le ping arrive hors du thread principal : MOTD et infobulle sont préparés chaque seconde sur le thread principal (champs volatils), l'événement ne fait que les lire. Ni server.properties ni server-icon.png du serveur ne sont modifiés.
