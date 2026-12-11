@@ -577,3 +577,9 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 - Boussole marquée (PDC `castle_map`, scintillante), réutilisable, vendue au marché de faction à part des offres configurables : case dédiée, prix `market.castle-map-price` (150 Bixbite), achat par le chef et les officiers comme le reste du marché.
 - Clic droit : menu des châteaux (coordonnées dans le monde castle, distance si on y est). Choisir un château fait pointer la boussole dessus (`CompassMeta.setLodestone`, non suivie) et l'enregistre sur l'objet ; dans le monde castle, la distance s'affiche dans la barre d'action tant qu'on la tient.
 - `/bixbite castlemap` (admin) donne une carte.
+
+## 39. Textures vibrantes
+
+- Le pack ravive toutes les textures vanilla des blocs, objets, entités, particules, tableaux et palettes de biomes (herbe et feuillage) : saturation x1,45, contraste x1,10, luminosité x1,04, transparence intacte (`website/tools/vibrant.py`). Interfaces, polices et ciel ne changent pas ; les textures redessinées par Bixbite sont prioritaires.
+- Source : le jar du client 26.3 (variable `BIXBITE_MC_JAR`, sinon celui de Prism Launcher). Sans jar, le pack se construit sans cette retouche. Le pack passe d'environ 0,3 à 3,1 Mo. Les anciens clients ignorent les fichiers qu'ils ne connaissent pas ; les textures renommées depuis restent vanilla chez eux.
+- L'eau suit la couleur du biome fixée par le jeu : elle n'est pas ravivée.
