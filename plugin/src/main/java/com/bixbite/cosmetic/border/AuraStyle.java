@@ -32,7 +32,7 @@ import java.util.UUID;
 final class AuraStyle {
 
     private static final NamespacedKey MODEL = NamespacedKey.fromString("bixbite:aura_wall");
-    private static final float HEIGHT = 2.2f;
+    private static final float HEIGHT = 1.125f; // 1 bloc + 2 px
 
     private final Plugin plugin;
     private final Map<UUID, Map<String, ItemDisplay>> shown = new HashMap<>();
