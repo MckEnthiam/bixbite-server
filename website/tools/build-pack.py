@@ -197,6 +197,8 @@ def build():
     identity_visuals.emblem_files(files)
     identity_visuals.boss_files(files)
     identity_visuals.portal_files(files)
+    identity_visuals.rune_files(files)
+    identity_visuals.spirit_files(files)
     OUT.mkdir(parents=True, exist_ok=True)
     target = OUT / "bixbite-pack.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -224,6 +226,10 @@ def build():
     emblems.save(preview / "emblems.png", optimize=True)
     identity_visuals.blade().save(preview / "blade.png", optimize=True)
     identity_visuals.portal_texture().crop((0, 0, 16, 16)).save(preview / "portal.png", optimize=True)
+    runes = Image.new("RGBA", (4 * 18 - 2, 16))
+    for k, c in enumerate((1, 14, 3, 5)):
+        runes.paste(identity_visuals.rune_tile(c, k).crop((0, 0, 16, 16)), (k * 18, 0))
+    runes.save(preview / "runes.png", optimize=True)
     identity_visuals.mask_front().save(preview / "mask.png", optimize=True)
     (preview / "sun.png").write_bytes(files["assets/minecraft/textures/environment/sun.png"])
     server_icon().save(ROOT.parent / "plugin" / "src" / "main" / "resources" / "server-icon.png", optimize=True)

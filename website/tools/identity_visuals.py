@@ -269,3 +269,104 @@ def portal_files(files):
     files["assets/minecraft/textures/block/nether_portal.png"] = png(portal_texture())
     files["assets/minecraft/textures/block/nether_portal.png.mcmeta"] = json.dumps(
         {"animation": {"frametime": 2, "interpolate": True}}, indent=2).encode()
+
+
+# --------------------------------------------------------------------------- contours du pack : dalles runiques et esprits
+
+DYE_RGB = [0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52,
+           0x9D9D97, 0x169C9C, 0x8932B8, 0x3C44AA, 0x835432, 0x5E7C16, 0xB02E26, 0x1D1D21]  # ordre de DyePalette (plugin)
+FACINGS = ["down", "east", "north", "south", "up", "west"]
+RUNES = [  # 10x10
+    ["....##....", "...#..#...", "..#....#..", "....##....", "....##....", "....##....", "..######..", "....##....", "....##....", "....##...."],
+    ["##......##", ".##....##.", "..##..##..", "...####...", "....##....", "....##....", "...####...", "..##..##..", ".##....##.", "##......##"],
+    ["....##....", "....##....", "#...##...#", ".#..##..#.", "..#.##.#..", "...####...", "....##....", "...#..#...", "..#....#..", ".#......#."],
+    [".########.", ".#......#.", ".#.####.#.", ".#.#..#.#.", ".#.#..#.#.", ".#.####.#.", ".#......#.", ".####.###.", "....#.#...", "....###..."],
+]
+RUNE_FRAMES = 6
+
+
+def _rgb(hex_value):
+    return np.array([(hex_value >> 16) & 255, (hex_value >> 8) & 255, hex_value & 255], dtype=float)
+
+
+def rune_tile(color_index, rune_index):
+    """Dalle de pierre sombre, rune lumineuse à la couleur de la teinte, halo ; 6 images qui pulsent."""
+    color = _rgb(DYE_RGB[color_index])
+    bright = color + (255 - color) * 0.45
+    rng = np.random.default_rng(100 + rune_index)
+    stone = 38 + rng.random((16, 16)) * 16
+    base = np.stack([stone + 4, stone, stone + 2], -1)
+    base[0, :] *= 1.35
+    base[:, 0] *= 1.25
+    base[15, :] *= 0.6
+    base[:, 15] *= 0.7
+    rune = np.zeros((16, 16), dtype=bool)
+    for y, row in enumerate(RUNES[rune_index]):
+        for x, ch in enumerate(row):
+            rune[y + 3, x + 3] = ch == "#"
+    halo = np.zeros_like(rune)
+    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        halo |= np.roll(np.roll(rune, dy, 0), dx, 1)
+    halo &= ~rune
+    frames = []
+    for f in range(RUNE_FRAMES):
+        k = 0.72 + 0.28 * (0.5 + 0.5 * np.cos(2 * np.pi * f / RUNE_FRAMES))
+        img = base.copy()
+        img[halo] = img[halo] * 0.45 + color * 0.55 * k
+        img[rune] = bright * k
+        frames.append(np.concatenate([img, np.full((16, 16, 1), 255)], -1))
+    return Image.fromarray(np.vstack(frames).clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def _variant_key(block, conditional, facing):
+    return f"conditional={conditional},facing={facing}"
+
+
+def rune_files(files):
+    """Blockstates des blocs de commande (jamais présents en survie) redirigés vers les dalles runiques."""
+    def models(index):
+        return [{"model": f"bixbite:block/rune_{index}_{k}"} for k in range(len(RUNES))]
+
+    chain, repeating = {}, {}
+    i = 0
+    for conditional in ("false", "true"):
+        for facing in FACINGS:
+            chain[_variant_key("chain", conditional, facing)] = models(i)
+            i += 1
+    for conditional in ("false", "true"):
+        for n, facing in enumerate(FACINGS):
+            index = 12 + n if conditional == "false" and n < 4 else 15
+            repeating[_variant_key("repeating", conditional, facing)] = models(index)
+    files["assets/minecraft/blockstates/chain_command_block.json"] = json.dumps({"variants": chain}, indent=2).encode()
+    files["assets/minecraft/blockstates/repeating_command_block.json"] = json.dumps({"variants": repeating}, indent=2).encode()
+    mcmeta = json.dumps({"animation": {"frametime": 4, "interpolate": True}}).encode()
+    for c in range(16):
+        for k in range(len(RUNES)):
+            name = f"rune_{c}_{k}"
+            files[f"assets/bixbite/textures/block/{name}.png"] = png(rune_tile(c, k))
+            files[f"assets/bixbite/textures/block/{name}.png.mcmeta"] = mcmeta
+            files[f"assets/bixbite/models/block/{name}.json"] = json.dumps(
+                {"parent": "minecraft:block/cube_all", "textures": {"all": f"bixbite:block/{name}"}}).encode()
+
+
+def spirit_sprites():
+    """11 images de la particule « âme de sculk » : rune rouge qui brille puis s'efface en montant."""
+    sprites = []
+    glyph = RUNES[2]
+    for f in range(11):
+        img = np.zeros((10, 10, 4))
+        fade = 1 - f / 11
+        for y, row in enumerate(glyph):
+            for x, ch in enumerate(row):
+                if ch == "#":
+                    img[y, x] = (255, 70 + 90 * fade, 90 + 60 * fade, 255 * fade ** 0.7)
+        sprites.append(Image.fromarray(img.clip(0, 255).astype(np.uint8), "RGBA"))
+    return sprites
+
+
+def spirit_files(files):
+    names = []
+    for i, sprite in enumerate(spirit_sprites()):
+        files[f"assets/bixbite/textures/particle/spirit_{i}.png"] = png(sprite)
+        names.append(f"bixbite:spirit_{i}")
+    files["assets/minecraft/particles/sculk_soul.json"] = json.dumps({"textures": names}, indent=2).encode()
