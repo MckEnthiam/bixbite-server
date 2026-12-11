@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pack_visuals  # noqa: E402
 import title_font  # noqa: E402
 import identity_visuals  # noqa: E402
+import castle_visuals  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "pack"
@@ -200,6 +201,8 @@ def build():
     identity_visuals.rune_files(files)
     identity_visuals.spirit_files(files)
     identity_visuals.aura_files(files)
+    castle_visuals.tower_files(files)
+    castle_visuals.sfx_files(files)
     OUT.mkdir(parents=True, exist_ok=True)
     target = OUT / "bixbite-pack.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
