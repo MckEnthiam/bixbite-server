@@ -78,7 +78,7 @@ public final class NameTagManager {
             prefix = Glyphs.emblem(faction).append(Component.space())
                     .append(Glyphs.role(plugin.getFactionManager().getRoleOf(target.getUniqueId()))).append(Component.space());
         }
-        if (team.color() != color) {
+        if (!team.hasColor() || !color.equals(team.color())) { // color() lève une exception sur une équipe sans couleur
             team.color(color);
         }
         if (!prefix.equals(team.prefix())) {
