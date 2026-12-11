@@ -56,7 +56,11 @@ public final class TeleportCommand implements CommandExecutor, TabCompleter {
                     tp.warmup().start(player, lobby::spawn, "lobby");
                 }
             }
-            case "spawn" -> tp.warmup().start(player, () -> com.bixbite.lobby.SurvivalGate.survivalWorld().getSpawnLocation().add(0.5, 0, 0.5), "spawn");
+            case "spawn" -> tp.warmup().start(player, () -> {
+                com.bixbite.spawn.SpawnPoint spawn = BixbitePlugin.getInstance().getSpawnPoint();
+                return spawn != null && spawn.arrival() != null ? spawn.arrival()
+                        : com.bixbite.lobby.SurvivalGate.survivalWorld().getSpawnLocation().add(0.5, 0, 0.5);
+            }, "spawn");
             default -> {
                 return false;
             }

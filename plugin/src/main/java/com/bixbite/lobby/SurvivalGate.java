@@ -27,6 +27,11 @@ public final class SurvivalGate {
         BixbitePlugin plugin = BixbitePlugin.getInstance();
         PlayerData data = plugin.getFactionManager().getOrCreatePlayerData(player.getUniqueId(), player.getName());
         Location target = parse(data.survivalLocation());
+        if (target == null && plugin.getSpawnPoint() != null && plugin.getSpawnPoint().arrival() != null) {
+            // première entrée en survie : le kiosque du spawn, où le dé géant envoie au hasard
+            target = plugin.getSpawnPoint().arrival();
+            player.sendMessage(Component.text("Bienvenue dans le monde survie ! Lancez le dé géant du kiosque pour partir à l'aventure.", NamedTextColor.GOLD));
+        }
         if (target == null) {
             World survival = survivalWorld();
             Block spot = SurfaceFinder.randomSurface(plugin, survival, plugin.getConfig().getInt("rtp.radius", 1500));

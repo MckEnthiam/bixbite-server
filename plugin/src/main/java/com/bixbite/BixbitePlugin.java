@@ -41,6 +41,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.lobby.LobbyAmbience lobbyAmbience;
     private com.bixbite.skin.SkinService skinService;
     private com.bixbite.castle.CastleManager castleManager;
+    private com.bixbite.spawn.SpawnPoint spawnPoint;
     private com.bixbite.relation.RelationService relationService;
     private com.bixbite.pvp.CombatTagManager combatTagManager;
     private com.bixbite.cosmetic.border.BorderRenderer borderRenderer;
@@ -155,6 +156,8 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new com.bixbite.lobby.LobbyListener(this, lobbyWorld), this);
         this.lobbyAmbience = new com.bixbite.lobby.LobbyAmbience(this, lobbyWorld);
         this.lobbyAmbience.start();
+        this.spawnPoint = new com.bixbite.spawn.SpawnPoint(this);
+        this.spawnPoint.load();
         this.castleManager = new com.bixbite.castle.CastleManager(this);
         this.castleManager.load();
         PluginCommand cblockCmd = getCommand("cblock");
@@ -396,6 +399,9 @@ public final class BixbitePlugin extends JavaPlugin {
         if (castleManager != null) {
             castleManager.stop();
         }
+        if (spawnPoint != null) {
+            spawnPoint.stop();
+        }
         if (serverListService != null) {
             serverListService.stop();
         }
@@ -540,6 +546,10 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.pvp.CombatTagManager getCombatTagManager() {
         return combatTagManager;
+    }
+
+    public com.bixbite.spawn.SpawnPoint getSpawnPoint() {
+        return spawnPoint;
     }
 
     public com.bixbite.castle.CastleManager getCastleManager() {
