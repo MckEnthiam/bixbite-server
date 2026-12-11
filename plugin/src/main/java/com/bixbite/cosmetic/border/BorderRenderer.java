@@ -1,6 +1,7 @@
 package com.bixbite.cosmetic.border;
 
 import com.bixbite.BixbitePlugin;
+import com.bixbite.model.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -9,9 +10,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.List;
+
 /**
- * Contours des territoires et des zones, visibles par chaque joueur autour de lui.
- * Style : borders.style (sol, particules, aucun), modifiable en jeu par /bixbite borders pour comparer.
+ * Contours des territoires et des zones, visibles par chaque joueur autour de lui, dans le style qu'il a
+ * choisi (/contours, sauvegardé dans PlayerData) ou à défaut borders.style.
  */
 public final class BorderRenderer implements Listener {
 
@@ -19,7 +22,8 @@ public final class BorderRenderer implements Listener {
     private final BorderShapes shapes;
     private final CurtainStyle curtain = new CurtainStyle();
     private final GroundStyle ground = new GroundStyle();
-    private BorderStyle style;
+    private final GlassStyle glass = new GlassStyle();
+    private final FakeBlocks fakeBlocks = new FakeBlocks();
     private BukkitTask task;
     private long tick;
 
@@ -30,10 +34,9 @@ public final class BorderRenderer implements Listener {
 
     public void start() {
         stop();
-        BorderStyle configured = BorderStyle.parse(plugin.getConfig().getString("borders.style", "particules"));
-        style = plugin.getConfig().getBoolean("borders.enabled", true)
-                ? (configured != null ? configured : BorderStyle.PARTICULES)
-                : BorderStyle.AUCUN;
+        if (!plugin.getConfig().getBoolean("borders.enabled", true)) {
+            return;
+        }
         Bukkit.getPluginManager().registerEvents(this, plugin);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 5L);
     }
@@ -44,39 +47,58 @@ public final class BorderRenderer implements Listener {
             task = null;
         }
         HandlerList.unregisterAll(this);
-        ground.clearAll();
+        fakeBlocks.clearAll();
     }
 
-    public BorderStyle style() {
-        return style;
+    public boolean isEnabled() {
+        return task != null;
     }
 
-    /** Changement à chaud (non sauvegardé), pour essayer les styles en jeu. */
-    public void setStyle(BorderStyle style) {
-        if (this.style == BorderStyle.SOL && style != BorderStyle.SOL) {
-            ground.clearAll();
-        }
-        this.style = style;
+    public BorderStyle defaultStyle() {
+        BorderStyle configured = BorderStyle.parse(plugin.getConfig().getString("borders.style", "particules"));
+        return configured != null ? configured : BorderStyle.PARTICULES;
+    }
+
+    public BorderStyle styleOf(Player player) {
+        PlayerData data = plugin.getFactionManager().getPlayerData(player.getUniqueId());
+        BorderStyle chosen = data != null ? BorderStyle.parse(data.borderStyle()) : null;
+        return chosen != null ? chosen : defaultStyle();
+    }
+
+    public void setStyle(Player player, BorderStyle style) {
+        PlayerData data = plugin.getFactionManager().getOrCreatePlayerData(player.getUniqueId(), player.getName());
+        data.setBorderStyle(style.id());
+        plugin.getSaveScheduler().markDirty();
+        draw(player, style);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        ground.forget(event.getPlayer().getUniqueId());
+        fakeBlocks.forget(event.getPlayer().getUniqueId());
     }
 
     private void tick() {
         tick++;
-        if (style == BorderStyle.AUCUN) {
+        if (tick % 2 != 0) {
             return;
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (style == BorderStyle.SOL) {
-                // Ligne au sol : 2 fois par seconde suffit (et ré-affiche un bloc factice effacé par un clic)
-                if (tick % 2 == 0) {
-                    ground.draw(player, shapes.around(player.getLocation()));
-                }
-            } else if (tick % 2 == 0) {
-                curtain.draw(player, shapes.around(player.getLocation()), tick);
+            draw(player, styleOf(player));
+        }
+    }
+
+    private void draw(Player player, BorderStyle style) {
+        if (style == BorderStyle.AUCUN) {
+            fakeBlocks.clear(player);
+            return;
+        }
+        List<BorderPoint> points = shapes.around(player.getLocation());
+        switch (style) {
+            case SOL -> fakeBlocks.show(player, ground.blocks(player, points));
+            case VERRE -> fakeBlocks.show(player, glass.blocks(player, points));
+            default -> {
+                fakeBlocks.clear(player);
+                curtain.draw(player, points, tick);
             }
         }
     }

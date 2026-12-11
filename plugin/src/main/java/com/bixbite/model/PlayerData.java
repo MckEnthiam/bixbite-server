@@ -17,6 +17,7 @@ public final class PlayerData {
     // Titres (phase 7) : absents des anciens JSON, Gson laisse null, traité comme « aucun titre ».
     private java.util.List<String> titles;
     private String activeTitle;
+    private String borderStyle; // null : style par défaut (borders.style), aussi la valeur Gson si absent
 
     public PlayerData(UUID uuid, String lastKnownName, long firstJoinedMillis) {
         this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis, false, false);
@@ -136,10 +137,19 @@ public final class PlayerData {
         this.activeTitle = activeTitle;
     }
 
+    public String borderStyle() {
+        return borderStyle;
+    }
+
+    public void setBorderStyle(String borderStyle) {
+        this.borderStyle = borderStyle;
+    }
+
     public synchronized PlayerData copy() {
         PlayerData copy = new PlayerData(uuid, lastKnownName, weeklyPoints, totalPoints, firstJoinedMillis, sidebarHidden, bossbarHidden);
         copy.titles = titles != null ? new java.util.ArrayList<>(titles) : null;
         copy.activeTitle = activeTitle;
+        copy.borderStyle = borderStyle;
         return copy;
     }
 }

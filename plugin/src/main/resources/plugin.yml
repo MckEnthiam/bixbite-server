@@ -33,6 +33,9 @@ commands:
     aliases: [market, shop]
   pack:
     description: Proposer à nouveau le resource pack Bixbite
+  contours:
+    description: Choisir le style des contours de territoire
+    aliases: [borders]
 permissions:
   bixbite.admin:
     description: Commandes d'administration Bixbite

@@ -60,17 +60,6 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "week" -> handleWeek(sender, args);
             case "treasury" -> handleTreasury(sender, args);
             case "territory" -> handleTerritory(sender, args);
-            case "borders" -> {
-                com.bixbite.cosmetic.border.BorderRenderer borders = com.bixbite.BixbitePlugin.getInstance().getBorderRenderer();
-                com.bixbite.cosmetic.border.BorderStyle style = args.length >= 2 ? com.bixbite.cosmetic.border.BorderStyle.parse(args[1]) : null;
-                if (style == null) {
-                    sender.sendMessage(Component.text("Usage : /bixbite borders sol|particules|aucun (actuel : "
-                            + borders.style().name().toLowerCase(Locale.ROOT) + ")", NamedTextColor.RED));
-                } else {
-                    borders.setStyle(style);
-                    sender.sendMessage(Component.text("Contours : " + args[1].toLowerCase(Locale.ROOT) + " (jusqu'au prochain redémarrage ; borders.style pour le garder).", NamedTextColor.GREEN));
-                }
-            }
             case "zone" -> handleZone(sender, args);
             case "level" -> handleLevel(sender, args);
             case "bounty" -> handleBounty(sender, args);
@@ -124,8 +113,6 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Gestion du trésor d'une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite territory info|claim|unclaim|clear <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
-        sender.sendMessage(Component.text("/bixbite borders sol|particules|aucun", NamedTextColor.RED)
-                .append(Component.text(" : Style des contours de territoire (essai)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite zone create <nom> <rayon> | delete|reset <nom> | list", NamedTextColor.RED)
                 .append(Component.text(" : Zones à capturer (centrées sur vous)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite event [mine|chasse|sang]", NamedTextColor.RED)
@@ -650,7 +637,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "borders", "zone", "level", "bounty", "airdrop", "boss", "event")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "zone", "level", "bounty", "airdrop", "boss", "event")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }
@@ -672,9 +659,6 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         if (args.length == 3 && args[0].equalsIgnoreCase("zone") && (args[1].equalsIgnoreCase("delete") || args[1].equalsIgnoreCase("reset"))) {
             return com.bixbite.BixbitePlugin.getInstance().getZoneManager().all().stream().map(com.bixbite.zone.CaptureZone::name)
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
-        }
-        if (args.length == 2 && args[0].equalsIgnoreCase("borders")) {
-            return List.of("sol", "particules", "aucun").stream().filter(a -> a.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("territory")) {
             return List.of("info", "claim", "unclaim", "clear").stream().filter(a -> a.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();

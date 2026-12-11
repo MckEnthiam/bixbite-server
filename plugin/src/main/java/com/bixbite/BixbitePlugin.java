@@ -208,6 +208,32 @@ public final class BixbitePlugin extends JavaPlugin {
             });
         }
 
+        PluginCommand bordersCmd = getCommand("contours");
+        if (bordersCmd != null) {
+            bordersCmd.setExecutor((sender, command, label, args) -> {
+                if (!(sender instanceof org.bukkit.entity.Player player)) {
+                    sender.sendMessage("Commande réservée aux joueurs.");
+                    return true;
+                }
+                if (borderRenderer == null || !borderRenderer.isEnabled()) {
+                    player.sendMessage(net.kyori.adventure.text.Component.text("Les contours sont désactivés sur ce serveur.", net.kyori.adventure.text.format.NamedTextColor.GRAY));
+                    return true;
+                }
+                com.bixbite.cosmetic.border.BorderStyle style = args.length >= 1 ? com.bixbite.cosmetic.border.BorderStyle.parse(args[0]) : null;
+                if (style == null) {
+                    new com.bixbite.menu.BordersMenu(player).open(player);
+                } else {
+                    borderRenderer.setStyle(player, style);
+                    player.sendMessage(net.kyori.adventure.text.Component.text("Contours : " + style.label(), net.kyori.adventure.text.format.NamedTextColor.GREEN));
+                }
+                return true;
+            });
+            bordersCmd.setTabCompleter((sender, command, label, args) -> args.length == 1
+                    ? java.util.Arrays.stream(com.bixbite.cosmetic.border.BorderStyle.values()).map(com.bixbite.cosmetic.border.BorderStyle::id)
+                        .filter(id -> id.startsWith(args[0].toLowerCase(java.util.Locale.ROOT))).toList()
+                    : java.util.List.of());
+        }
+
         PluginCommand zonesCmd = getCommand("zones");
         if (zonesCmd != null) {
             zonesCmd.setExecutor(new com.bixbite.command.ZonesCommand());
