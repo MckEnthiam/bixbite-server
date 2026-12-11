@@ -376,7 +376,12 @@ market:
 tablist:
   enabled: true
 
-# Téléportation (/tpa, /tpahere, /spawn, /rtp, /f home)
+# Mondes : lobby créé par le plugin (monde vide, île construite automatiquement), survie = monde principal
+worlds:
+  lobby: "bixbite_lobby"
+  survival: "world"
+
+# Téléportation (/tpa, /tpahere, /spawn, /rtp, /hub, /f home)
 tp:
   # Délai sans bouger ni prendre de dégâts avant la téléportation (0 = immédiat)
   warmup-seconds: 3

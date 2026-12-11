@@ -36,7 +36,7 @@ public final class TeleportCommand implements CommandExecutor, TabCompleter {
             case "tpaccept" -> tp.accept(player);
             case "tpdeny" -> tp.deny(player);
             case "rtp" -> {
-                org.bukkit.World world = Bukkit.getWorlds().getFirst();
+                org.bukkit.World world = com.bixbite.lobby.SurvivalGate.survivalWorld();
                 org.bukkit.block.Block spot = com.bixbite.event.SurfaceFinder.randomSurface(BixbitePlugin.getInstance(), world,
                         BixbitePlugin.getInstance().getConfig().getInt("rtp.radius", 1500));
                 if (spot == null) {
@@ -46,7 +46,17 @@ public final class TeleportCommand implements CommandExecutor, TabCompleter {
                     tp.warmup().start(player, () -> target, "x " + target.getBlockX() + ", z " + target.getBlockZ());
                 }
             }
-            case "spawn" -> tp.warmup().start(player, () -> Bukkit.getWorlds().getFirst().getSpawnLocation().add(0.5, 0, 0.5), "spawn");
+            case "hub" -> {
+                com.bixbite.lobby.LobbyWorld lobby = BixbitePlugin.getInstance().getLobbyWorld();
+                if (lobby == null || lobby.world() == null) {
+                    player.sendMessage(Component.text("Le lobby n'est pas disponible.", NamedTextColor.RED));
+                } else if (lobby.isLobby(player.getWorld())) {
+                    player.teleport(lobby.spawn());
+                } else {
+                    tp.warmup().start(player, lobby::spawn, "lobby");
+                }
+            }
+            case "spawn" -> tp.warmup().start(player, () -> com.bixbite.lobby.SurvivalGate.survivalWorld().getSpawnLocation().add(0.5, 0, 0.5), "spawn");
             default -> {
                 return false;
             }

@@ -42,7 +42,10 @@ commands:
   tpdeny:
     description: Refuser une demande de téléportation
   spawn:
-    description: Retour au spawn
+    description: Spawn du monde survie
+  hub:
+    description: Retour au lobby
+    aliases: [lobby]
   rtp:
     description: Téléportation à un endroit libre au hasard
     aliases: [wild]

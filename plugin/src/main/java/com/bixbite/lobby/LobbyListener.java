@@ -1,0 +1,149 @@
+package com.bixbite.lobby;
+
+import com.bixbite.BixbitePlugin;
+import com.bixbite.territory.ClaimManager;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityPortalEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.inventory.EquipmentSlot;
+
+/**
+ * Règles du lobby : rien ne se casse ni ne se pose (sauf bypass en créatif), aucun dégât, pas de faim,
+ * chute dans le vide = retour au point d'arrivée, portail = passage vers la survie, stations cliquables.
+ * Hors du lobby : mémorise la dernière position en survie, envoie les nouveaux joueurs au lobby.
+ */
+public final class LobbyListener implements Listener {
+
+    private final BixbitePlugin plugin;
+    private final LobbyWorld lobby;
+
+    public LobbyListener(BixbitePlugin plugin, LobbyWorld lobby) {
+        this.plugin = plugin;
+        this.lobby = lobby;
+    }
+
+    private boolean inLobby(Player player) {
+        return lobby.isLobby(player.getWorld());
+    }
+
+    private boolean canBuild(Player player) {
+        return player.hasPermission(ClaimManager.BYPASS_PERMISSION) && player.getGameMode() == org.bukkit.GameMode.CREATIVE;
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        if (!player.hasPlayedBefore() && lobby.world() != null) {
+            Bukkit.getScheduler().runTask(plugin, () -> player.teleport(lobby.spawn()));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        if (event.getTo() != null && lobby.isLobby(event.getTo().getWorld()) && !lobby.isLobby(event.getFrom().getWorld())) {
+            plugin.getFactionManager().getOrCreatePlayerData(event.getPlayer().getUniqueId(), event.getPlayer().getName())
+                    .setSurvivalLocation(SurvivalGate.format(event.getFrom()));
+            plugin.getSaveScheduler().markDirty();
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        if (!inLobby(player) || !event.hasChangedBlock()) {
+            return;
+        }
+        if (event.getTo().getY() < LobbyBuilder.FLOOR - 30) {
+            player.teleport(lobby.spawn());
+            return;
+        }
+        Block block = event.getTo().getBlock();
+        if (block.getType() == Material.NETHER_PORTAL || block.getRelative(0, 1, 0).getType() == Material.NETHER_PORTAL) {
+            SurvivalGate.send(player);
+        }
+    }
+
+    @EventHandler
+    public void onPortal(PlayerPortalEvent event) {
+        if (inLobby(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onEntityPortal(EntityPortalEvent event) {
+        if (lobby.isLobby(event.getEntity().getWorld())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW)
+    public void onInteract(PlayerInteractEvent event) {
+        if (!inLobby(event.getPlayer()) || canBuild(event.getPlayer())) {
+            return;
+        }
+        Block block = event.getClickedBlock();
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && block != null && event.getHand() == EquipmentSlot.HAND) {
+            LobbyStation station = LobbyStation.at(block.getX(), block.getY(), block.getZ());
+            if (station != null) {
+                event.setCancelled(true);
+                event.getPlayer().performCommand(station.command());
+                return;
+            }
+        }
+        if (event.getAction() != Action.LEFT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_AIR) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        if (inLobby(event.getPlayer()) && !canBuild(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent event) {
+        if (inLobby(event.getPlayer()) && !canBuild(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDrop(PlayerDropItemEvent event) {
+        if (inLobby(event.getPlayer()) && !canBuild(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDamage(EntityDamageEvent event) {
+        if (lobby.isLobby(event.getEntity().getWorld()) && event.getEntity() instanceof Player) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHunger(FoodLevelChangeEvent event) {
+        if (lobby.isLobby(event.getEntity().getWorld())) {
+            event.setCancelled(true);
+        }
+    }
+}

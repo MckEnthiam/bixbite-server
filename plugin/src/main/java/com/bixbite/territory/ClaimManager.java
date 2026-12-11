@@ -242,6 +242,10 @@ public final class ClaimManager {
     }
 
     private boolean isWorldDisabled(String world) {
+        if (plugin.getLobbyWorld() != null && plugin.getLobbyWorld().world() != null
+                && plugin.getLobbyWorld().world().getName().equalsIgnoreCase(world)) {
+            return true; // le lobby n'a jamais de territoire
+        }
         List<String> disabled = plugin.getConfig().getStringList("territory.disabled-worlds");
         return disabled.stream().anyMatch(name -> name.equalsIgnoreCase(world));
     }

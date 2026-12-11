@@ -37,6 +37,8 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.cosmetic.NameTagManager nameTagManager;
     private com.bixbite.cosmetic.ServerListService serverListService;
     private com.bixbite.teleport.TeleportManager teleportManager;
+    private com.bixbite.lobby.LobbyWorld lobbyWorld;
+    private com.bixbite.lobby.LobbyAmbience lobbyAmbience;
     private com.bixbite.relation.RelationService relationService;
     private com.bixbite.pvp.CombatTagManager combatTagManager;
     private com.bixbite.cosmetic.border.BorderRenderer borderRenderer;
@@ -146,8 +148,13 @@ public final class BixbitePlugin extends JavaPlugin {
             });
         }
         this.teleportManager = new com.bixbite.teleport.TeleportManager(this);
+        this.lobbyWorld = new com.bixbite.lobby.LobbyWorld(this);
+        this.lobbyWorld.load();
+        getServer().getPluginManager().registerEvents(new com.bixbite.lobby.LobbyListener(this, lobbyWorld), this);
+        this.lobbyAmbience = new com.bixbite.lobby.LobbyAmbience(this, lobbyWorld);
+        this.lobbyAmbience.start();
         com.bixbite.teleport.TeleportCommand teleportCommand = new com.bixbite.teleport.TeleportCommand();
-        for (String name : java.util.List.of("tpa", "tpahere", "tpaccept", "tpdeny", "spawn", "rtp")) {
+        for (String name : java.util.List.of("tpa", "tpahere", "tpaccept", "tpdeny", "spawn", "rtp", "hub")) {
             PluginCommand cmd = getCommand(name);
             if (cmd != null) {
                 cmd.setExecutor(teleportCommand);
@@ -346,6 +353,9 @@ public final class BixbitePlugin extends JavaPlugin {
         if (combatTagManager != null) {
             combatTagManager.stop();
         }
+        if (lobbyAmbience != null) {
+            lobbyAmbience.stop();
+        }
         if (serverListService != null) {
             serverListService.stop();
         }
@@ -490,6 +500,10 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.pvp.CombatTagManager getCombatTagManager() {
         return combatTagManager;
+    }
+
+    public com.bixbite.lobby.LobbyWorld getLobbyWorld() {
+        return lobbyWorld;
     }
 
     public com.bixbite.teleport.TeleportManager getTeleportManager() {

@@ -18,6 +18,7 @@ public final class PlayerData {
     private java.util.List<String> titles;
     private String activeTitle;
     private String borderStyle; // null : style par défaut (borders.style), aussi la valeur Gson si absent
+    private String survivalLocation; // "monde;x;y;z;yaw;pitch", dernière position en survie ; null = jamais allé (aussi absent du JSON)
 
     public PlayerData(UUID uuid, String lastKnownName, long firstJoinedMillis) {
         this(uuid, lastKnownName, 0L, 0L, firstJoinedMillis, false, false);
@@ -137,6 +138,14 @@ public final class PlayerData {
         this.activeTitle = activeTitle;
     }
 
+    public String survivalLocation() {
+        return survivalLocation;
+    }
+
+    public void setSurvivalLocation(String survivalLocation) {
+        this.survivalLocation = survivalLocation;
+    }
+
     public String borderStyle() {
         return borderStyle;
     }
@@ -150,6 +159,7 @@ public final class PlayerData {
         copy.titles = titles != null ? new java.util.ArrayList<>(titles) : null;
         copy.activeTitle = activeTitle;
         copy.borderStyle = borderStyle;
+        copy.survivalLocation = survivalLocation;
         return copy;
     }
 }

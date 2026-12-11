@@ -68,6 +68,12 @@ public final class TeleportWarmup implements Listener {
         pending.put(player.getUniqueId(), new Pending(task, player.getLocation()));
     }
 
+    /** Téléportation immédiate avec l'animation de départ et d'arrivée (portail du lobby). */
+    public void now(Player player, Location destination, String label) {
+        cancel(player, null);
+        teleport(player, () -> destination, label);
+    }
+
     private void teleport(Player player, Supplier<Location> destination, String label) {
         Location target = destination.get();
         if (target == null || !player.isOnline()) {
