@@ -43,6 +43,12 @@ commands:
     description: Refuser une demande de téléportation
   spawn:
     description: Spawn du monde survie
+  skin:
+    description: Changer de skin (copie le skin d'un compte Minecraft)
+    aliases: [skins]
+  reglages:
+    description: Réglages du joueur
+    aliases: [settings, options]
   hub:
     description: Retour au lobby
     aliases: [lobby]

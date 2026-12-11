@@ -39,6 +39,7 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.teleport.TeleportManager teleportManager;
     private com.bixbite.lobby.LobbyWorld lobbyWorld;
     private com.bixbite.lobby.LobbyAmbience lobbyAmbience;
+    private com.bixbite.skin.SkinService skinService;
     private com.bixbite.relation.RelationService relationService;
     private com.bixbite.pvp.CombatTagManager combatTagManager;
     private com.bixbite.cosmetic.border.BorderRenderer borderRenderer;
@@ -153,6 +154,32 @@ public final class BixbitePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new com.bixbite.lobby.LobbyListener(this, lobbyWorld), this);
         this.lobbyAmbience = new com.bixbite.lobby.LobbyAmbience(this, lobbyWorld);
         this.lobbyAmbience.start();
+        this.skinService = new com.bixbite.skin.SkinService(this);
+        getServer().getPluginManager().registerEvents(skinService, this);
+        PluginCommand skinCmd = getCommand("skin");
+        if (skinCmd != null) {
+            skinCmd.setExecutor((sender, command, label, args) -> {
+                if (!(sender instanceof org.bukkit.entity.Player p)) {
+                    sender.sendMessage("Commande réservée aux joueurs.");
+                } else if (args.length == 0) {
+                    p.sendMessage(net.kyori.adventure.text.Component.text("Usage : /skin <pseudo> | /skin reset", net.kyori.adventure.text.format.NamedTextColor.RED));
+                } else if (args[0].equalsIgnoreCase("reset")) {
+                    skinService.reset(p);
+                } else {
+                    skinService.change(p, args[0]);
+                }
+                return true;
+            });
+        }
+        PluginCommand settingsCmd = getCommand("reglages");
+        if (settingsCmd != null) {
+            settingsCmd.setExecutor((sender, command, label, args) -> {
+                if (sender instanceof org.bukkit.entity.Player p) {
+                    new com.bixbite.menu.SettingsMenu(p).open(p);
+                }
+                return true;
+            });
+        }
         com.bixbite.teleport.TeleportCommand teleportCommand = new com.bixbite.teleport.TeleportCommand();
         for (String name : java.util.List.of("tpa", "tpahere", "tpaccept", "tpdeny", "spawn", "rtp", "hub")) {
             PluginCommand cmd = getCommand(name);
@@ -500,6 +527,10 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.pvp.CombatTagManager getCombatTagManager() {
         return combatTagManager;
+    }
+
+    public com.bixbite.skin.SkinService getSkinService() {
+        return skinService;
     }
 
     public com.bixbite.lobby.LobbyWorld getLobbyWorld() {

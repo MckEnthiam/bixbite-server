@@ -32,10 +32,37 @@ public final class LobbyListener implements Listener {
 
     private final BixbitePlugin plugin;
     private final LobbyWorld lobby;
+    private final LobbyHotbar hotbar;
 
     public LobbyListener(BixbitePlugin plugin, LobbyWorld lobby) {
         this.plugin = plugin;
         this.lobby = lobby;
+        this.hotbar = new LobbyHotbar(plugin);
+    }
+
+    @EventHandler
+    public void onWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        Player player = event.getPlayer();
+        if (inLobby(player)) {
+            hotbar.enter(player);
+        } else if (lobby.isLobby(event.getFrom())) {
+            hotbar.leave(player);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryClick(org.bukkit.event.inventory.InventoryClickEvent event) {
+        if (event.getWhoClicked() instanceof Player player && inLobby(player) && !canBuild(player)
+                && event.getClickedInventory() == player.getInventory()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onSwapHands(org.bukkit.event.player.PlayerSwapHandItemsEvent event) {
+        if (inLobby(event.getPlayer())) {
+            event.setCancelled(true);
+        }
     }
 
     private boolean inLobby(Player player) {
@@ -51,6 +78,8 @@ public final class LobbyListener implements Listener {
         Player player = event.getPlayer();
         if (!player.hasPlayedBefore() && lobby.world() != null) {
             Bukkit.getScheduler().runTask(plugin, () -> player.teleport(lobby.spawn()));
+        } else if (inLobby(player)) {
+            hotbar.enter(player); // met de côté ce qu'il porte s'il n'y a rien de côté, puis pose la barre
         }
     }
 
@@ -95,7 +124,17 @@ public final class LobbyListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     public void onInteract(PlayerInteractEvent event) {
-        if (!inLobby(event.getPlayer()) || canBuild(event.getPlayer())) {
+        if (!inLobby(event.getPlayer())) {
+            return;
+        }
+        LobbyHotbar.Entry entry = hotbar.entryOf(event.getItem());
+        if (entry != null && event.getHand() == EquipmentSlot.HAND
+                && (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK)) {
+            event.setCancelled(true);
+            hotbar.use(event.getPlayer(), entry);
+            return;
+        }
+        if (canBuild(event.getPlayer())) {
             return;
         }
         Block block = event.getClickedBlock();

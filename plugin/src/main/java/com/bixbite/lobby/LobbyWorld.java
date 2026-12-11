@@ -58,6 +58,13 @@ public final class LobbyWorld {
         }
     }
 
+    /** Reconstruit l'île maintenant (commande admin). */
+    public void rebuild() {
+        if (world != null) {
+            new LobbyBuilder(world).build();
+        }
+    }
+
     public World world() {
         return world;
     }

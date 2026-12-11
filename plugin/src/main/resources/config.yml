@@ -400,6 +400,10 @@ combat:
   # Durée du marquage « en combat » ; se déconnecter pendant ce temps tue le joueur
   tag-seconds: 15
 
+# Skins (/skin <pseudo>) : sans choix, appliquer le skin du compte officiel portant le même pseudo
+skins:
+  own-name-default: true
+
 # Kit de départ (outils en pierre, pain, torches, guide) à la première connexion
 kit:
   enabled: true
@@ -410,6 +414,7 @@ borders:
   # Style par défaut ; chaque joueur choisit le sien avec /contours
   # sol : ligne de béton coloré sur le sol | particules : rideau ondulant
   # verre : mur de verre teinté qui s'ouvre autour du joueur | aucun
+  # runes : dalles runiques lumineuses (pack) | esprits : runes flottantes (pack)
   style: particules
 
 # ==============================================================================

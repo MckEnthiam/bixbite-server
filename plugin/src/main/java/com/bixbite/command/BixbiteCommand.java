@@ -60,6 +60,10 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "week" -> handleWeek(sender, args);
             case "treasury" -> handleTreasury(sender, args);
             case "territory" -> handleTerritory(sender, args);
+            case "lobby" -> {
+                com.bixbite.BixbitePlugin.getInstance().getLobbyWorld().rebuild();
+                sender.sendMessage(Component.text("Lobby reconstruit.", NamedTextColor.GREEN));
+            }
             case "zone" -> handleZone(sender, args);
             case "level" -> handleLevel(sender, args);
             case "bounty" -> handleBounty(sender, args);
@@ -113,6 +117,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Gestion du trésor d'une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite territory info|claim|unclaim|clear <faction>", NamedTextColor.RED)
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite lobby", NamedTextColor.RED)
+                .append(Component.text(" : Reconstruit l'île du lobby", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite zone create <nom> <rayon> | delete|reset <nom> | list", NamedTextColor.RED)
                 .append(Component.text(" : Zones à capturer (centrées sur vous)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite event [mine|chasse|sang]", NamedTextColor.RED)
@@ -638,7 +644,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "zone", "level", "bounty", "airdrop", "boss", "event")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "lobby", "zone", "level", "bounty", "airdrop", "boss", "event")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }

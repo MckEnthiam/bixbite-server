@@ -18,6 +18,10 @@ public final class PlayerData {
     private java.util.List<String> titles;
     private String activeTitle;
     private String borderStyle; // null : style par défaut (borders.style), aussi la valeur Gson si absent
+    private String skinName; // skin choisi par /skin ; null = aucun (aussi absent du JSON)
+    private String skinValue;
+    private String skinSignature;
+    private String lobbyStash; // inventaire de survie (base64) mis de côté pendant le lobby ; null = rien
     private String survivalLocation; // "monde;x;y;z;yaw;pitch", dernière position en survie ; null = jamais allé (aussi absent du JSON)
 
     public PlayerData(UUID uuid, String lastKnownName, long firstJoinedMillis) {
@@ -138,6 +142,32 @@ public final class PlayerData {
         this.activeTitle = activeTitle;
     }
 
+    public String skinName() {
+        return skinName;
+    }
+
+    public String skinValue() {
+        return skinValue;
+    }
+
+    public String skinSignature() {
+        return skinSignature;
+    }
+
+    public void setSkin(String name, String value, String signature) {
+        this.skinName = name;
+        this.skinValue = value;
+        this.skinSignature = signature;
+    }
+
+    public String lobbyStash() {
+        return lobbyStash;
+    }
+
+    public void setLobbyStash(String lobbyStash) {
+        this.lobbyStash = lobbyStash;
+    }
+
     public String survivalLocation() {
         return survivalLocation;
     }
@@ -160,6 +190,10 @@ public final class PlayerData {
         copy.activeTitle = activeTitle;
         copy.borderStyle = borderStyle;
         copy.survivalLocation = survivalLocation;
+        copy.skinName = skinName;
+        copy.skinValue = skinValue;
+        copy.skinSignature = skinSignature;
+        copy.lobbyStash = lobbyStash;
         return copy;
     }
 }

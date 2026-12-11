@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 /** /contours : chaque joueur choisit comment il voit les bords des territoires et des zones. */
 public final class BordersMenu extends Menu {
 
-    private static final int[] SLOTS = {10, 12, 14, 16};
+    private static final int[] SLOTS = {10, 11, 12, 14, 15, 16};
 
     private final Player player;
 

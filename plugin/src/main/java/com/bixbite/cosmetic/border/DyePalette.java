@@ -14,8 +14,12 @@ final class DyePalette {
     private DyePalette() {
     }
 
-    /** Ex. material(couleur, "_CONCRETE") ou material(couleur, "_STAINED_GLASS"). */
     static Material material(Color color, String suffix) {
+        return Material.valueOf(NAMES[index(color)] + suffix);
+    }
+
+    /** Indice de la teinte la plus proche (ordre de NAMES, partagé avec le pack). */
+    static int index(Color color) {
         int best = 0;
         long bestDistance = Long.MAX_VALUE;
         for (int i = 0; i < RGB.length; i++) {
@@ -28,6 +32,6 @@ final class DyePalette {
                 best = i;
             }
         }
-        return Material.valueOf(NAMES[best] + suffix);
+        return best;
     }
 }

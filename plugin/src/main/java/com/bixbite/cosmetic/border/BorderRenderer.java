@@ -23,6 +23,8 @@ public final class BorderRenderer implements Listener {
     private final CurtainStyle curtain = new CurtainStyle();
     private final GroundStyle ground = new GroundStyle();
     private final GlassStyle glass = new GlassStyle();
+    private final RuneStyle runes = new RuneStyle();
+    private final SpiritStyle spirits = new SpiritStyle();
     private final FakeBlocks fakeBlocks = new FakeBlocks();
     private BukkitTask task;
     private long tick;
@@ -107,8 +109,17 @@ public final class BorderRenderer implements Listener {
             fakeBlocks.clear(player);
             return;
         }
+        if (!com.bixbite.cosmetic.Glyphs.enabled(player)) {
+            // styles du pack : repli sur leur équivalent sans pack
+            style = style == BorderStyle.RUNES ? BorderStyle.SOL : style == BorderStyle.ESPRITS ? BorderStyle.PARTICULES : style;
+        }
         List<BorderPoint> points = shapes.around(player.getLocation());
         switch (style) {
+            case RUNES -> fakeBlocks.show(player, runes.blocks(player, points));
+            case ESPRITS -> {
+                fakeBlocks.clear(player);
+                spirits.draw(player, points, tick);
+            }
             case SOL -> fakeBlocks.show(player, ground.blocks(player, points));
             case VERRE -> fakeBlocks.show(player, glass.blocks(player, points));
             default -> {

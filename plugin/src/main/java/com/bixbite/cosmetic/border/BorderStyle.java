@@ -9,6 +9,8 @@ public enum BorderStyle {
     SOL("Ligne au sol", Material.ORANGE_CONCRETE, "Bande de béton coloré sur le sol"),
     PARTICULES("Particules", Material.BLAZE_POWDER, "Rideau de particules ondulant"),
     VERRE("Verre teinté", Material.ORANGE_STAINED_GLASS, "Mur de verre qui s'ouvre devant vous"),
+    RUNES("Dalles runiques", Material.CHISELED_DEEPSLATE, "Runes lumineuses gravées dans le sol (pack)"),
+    ESPRITS("Esprits", Material.SOUL_LANTERN, "Runes flottantes qui s'élèvent (pack)"),
     AUCUN("Aucun", Material.BARRIER, "Pas de contours");
 
     private final String label;
