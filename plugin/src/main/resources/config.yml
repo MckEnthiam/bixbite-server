@@ -358,6 +358,8 @@ flash-events:
 # material : nom d'objet Bukkit, amount : 1 à la taille de pile, price : Bixbite
 # ==============================================================================
 market:
+  # Carte des châteaux (castlemap), vendue à part dans le marché
+  castle-map-price: 150
   offers:
     - {material: COOKED_BEEF, amount: 32, price: 10}
     - {material: IRON_INGOT, amount: 16, price: 25}

@@ -571,3 +571,9 @@ Toujours 15 lignes (règle de la section 5.2), avec les informations des phases 
 ## 37. Effets sonores
 
 - Sons du pack synthétisés (`website/tools/castle_visuals.py`), avec repli vanilla sans pack (`PackSounds`) : clic et ouverture des menus (pas de son pour les cases décoratives ni à la réouverture d'un menu), refus (protection de territoire, commandes refusées), invitation reçue, élimination (tueur) et mort (victime), gong d'entrée au château, alarme de vol du bloc castle, portail (pose, obtention, sortie du château).
+
+## 38. Carte des châteaux (castlemap)
+
+- Boussole marquée (PDC `castle_map`, scintillante), réutilisable, vendue au marché de faction à part des offres configurables : case dédiée, prix `market.castle-map-price` (150 Bixbite), achat par le chef et les officiers comme le reste du marché.
+- Clic droit : menu des châteaux (coordonnées dans le monde castle, distance si on y est). Choisir un château fait pointer la boussole dessus (`CompassMeta.setLodestone`, non suivie) et l'enregistre sur l'objet ; dans le monde castle, la distance s'affiche dans la barre d'action tant qu'on la tient.
+- `/bixbite castlemap` (admin) donne une carte.

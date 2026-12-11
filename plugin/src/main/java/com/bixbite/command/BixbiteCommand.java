@@ -60,6 +60,12 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
             case "week" -> handleWeek(sender, args);
             case "treasury" -> handleTreasury(sender, args);
             case "territory" -> handleTerritory(sender, args);
+            case "castlemap" -> {
+                if (sender instanceof org.bukkit.entity.Player p) {
+                    p.getInventory().addItem(com.bixbite.BixbitePlugin.getInstance().getCastleManager().map().create());
+                    sender.sendMessage(Component.text("Carte des châteaux donnée.", NamedTextColor.GREEN));
+                }
+            }
             case "castle" -> {
                 com.bixbite.model.Faction target = args.length >= 2
                         ? com.bixbite.BixbitePlugin.getInstance().getFactionManager().getFaction(args[1]) : null;
@@ -129,6 +135,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite castle <idFaction>", NamedTextColor.RED)
                 .append(Component.text(" : Reconstruit le château d'une faction", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite castlemap", NamedTextColor.RED)
+                .append(Component.text(" : Se donner une carte des châteaux", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite lobby", NamedTextColor.RED)
                 .append(Component.text(" : Reconstruit l'île du lobby", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite zone create <nom> <rayon> | delete|reset <nom> | list", NamedTextColor.RED)
@@ -656,7 +664,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "lobby", "castle", "zone", "level", "bounty", "airdrop", "boss", "event")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "lobby", "castle", "castlemap", "zone", "level", "bounty", "airdrop", "boss", "event")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }

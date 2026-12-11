@@ -56,6 +56,15 @@ public final class MarketMenu extends Menu {
             icon.setAmount(offer.amount());
             set(9 + i, new Button(icon, event -> buy(offer, canBuy)));
         }
+        com.bixbite.castle.CastleManager castles = plugin.getCastleManager();
+        long mapPrice = plugin.getConfig().getLong("market.castle-map-price", 150);
+        if (castles != null) {
+            ItemStack mapIcon = castles.map().create();
+            mapIcon.editMeta(meta -> meta.lore(List.of(
+                    Component.text("Localise les châteaux du monde castle", NamedTextColor.GRAY),
+                    Component.text(mapPrice + " Bixbite", faction.bixbiteBalance() >= mapPrice ? NamedTextColor.RED : NamedTextColor.DARK_GRAY))));
+            set(38, new Button(mapIcon, event -> pay(mapPrice, canBuy, castles.map().create(), Component.text("Carte des châteaux", NamedTextColor.GOLD))));
+        }
         set(40, new Button(Items.named(Material.ARROW, Component.text("Retour", NamedTextColor.GRAY)), event -> {
             if (backAction != null) {
                 backAction.run();
@@ -66,24 +75,28 @@ public final class MarketMenu extends Menu {
     }
 
     private void buy(MarketOffer offer, boolean canBuy) {
+        pay(offer.price(), canBuy, new ItemStack(offer.material(), offer.amount()),
+                Component.text(offer.amount() + " x ", NamedTextColor.GREEN).append(name(offer.material())));
+    }
+
+    private void pay(long price, boolean canBuy, ItemStack bought, Component label) {
         BixbitePlugin plugin = BixbitePlugin.getInstance();
         Faction current = plugin.getFactionManager().getFactionOf(player.getUniqueId());
         if (!canBuy || current == null || !current.id().equals(faction.id())) {
             player.sendMessage(Component.text("Achat réservé au chef et aux officiers.", NamedTextColor.RED));
             return;
         }
-        if (faction.bixbiteBalance() < offer.price()) {
+        if (faction.bixbiteBalance() < price) {
             player.sendMessage(Component.text("Trésor insuffisant.", NamedTextColor.RED));
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1f);
             return;
         }
-        faction.addBixbite(-offer.price());
+        faction.addBixbite(-price);
         plugin.getSaveScheduler().markDirty();
-        player.getInventory().addItem(new ItemStack(offer.material(), offer.amount()))
+        player.getInventory().addItem(bought)
                 .values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
-        player.sendMessage(Component.text("Acheté : " + offer.amount() + " x ", NamedTextColor.GREEN)
-                .append(name(offer.material()))
-                .append(Component.text(" (-" + offer.price() + " Bixbite)", NamedTextColor.GREEN)));
+        player.sendMessage(Component.text("Acheté : ", NamedTextColor.GREEN).append(label)
+                .append(Component.text(" (-" + price + " Bixbite)", NamedTextColor.GREEN)));
         com.bixbite.cosmetic.PackSounds.COIN.play(player, 0.8f, 1f);
         plugin.getSidebarManager().update(player);
         open(player);

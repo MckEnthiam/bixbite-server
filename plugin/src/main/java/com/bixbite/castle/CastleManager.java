@@ -34,6 +34,7 @@ public final class CastleManager {
     private final BixbitePlugin plugin;
     private final CastleItem items;
     private final CastleAura aura;
+    private final CastleMap map;
     /** Références aux factions connues : leur château et leur bloc restent lisibles après leur suppression. */
     private final Map<String, Faction> known = new HashMap<>();
     /** D'où vient chaque joueur entré au château (retour par la sortie). */
@@ -44,6 +45,7 @@ public final class CastleManager {
         this.plugin = plugin;
         this.items = new CastleItem(plugin);
         this.aura = new CastleAura(plugin, this);
+        this.map = new CastleMap(plugin, this);
     }
 
     public void load() {
@@ -72,10 +74,21 @@ public final class CastleManager {
         plugin.getFactionManager().addRemovalListener(this::onRemoved);
         Bukkit.getPluginManager().registerEvents(new CastleListener(plugin, this), plugin);
         aura.start();
+        map.start();
     }
 
     public void stop() {
         aura.stop();
+        map.stop();
+    }
+
+    public CastleMap map() {
+        return map;
+    }
+
+    /** Centre du château de la faction (au sol de la cour), ou null s'il n'est pas construit. */
+    public Location center(Faction faction) {
+        return world != null && faction.castleSlot() != null ? builder(faction).spawn() : null;
     }
 
     // ------------------------------------------------------------------ châteaux
