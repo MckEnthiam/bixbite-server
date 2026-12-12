@@ -188,4 +188,33 @@ final class CastleListener implements Listener {
             }
         }
     }
+
+    /** Aucun mob dans le monde castle, sauf ceux qu'un joueur fait apparaître (œuf, commande) ou qui naissent d'un œuf. */
+    @EventHandler(ignoreCancelled = true)
+    public void onCreatureSpawn(org.bukkit.event.entity.CreatureSpawnEvent event) {
+        if (!castles.isCastleWorld(event.getLocation().getWorld())) {
+            return;
+        }
+        switch (event.getSpawnReason()) {
+            case SPAWNER_EGG, COMMAND, CUSTOM, EGG, BREEDING, DISPENSE_EGG, BUILD_IRONGOLEM, BUILD_SNOWMAN, BUILD_WITHER ->
+                    event.getEntity().addScoreboardTag(ALLOWED);
+            default -> event.setCancelled(true);
+        }
+    }
+
+    private static final String ALLOWED = "bixbite_castle_mob";
+
+    /** Mobs du monde castle qui ne viennent pas d'un joueur (générés avant cette règle) : retirés au chargement. */
+    @EventHandler
+    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent event) {
+        if (!castles.isCastleWorld(event.getWorld())) {
+            return;
+        }
+        for (org.bukkit.entity.Entity entity : event.getEntities()) {
+            if (entity instanceof org.bukkit.entity.Mob && !entity.getScoreboardTags().contains(ALLOWED) && entity.customName() == null
+                    && !(entity instanceof org.bukkit.entity.Tameable t && t.isTamed())) {
+                entity.remove();
+            }
+        }
+    }
 }

@@ -63,6 +63,12 @@ public final class CastleManager {
         World survival = SurvivalGate.survivalWorld();
         world.setDifficulty(survival != null ? survival.getDifficulty() : Difficulty.NORMAL);
         world.setPVP(true);
+        // aucun mob dans le monde castle : ni apparition naturelle, ni génération avec les chunks
+        world.setGameRule(org.bukkit.GameRules.SPAWN_MOBS, false);
+        world.setGameRule(org.bukkit.GameRules.SPAWN_MONSTERS, false);
+        world.setGameRule(org.bukkit.GameRules.SPAWN_PATROLS, false);
+        world.setGameRule(org.bukkit.GameRules.SPAWN_PHANTOMS, false);
+        world.setGameRule(org.bukkit.GameRules.SPAWN_WANDERING_TRADERS, false);
         for (Faction faction : plugin.getFactionManager().allFactions().values()) {
             known.put(faction.id(), faction);
         }
@@ -163,7 +169,7 @@ public final class CastleManager {
 
     /**
      * XP de château de fin de semaine, proportionnelle aux points de la semaine (castle.points-per-xp points = 1 XP).
-     * 100 XP = un niveau ; les reconstructions sont étalées pour ne pas tout faire dans le même tick.
+     * 100 XP par niveau, 1000 du niveau 3 au niveau 4 (légendaire) ; les reconstructions sont étalées pour ne pas tout faire dans le même tick.
      */
     public int awardWeeklyXp(Faction faction, long points, int order) {
         int perXp = Math.max(1, plugin.getConfig().getInt("castle.points-per-xp", 20));
@@ -173,14 +179,14 @@ public final class CastleManager {
         }
         int xp = faction.castleXp() + gain;
         int level = faction.castleLevel();
-        while (xp >= 100 && level < CastleModel.MAX_LEVEL) {
-            xp -= 100;
+        while (level < CastleModel.MAX_LEVEL && xp >= CastleModel.xpToNext(level)) {
+            xp -= CastleModel.xpToNext(level);
             level++;
         }
         faction.setCastleXp(level >= CastleModel.MAX_LEVEL ? 0 : xp);
         plugin.getSaveScheduler().markDirty();
         Component line = Component.text("Château : +" + gain + " XP", NamedTextColor.GOLD)
-                .append(Component.text(level >= CastleModel.MAX_LEVEL ? " (niveau maximum)" : " (" + faction.castleXp() + " / 100)", NamedTextColor.GRAY));
+                .append(Component.text(level >= CastleModel.MAX_LEVEL ? " (niveau maximum)" : " (" + faction.castleXp() + " / " + CastleModel.xpToNext(level) + ")", NamedTextColor.GRAY));
         for (java.util.UUID id : faction.members().keySet()) {
             Player member = Bukkit.getPlayer(id);
             if (member != null) {

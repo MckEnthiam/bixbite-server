@@ -255,6 +255,119 @@ final class CastleCanvas {
         stairs(x + out.getModX(), y - 1, z + out.getModZ(), stone.stairs, out.getOppositeFace(), true);
     }
 
+    /**
+     * Tour carrée de demi-côté h : soubassement sombre, planchers tous les 6 blocs, échelle, fenêtres en vitraux sur
+     * chaque face, couronnement en encorbellement (mâchicoulis, parapet, créneaux) ; pavillon de bois coiffé d'un
+     * toit aux couleurs de la faction si pavilion.
+     */
+    void squareTower(int tx, int tz, int h, int y0, int y1, Stone stone, Palette p, boolean pavilion) {
+        for (int x = -h; x <= h; x++) {
+            for (int z = -h; z <= h; z++) {
+                boolean shell = Math.abs(x) == h || Math.abs(z) == h;
+                for (int y = y0; y <= y1; y++) {
+                    if (shell) {
+                        boolean corner = Math.abs(x) == h && Math.abs(z) == h;
+                        set(tx + x, y, tz + z, y < y0 + 4 ? Material.DEEPSLATE_BRICKS : corner ? stone.main : stone.pick(random));
+                    } else {
+                        set(tx + x, y, tz + z, y == y1 ? Material.POLISHED_ANDESITE : (y - y0) % 6 == 0 ? Material.SPRUCE_PLANKS : Material.AIR);
+                    }
+                }
+            }
+        }
+        for (int y = y0 + 1; y <= y1; y++) {
+            facing(tx - h + 1, y, tz - h + 1, Material.LADDER, BlockFace.SOUTH);
+        }
+        for (int y = y0 + 8; y < y1 - 3; y += 6) {
+            for (BlockFace f : new BlockFace[]{BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST}) {
+                int wx = tx + f.getModX() * h;
+                int wz = tz + f.getModZ() * h;
+                for (int k = 0; k < 2; k++) {
+                    set(wx, y + k, wz, p.glass);
+                }
+                stairs(wx + f.getModX(), y - 1, wz + f.getModZ(), stone.stairs, f.getOppositeFace(), true);
+            }
+        }
+        int r = h + 1;
+        for (int x = -r; x <= r; x++) {
+            for (int z = -r; z <= r; z++) {
+                if (Math.abs(x) != r && Math.abs(z) != r) {
+                    continue;
+                }
+                BlockFace out = outward(x, z);
+                if (Math.abs(x) != Math.abs(z)) {
+                    stairs(tx + x, y1 - 1, tz + z, stone.stairs, out.getOppositeFace(), true);
+                } else {
+                    set(tx + x, y1 - 1, tz + z, stone.main);
+                }
+                set(tx + x, y1, tz + z, stone.main);
+                set(tx + x, y1 + 1, tz + z, (x + z) % 2 == 0 ? stone.wall : Material.AIR);
+            }
+        }
+        if (pavilion) {
+            for (int[] c : new int[][]{{-h, -h}, {h, -h}, {-h, h}, {h, h}}) {
+                for (int k = 1; k <= 3; k++) {
+                    set(tx + c[0], y1 + k, tz + c[1], Material.SPRUCE_FENCE);
+                }
+            }
+            for (int k = 0; k <= h + 1; k++) {
+                int rr = h + 1 - k;
+                for (int x = -rr; x <= rr; x++) {
+                    for (int z = -rr; z <= rr; z++) {
+                        if (Math.abs(x) == rr || Math.abs(z) == rr) {
+                            set(tx + x, y1 + 4 + k, tz + z, k == 0 ? Material.DARK_OAK_PLANKS : k % 3 == 2 ? p.roofTrim : p.roof);
+                        }
+                    }
+                }
+            }
+            flag(tx, y1 + 6 + h, tz, p);
+        }
+    }
+
+    /** Passerelle de bois en ligne droite (axe x ou z), garde-corps de clôture, à la hauteur y. */
+    void bridge(int x1, int z1, int x2, int z2, int y) {
+        boolean alongX = z1 == z2;
+        int from = alongX ? Math.min(x1, x2) : Math.min(z1, z2);
+        int to = alongX ? Math.max(x1, x2) : Math.max(z1, z2);
+        for (int t = from; t <= to; t++) {
+            for (int w = -1; w <= 1; w++) {
+                int x = alongX ? t : x1 + w;
+                int z = alongX ? z1 + w : t;
+                set(x, y, z, Math.abs(w) == 1 ? Material.SPRUCE_SLAB : Material.SPRUCE_PLANKS);
+                if (Math.abs(w) == 1) {
+                    set(x, y + 1, z, Material.SPRUCE_FENCE);
+                }
+                set(x, y + 2, z, Material.AIR);
+                set(x, y + 3, z, Material.AIR);
+            }
+            if ((t - from) % 6 == 3) {
+                int x = alongX ? t : x1;
+                int z = alongX ? z1 : t;
+                stairs(x, y - 1, z, Material.SPRUCE_STAIRS, alongX ? BlockFace.NORTH : BlockFace.EAST, true);
+            }
+        }
+    }
+
+    /** Épicéa conique (tronc et étages de feuilles persistantes). */
+    void spruce(int x, int y, int z, int height) {
+        for (int k = 1; k <= height; k++) {
+            set(x, y + k, z, Material.SPRUCE_LOG);
+        }
+        org.bukkit.block.data.BlockData leaves = Material.SPRUCE_LEAVES.createBlockData();
+        if (leaves instanceof org.bukkit.block.data.type.Leaves l) {
+            l.setPersistent(true);
+        }
+        for (int k = 2; k <= height + 1; k++) {
+            int r = k > height ? 0 : Math.max(1, (height - k) / 2 + ((k % 2 == 0) ? 1 : 0));
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if ((dx != 0 || dz != 0 || k > height) && Math.abs(dx) + Math.abs(dz) <= r + 1) {
+                        data(x + dx, y + k, z + dz, leaves);
+                    }
+                }
+            }
+        }
+    }
+
     static BlockFace outward(int x, int z) {
         if (Math.abs(x) >= Math.abs(z)) {
             return x >= 0 ? BlockFace.EAST : BlockFace.WEST;
@@ -271,6 +384,9 @@ final class CastleCanvas {
         static final Stone LIGHT = new Stone(Material.POLISHED_DIORITE,
                 new Material[]{Material.CALCITE, Material.SMOOTH_QUARTZ},
                 Material.POLISHED_DIORITE_STAIRS, Material.DIORITE_WALL);
+        static final Stone GREY = new Stone(Material.STONE_BRICKS,
+                new Material[]{Material.TUFF_BRICKS, Material.CRACKED_STONE_BRICKS, Material.ANDESITE, Material.POLISHED_TUFF},
+                Material.STONE_BRICK_STAIRS, Material.STONE_BRICK_WALL);
         static final Stone DARK = new Stone(Material.DEEPSLATE_BRICKS,
                 new Material[]{Material.CRACKED_DEEPSLATE_BRICKS, Material.DEEPSLATE_TILES, Material.POLISHED_DEEPSLATE},
                 Material.DEEPSLATE_BRICK_STAIRS, Material.DEEPSLATE_BRICK_WALL);

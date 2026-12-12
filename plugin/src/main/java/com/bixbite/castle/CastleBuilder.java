@@ -99,8 +99,8 @@ final class CastleBuilder {
         int[] s = model.spawn();
         double y = model.ground() + 3.6;
         Component progress = level >= CastleModel.MAX_LEVEL
-                ? Component.text("Niveau " + level + " (maximum)", NamedTextColor.GOLD)
-                : Component.text("Niveau " + level + "  -  " + faction.castleXp() + " / 100 XP", NamedTextColor.GOLD);
+                ? Component.text("Niveau " + level + " - Légendaire", NamedTextColor.GOLD)
+                : Component.text("Niveau " + level + "  -  " + faction.castleXp() + " / " + CastleModel.xpToNext(level) + " XP", NamedTextColor.GOLD);
         hologram(s[0] + 0.5, y + 0.3, s[1] - 2.5, Component.text("Château de " + faction.displayName(), faction.parseColor(), TextDecoration.BOLD), "_info");
         hologram(s[0] + 0.5, y, s[1] - 2.5, progress, "_info");
     }

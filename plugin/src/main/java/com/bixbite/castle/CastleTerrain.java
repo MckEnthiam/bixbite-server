@@ -81,6 +81,6 @@ final class CastleTerrain extends ChunkGenerator {
 
     @Override
     public boolean shouldGenerateMobs() {
-        return true;
+        return false;
     }
 }

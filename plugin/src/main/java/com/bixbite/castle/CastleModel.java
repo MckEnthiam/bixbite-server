@@ -6,21 +6,27 @@ import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 
 /**
- * Modèle d'un niveau de château (0 à 3), du petit fort au grand château sur sa colline. Sud (+z) = façade et
+ * Modèle d'un niveau de château (0 à 4), du petit fort à la forteresse légendaire adossée à sa montagne. Sud (+z) = façade et
  * porte. Chaque modèle fixe sa taille, son sol, l'arrivée, la station de sortie et l'endroit des coffres de
  * récupération ; il partage ici les ouvrages communs (enceintes, bâtiments, cour).
  */
 abstract class CastleModel {
 
     static final int G = CastleTerrain.BASE + 1;
-    static final int MAX_LEVEL = 3;
+    static final int MAX_LEVEL = 4;
+
+    /** XP à réunir pour passer du niveau donné au suivant (0 au niveau maximal). */
+    static int xpToNext(int level) {
+        return level >= MAX_LEVEL ? 0 : level == 3 ? 1000 : 100;
+    }
 
     static CastleModel of(int level) {
         return switch (Math.max(0, Math.min(MAX_LEVEL, level))) {
             case 0 -> new CastleFort();
             case 1 -> new CastleRing();
             case 2 -> new CastleManor();
-            default -> new CastleCitadel();
+            case 3 -> new CastleCitadel();
+            default -> new CastleLegendary();
         };
     }
 
