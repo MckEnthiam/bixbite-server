@@ -103,6 +103,28 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(Component.text("Château de " + target.displayName() + " reconstruit.", NamedTextColor.GREEN));
                 }
             }
+            case "playerlevel" -> {
+                com.bixbite.progression.PlayerLevels levels = com.bixbite.BixbitePlugin.getInstance().getPlayerLevels();
+                int level = -1;
+                if (args.length >= 3) {
+                    try {
+                        level = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException ignored) {
+                        // usage ci-dessous
+                    }
+                }
+                if (args.length < 3 || level < 1 || level > com.bixbite.progression.PlayerLevels.MAX) {
+                    sender.sendMessage(Component.text("Usage : /bixbite playerlevel <joueur> <niveau 1-"
+                            + com.bixbite.progression.PlayerLevels.MAX + ">", NamedTextColor.RED));
+                } else {
+                    OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+                    PlayerData pd = factionManager.getOrCreatePlayerData(target.getUniqueId(), args[1]);
+                    // le niveau découle des points cumulés : on les fixe au seuil du niveau voulu
+                    pd.setTotalPoints(levels.pointsFor(level));
+                    com.bixbite.BixbitePlugin.getInstance().getSaveScheduler().markDirty();
+                    sender.sendMessage(Component.text(args[1] + " : niveau " + level + " (" + pd.totalPoints() + " points cumulés).", NamedTextColor.GREEN));
+                }
+            }
             case "castlelevel" -> {
                 com.bixbite.model.Faction target = args.length >= 2
                         ? com.bixbite.BixbitePlugin.getInstance().getFactionManager().getFaction(args[1]) : null;
@@ -186,6 +208,8 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
                 .append(Component.text(" : Territoire (chunk actuel ou faction entière)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite castle <idFaction>", NamedTextColor.RED)
                 .append(Component.text(" : Reconstruit le château d'une faction", NamedTextColor.GRAY)));
+        sender.sendMessage(Component.text("/bixbite playerlevel <joueur> <niveau>", NamedTextColor.RED)
+                .append(Component.text(" : Fixe le niveau individuel (points cumulés)", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite castlelevel <idFaction> [niveau]", NamedTextColor.RED)
                 .append(Component.text(" : Monte (ou fixe) le niveau du château d'une faction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bixbite reset confirm", NamedTextColor.RED)
@@ -723,7 +747,7 @@ public final class BixbiteCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
-            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "lobby", "spawn", "reset", "unregister", "castle", "castlelevel", "castlemap", "zone", "level", "bounty", "airdrop", "boss", "event")) {
+            for (String sub : List.of("dump", "save", "reload", "join", "leave", "points", "week", "treasury", "territory", "lobby", "spawn", "reset", "unregister", "castle", "castlelevel", "playerlevel", "castlemap", "zone", "level", "bounty", "airdrop", "boss", "event")) {
                 if (sub.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     completions.add(sub);
                 }
