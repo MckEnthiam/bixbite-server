@@ -40,6 +40,11 @@ final class CastleFort extends CastleModel {
     }
 
     @Override
+    int[] heart() {
+        return new int[]{0, 1};
+    }
+
+    @Override
     void build(CastleCanvas c, Palette p) {
         Stone stone = Stone.BRICKS;
         squareCurtain(c, H, G, 8, stone, null);

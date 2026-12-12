@@ -38,6 +38,11 @@ final class CastleRing extends CastleModel {
     }
 
     @Override
+    int[] heart() {
+        return new int[]{0, 5};
+    }
+
+    @Override
     void build(CastleCanvas c, Palette p) {
         Stone stone = Stone.BRICKS;
         roundCurtain(c, R, G, 7, stone, p.roofTrim());

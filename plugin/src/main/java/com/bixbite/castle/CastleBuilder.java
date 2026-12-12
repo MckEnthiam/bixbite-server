@@ -60,6 +60,12 @@ final class CastleBuilder {
         return new Location(world, cx + s[0] + 0.5, model.ground() + 1, cz + s[1] + 0.5, 180f, 0f);
     }
 
+    /** Emplacement du cœur (cristal posé au centre du bloc, sur le sol de la cour). */
+    Location heart() {
+        int[] h = model.heart();
+        return new Location(world, cx + h[0] + 0.5, model.ground() + 1, cz + h[1] + 0.5);
+    }
+
     Location exitStation() {
         int[] e = model.exit();
         return new Location(world, cx + e[0], model.ground() + 1, cz + e[1]);

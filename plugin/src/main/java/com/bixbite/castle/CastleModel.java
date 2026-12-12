@@ -50,6 +50,9 @@ abstract class CastleModel {
     /** Premier coffre de récupération (x, z) ; les suivants vers l'est, un sur deux. */
     abstract int[] recovery();
 
+    /** Cœur du château (x, z), posé sur le sol de la cour, attaquable pendant les raids. */
+    abstract int[] heart();
+
     abstract void build(CastleCanvas c, Palette p);
 
     // ------------------------------------------------------------------ ouvrages communs

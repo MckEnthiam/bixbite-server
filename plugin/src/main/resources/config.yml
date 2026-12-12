@@ -411,6 +411,14 @@ castle:
   spacing: 4000
   # XP de château en fin de semaine : 1 XP pour ce nombre de points de la faction ; 100 XP = un niveau (0 à 3)
   points-per-xp: 20
+  # Raids : le cœur du château (cristal dans la cour) s'attaque pendant la fenêtre des points multipliés de fin de semaine.
+  # Points de vie = heart-health + health-per-level x niveau du château. Détruit : treasury-percent % du trésor
+  # et xp-percent % de l'XP de château en cours passent aux attaquants ; il revient la semaine suivante.
+  raid:
+    heart-health: 300
+    health-per-level: 150
+    treasury-percent: 10
+    xp-percent: 25
 
 # Téléportation (/tpa, /tpahere, /spawn, /rtp, /hub, /f home)
 tp:

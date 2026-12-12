@@ -41,6 +41,8 @@ public final class Faction {
     // Niveau du château (0 à 3) et XP de château gagnée en fin de semaine ; null = 0 (aussi absent du JSON)
     private Integer castleLevel;
     private Integer castleXp;
+    // Numéro de la semaine où le cœur du château a été détruit ; null = jamais (aussi absent du JSON)
+    private Integer raidedWeek;
     private final Map<UUID, FactionMember> members = new HashMap<>();
 
     public Faction(String id, String displayName, String color, String icon, boolean isBaseFaction) {
@@ -273,6 +275,14 @@ public final class Faction {
         this.castleLevel = level > 0 ? level : null;
     }
 
+    public boolean raidedDuring(int week) {
+        return raidedWeek != null && raidedWeek == week;
+    }
+
+    public void setRaidedWeek(int week) {
+        this.raidedWeek = week;
+    }
+
     public int castleXp() {
         return castleXp != null ? castleXp : 0;
     }
@@ -296,6 +306,7 @@ public final class Faction {
         copy.castleDestroyed = castleDestroyed;
         copy.castleLevel = castleLevel;
         copy.castleXp = castleXp;
+        copy.raidedWeek = raidedWeek;
         for (FactionMember member : members.values()) {
             copy.addOrUpdateMember(member.copy());
         }

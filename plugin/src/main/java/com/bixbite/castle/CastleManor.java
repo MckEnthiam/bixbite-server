@@ -39,6 +39,11 @@ final class CastleManor extends CastleModel {
     }
 
     @Override
+    int[] heart() {
+        return new int[]{0, 8};
+    }
+
+    @Override
     void build(CastleCanvas c, Palette p) {
         Stone stone = Stone.BRICKS;
         squareCurtain(c, H, G, 9, stone, p.roofTrim());

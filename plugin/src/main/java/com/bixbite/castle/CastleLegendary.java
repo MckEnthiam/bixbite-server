@@ -46,6 +46,11 @@ final class CastleLegendary extends CastleModel {
     }
 
     @Override
+    int[] heart() {
+        return new int[]{0, 18};
+    }
+
+    @Override
     void build(CastleCanvas c, Palette p) {
         Stone stone = Stone.GREY;
         mountain(c);

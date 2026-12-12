@@ -36,6 +36,7 @@ public final class CastleManager {
     private final CastleAura aura;
     private final CastleMap map;
     private final CastleExitPortal portal;
+    private final CastleRaid raid;
     /** Références aux factions connues : leur château et leur bloc restent lisibles après leur suppression. */
     private final Map<String, Faction> known = new HashMap<>();
     /** D'où vient chaque joueur entré au château (retour par la sortie). */
@@ -48,6 +49,7 @@ public final class CastleManager {
         this.aura = new CastleAura(plugin, this);
         this.map = new CastleMap(plugin, this);
         this.portal = new CastleExitPortal(plugin, this);
+        this.raid = new CastleRaid(plugin, this);
     }
 
     public void load() {
@@ -89,12 +91,14 @@ public final class CastleManager {
         aura.start();
         map.start();
         portal.start();
+        raid.start();
     }
 
     public void stop() {
         aura.stop();
         map.stop();
         portal.stop();
+        raid.stop();
     }
 
     public CastleMap map() {
@@ -177,6 +181,18 @@ public final class CastleManager {
         if (gain <= 0 || faction.castleLevel() >= CastleModel.MAX_LEVEL) {
             return 0;
         }
+        grantXp(faction, gain, "Château : +" + gain + " XP", 40L + order * 40L);
+        return gain;
+    }
+
+    /**
+     * Ajoute de l'XP de château (fin de semaine, pillage) : montées de niveau en boucle, message aux membres,
+     * reconstruction après delay ticks si le niveau change.
+     */
+    void grantXp(Faction faction, int gain, String label, long delay) {
+        if (gain <= 0 || faction.castleLevel() >= CastleModel.MAX_LEVEL) {
+            return;
+        }
         int xp = faction.castleXp() + gain;
         int level = faction.castleLevel();
         while (level < CastleModel.MAX_LEVEL && xp >= CastleModel.xpToNext(level)) {
@@ -185,7 +201,7 @@ public final class CastleManager {
         }
         faction.setCastleXp(level >= CastleModel.MAX_LEVEL ? 0 : xp);
         plugin.getSaveScheduler().markDirty();
-        Component line = Component.text("Château : +" + gain + " XP", NamedTextColor.GOLD)
+        Component line = Component.text(label, NamedTextColor.GOLD)
                 .append(Component.text(level >= CastleModel.MAX_LEVEL ? " (niveau maximum)" : " (" + faction.castleXp() + " / " + CastleModel.xpToNext(level) + ")", NamedTextColor.GRAY));
         for (java.util.UUID id : faction.members().keySet()) {
             Player member = Bukkit.getPlayer(id);
@@ -195,11 +211,38 @@ public final class CastleManager {
         }
         int target = level;
         if (target != faction.castleLevel()) {
-            Bukkit.getScheduler().runTaskLater(plugin, () -> setLevel(faction, target), 40L + order * 40L);
-        } else if (world != null && faction.castleSlot() != null) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> setLevel(faction, target), delay);
+        } else {
+            refreshHolograms(faction);
+        }
+    }
+
+    /** Retire de l'XP de château (pillage) sans jamais faire perdre de niveau. */
+    void takeXp(Faction faction, int amount) {
+        faction.setCastleXp(Math.max(0, faction.castleXp() - amount));
+        plugin.getSaveScheduler().markDirty();
+        refreshHolograms(faction);
+    }
+
+    private void refreshHolograms(Faction faction) {
+        if (world != null && faction.castleSlot() != null) {
             builder(faction).holograms(faction);
         }
-        return gain;
+    }
+
+    /** Emplacement du cœur du château, ou null s'il n'est pas construit. */
+    Location heart(Faction faction) {
+        return world != null && faction.castleSlot() != null ? builder(faction).heart() : null;
+    }
+
+    /** Vrai si ce lieu est dans l'emprise du château de la faction. */
+    boolean inside(Faction faction, Location location) {
+        return world != null && faction.castleSlot() != null && location.getWorld() != null
+                && location.getWorld().equals(world) && builder(faction).contains(location);
+    }
+
+    World world() {
+        return world;
     }
 
     private void announceLevel(Faction faction) {
