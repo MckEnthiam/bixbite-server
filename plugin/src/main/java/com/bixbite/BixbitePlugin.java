@@ -42,6 +42,8 @@ public final class BixbitePlugin extends JavaPlugin {
     private com.bixbite.skin.SkinService skinService;
     private com.bixbite.castle.CastleManager castleManager;
     private com.bixbite.lucky.LuckyMode luckyMode;
+    private com.bixbite.progression.PlayerLevels playerLevels;
+    private com.bixbite.mount.MountManager mountManager;
     private com.bixbite.spawn.SpawnPoint spawnPoint;
     private com.bixbite.auth.AuthManager authManager;
     private com.bixbite.relation.RelationService relationService;
@@ -182,6 +184,16 @@ public final class BixbitePlugin extends JavaPlugin {
         this.luckyMode = new com.bixbite.lucky.LuckyMode(this);
         this.luckyMode.load();
         getServer().getPluginManager().registerEvents(new com.bixbite.cosmetic.SfxListener(), this);
+        this.playerLevels = new com.bixbite.progression.PlayerLevels(this);
+        this.playerLevels.start();
+        this.mountManager = new com.bixbite.mount.MountManager(this);
+        this.mountManager.start();
+        PluginCommand mountCmd = getCommand("monture");
+        if (mountCmd != null) {
+            com.bixbite.mount.MountCommand mount = new com.bixbite.mount.MountCommand(mountManager);
+            mountCmd.setExecutor(mount);
+            mountCmd.setTabCompleter(mount);
+        }
         this.skinService = new com.bixbite.skin.SkinService(this);
         getServer().getPluginManager().registerEvents(skinService, this);
         PluginCommand skinCmd = getCommand("skin");
@@ -414,6 +426,12 @@ public final class BixbitePlugin extends JavaPlugin {
         if (luckyMode != null) {
             luckyMode.stop();
         }
+        if (mountManager != null) {
+            mountManager.stop();
+        }
+        if (playerLevels != null) {
+            playerLevels.stop();
+        }
         if (castleManager != null) {
             castleManager.stop();
         }
@@ -579,6 +597,10 @@ public final class BixbitePlugin extends JavaPlugin {
 
     public com.bixbite.castle.CastleManager getCastleManager() {
         return castleManager;
+    }
+
+    public com.bixbite.progression.PlayerLevels getPlayerLevels() {
+        return playerLevels;
     }
 
     public com.bixbite.skin.SkinService getSkinService() {

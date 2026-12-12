@@ -9,7 +9,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-/** Réglages du joueur (objet « Réglages » du lobby, /reglages) : contours, titre, skin, sidebar, barre de semaine, pack. */
+/** Réglages du joueur (objet « Réglages » du lobby, /reglages) : contours, titre, skin, montures, sidebar, barre de semaine, pack. */
 public final class SettingsMenu extends Menu {
 
     private final Player player;
@@ -45,6 +45,8 @@ public final class SettingsMenu extends Menu {
             ChatPrompt.start(plugin, player, Component.text("Pseudo du compte Minecraft dont vous voulez le skin :", NamedTextColor.GOLD),
                     name -> plugin.getSkinService().change(player, name.trim()), () -> open(player));
         }));
+        set(13, new Button(Items.named(Material.SADDLE, Component.text("Montures", NamedTextColor.GOLD),
+                Component.text("Écurie : débloquées par votre niveau", NamedTextColor.GRAY)), event -> player.performCommand("monture")));
         set(14, new Button(Items.named(Material.OAK_SIGN, Component.text("Sidebar", NamedTextColor.GOLD),
                 Component.text(data.isSidebarHidden() ? "Masquée" : "Affichée", NamedTextColor.GRAY),
                 Component.text("Clic : basculer", NamedTextColor.YELLOW)), event -> {

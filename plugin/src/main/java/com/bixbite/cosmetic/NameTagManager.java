@@ -91,6 +91,13 @@ public final class NameTagManager {
         if (!prefix.equals(team.prefix())) {
             team.prefix(prefix);
         }
+        // niveau individuel après le pseudo (au-dessus de la tête et dans le Tab)
+        com.bixbite.progression.PlayerLevels levels = plugin.getPlayerLevels();
+        Component suffix = levels == null ? Component.empty()
+                : Component.text(" Niv." + levels.level(target), NamedTextColor.YELLOW);
+        if (!suffix.equals(team.suffix())) {
+            team.suffix(suffix);
+        }
         return name;
     }
 }

@@ -218,7 +218,7 @@ sidebar:
   update-interval-ticks: 20
   title: "<bold><dark_red>BIXBITE</dark_red></bold>"
   lines:
-    - "<gold><bold>PROFIL"
+    - "<gold><bold>PROFIL</bold> <gray>niv. <player_level>"
     - "<white><player> <gray>(<role>)"
     - "<gray>Faction » <<faction_color>><faction>"
     - "<gray>Mes points » <white><player_points_week> <gray>(#<player_rank>)"
@@ -384,6 +384,10 @@ worlds:
   survival: "world"
   castle: bixbite_castle
   lucky: bixbite_lucky
+
+# Niveau individuel (points cumulés) : niveau L atteint à points-factor x (L - 1)^2 points ; débloque les montures
+player-level:
+  points-factor: 20
 
 # Lucky Island 1v1 : mort subite (lueur, foudre) puis égalité, en secondes de combat
 lucky:

@@ -23,6 +23,7 @@ public final class PlayerData {
     private String skinSignature;
     private String lobbyStash; // inventaire de survie (base64) mis de côté pendant le lobby ; null = rien
     private String survivalLocation;
+    private String mount; // monture favorite (MountType) ; null = aucune (aussi absent du JSON)
     private Integer luckyWins;   // Lucky Island 1v1 ; null = 0 (aussi absent du JSON)
     private Integer luckyLosses; // "monde;x;y;z;yaw;pitch", dernière position en survie ; null = jamais allé (aussi absent du JSON)
 
@@ -162,6 +163,14 @@ public final class PlayerData {
         this.skinSignature = signature;
     }
 
+    public String mount() {
+        return mount;
+    }
+
+    public void setMount(String mount) {
+        this.mount = mount;
+    }
+
     public String lobbyStash() {
         return lobbyStash;
     }
@@ -208,6 +217,7 @@ public final class PlayerData {
         copy.activeTitle = activeTitle;
         copy.borderStyle = borderStyle;
         copy.survivalLocation = survivalLocation;
+        copy.mount = mount;
         copy.luckyWins = luckyWins;
         copy.luckyLosses = luckyLosses;
         copy.skinName = skinName;

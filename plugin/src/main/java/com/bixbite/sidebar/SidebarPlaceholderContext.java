@@ -55,6 +55,8 @@ public final class SidebarPlaceholderContext {
         // Points du joueur (Phase 3)
         com.bixbite.model.PlayerData pd = fm.getPlayerData(player.getUniqueId());
         map.put("player_points_week", String.valueOf(pd != null ? pd.weeklyPoints() : 0));
+        com.bixbite.progression.PlayerLevels levels = com.bixbite.BixbitePlugin.getInstance().getPlayerLevels();
+        map.put("player_level", String.valueOf(levels != null ? levels.level(pd) : 1));
         map.put("player_points_total", String.valueOf(pd != null ? pd.totalPoints() : 0));
 
         // Trésor et Semaine (Phase 4)
