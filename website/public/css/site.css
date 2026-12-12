@@ -316,6 +316,14 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 }
 
 h1.engraved { margin-top: 44px; font-size: 30px; }
+.lead {
+  max-width: 720px;
+  margin: -6px auto 8px;
+  text-align: center;
+  font-size: 19px;
+  color: #f4e0bc;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+}
 
 /* ------------------------------------------------------------------ commandes */
 
