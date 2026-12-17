@@ -9,7 +9,7 @@ Site statique (public/) et une fonction serverless (api/status.js) qui interroge
 ## Vercel
 
 1. Importer le dépôt, Root Directory : `website`, Framework : Other.
-2. Variables d'environnement : `MC_HOST` (adresse du serveur) et `MC_PORT` (25565 par défaut).
+2. Variables d'environnement (facultatives) : `MC_HOST` (adresse du serveur, `mc.ethiam.space` par défaut) et `MC_PORT` (sinon l'enregistrement SRV est suivi, puis 25565).
 3. Adresse affichée sur la page : constante `SERVER_ADDRESS` dans `public/js/site.js`.
 
 ## Assets

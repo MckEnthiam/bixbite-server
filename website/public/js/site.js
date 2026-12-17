@@ -1,5 +1,5 @@
 // Adresse affichée sur le site : à modifier ici (et MC_HOST / MC_PORT côté Vercel pour l'état en direct).
-const SERVER_ADDRESS = "play.bixbite.fr";
+const SERVER_ADDRESS = "mc.ethiam.space";
 
 document.querySelectorAll("[data-ip]").forEach((el) => (el.textContent = SERVER_ADDRESS));
 

@@ -1,9 +1,23 @@
 // GET /api/status : état du serveur Minecraft (MC_HOST, MC_PORT dans les variables d'environnement Vercel).
+// Sans MC_PORT, l'enregistrement SRV _minecraft._tcp de MC_HOST est suivi, comme le fait le jeu (tunnel playit).
+const dns = require("dns").promises;
 const { ping } = require("../lib/ping");
 
+async function target(host) {
+  if (process.env.MC_PORT) {
+    return { host, port: parseInt(process.env.MC_PORT, 10) };
+  }
+  try {
+    const [srv] = await dns.resolveSrv("_minecraft._tcp." + host);
+    if (srv) return { host: srv.name, port: srv.port };
+  } catch (err) {
+    // pas de SRV : port par défaut
+  }
+  return { host, port: 25565 };
+}
+
 module.exports = async (req, res) => {
-  const host = process.env.MC_HOST || "localhost";
-  const port = parseInt(process.env.MC_PORT || "25565", 10);
+  const { host, port } = await target(process.env.MC_HOST || "mc.ethiam.space");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
   try {
